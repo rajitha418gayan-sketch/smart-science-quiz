@@ -14,8 +14,6 @@
       color: #1e293b;
       overflow-x: hidden;
     }
-
-    /* Animated Login Background */
     .animated-bg {
       background: linear-gradient(-45deg, #0f172a, #1e3a8a, #312e81, #0f766e);
       background-size: 400% 400%;
@@ -39,14 +37,14 @@
       100% { transform: translate(30px, -40px) scale(1.15); }
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.4);
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
-      animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     }
     @keyframes slideUpFade {
-      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .chart-3d-card {
@@ -63,6 +61,13 @@
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin { 100% { transform: rotate(360deg); } }
+    .toast-slide {
+      animation: toastIn 0.5s ease forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body class="min-h-screen animated-bg flex flex-col items-center p-3 sm:p-5 relative">
@@ -72,6 +77,9 @@
   <div class="blob w-80 h-80 bg-purple-500 bottom-10 right-5" style="animation-delay: 2s;"></div>
   <div class="blob w-60 h-60 bg-teal-400 top-1/2 left-1/2" style="animation-delay: 4s;"></div>
 
+  <!-- Hidden File Input for Profile Photo Upload -->
+  <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+
   <!-- Loading Overlay -->
   <div id="loading" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-6 flex flex-col items-center gap-3 shadow-2xl max-w-xs w-full text-center">
@@ -80,16 +88,49 @@
     </div>
   </div>
 
-  <!-- Top Header (Shown when logged in) -->
-  <header id="appHeader" class="hidden w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-2xl shadow-lg px-5 py-3.5 mb-5 flex justify-between items-center z-10 border border-white/50">
-    <div>
-      <h1 class="text-lg sm:text-xl font-extrabold bg-gradient-to-r from-blue-700 to-indigo-600 bg-clip-text text-transparent">Smart Science</h1>
-      <p id="userBadge" class="text-xs font-semibold text-slate-500"></p>
+  <!-- Top Header -->
+  <header id="appHeader" class="hidden w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-2xl shadow-lg px-4 py-3 mb-4 flex justify-between items-center z-20 border border-white/50">
+    <div class="flex items-center gap-3">
+      <!-- Clickable Profile Photo -->
+      <div onclick="document.getElementById('profilePhotoInput').click()" title="Photo එක වෙනස් කරන්න Click කරන්න" class="relative cursor-pointer group">
+        <img id="headerAvatar" src="https://ui-avatars.com/api/?name=S&background=2563eb&color=fff" class="w-11 h-11 rounded-full object-cover border-2 border-blue-500 shadow-sm group-hover:opacity-80 transition" />
+        <span class="absolute -bottom-1 -right-1 bg-blue-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center shadow">📷</span>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-blue-700 to-indigo-600 bg-clip-text text-transparent leading-tight">Smart Science</h1>
+        <p id="userBadge" class="text-[11px] font-semibold text-slate-500"></p>
+      </div>
     </div>
-    <button onclick="logoutUser()" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-      Logout
-    </button>
+
+    <div class="flex items-center gap-2">
+      <!-- Notification Bell (Students) -->
+      <button id="notifBellBtn" onclick="toggleNotifPanel()" class="hidden relative p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 transition">
+        🔔
+        <span id="notifDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
+      </button>
+      <button onclick="logoutUser()" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-2 rounded-xl transition">
+        Logout
+      </button>
+    </div>
   </header>
+
+  <!-- Notification Dropdown Panel (Students) -->
+  <div id="notifPanel" class="hidden w-full max-w-2xl glass-card rounded-2xl p-4 mb-4 z-20 space-y-2 border-l-4 border-blue-600">
+    <div class="flex justify-between items-center">
+      <h3 class="text-xs font-extrabold text-blue-700">🔔 ඔබේ පණිවිඩ (Notifications)</h3>
+      <button onclick="toggleNotifPanel()" class="text-xs text-slate-400 hover:text-slate-700 font-bold">✕ වසන්න</button>
+    </div>
+    <div id="notifList" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
+  </div>
+
+  <!-- Motivational Toast Banner (Students) -->
+  <div id="motivationBanner" class="hidden w-full max-w-2xl toast-slide bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-white rounded-2xl p-3.5 mb-4 shadow-lg z-10 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <span class="text-2xl">🚀</span>
+      <p id="motivationText" class="text-xs sm:text-sm font-bold leading-snug"></p>
+    </div>
+    <button onclick="this.parentElement.classList.add('hidden')" class="text-white/80 hover:text-white text-xs font-bold">✕</button>
+  </div>
 
   <!-- 1. ANIMATED LOGIN SECTION -->
   <section id="loginSection" class="w-full max-w-md my-auto z-10">
@@ -118,19 +159,19 @@
 
   <!-- 2. ADMIN PANEL -->
   <section id="adminSection" class="hidden w-full max-w-2xl z-10 space-y-4">
-    <!-- Admin Tabs -->
     <div class="grid grid-cols-3 gap-2 bg-white/90 p-1.5 rounded-2xl shadow-md">
-      <button onclick="switchAdminTab('pdf')" id="tabBtnPdf" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition">📄 PDF ප්‍රශ්න</button>
+      <button onclick="switchAdminTab('pdf')" id="tabBtnPdf" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition">📄 PDF & Bank</button>
       <button onclick="switchAdminTab('addStudent')" id="tabBtnAdd" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">👨‍🎓 ළමයි Add</button>
       <button onclick="switchAdminTab('progress')" id="tabBtnProg" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">📊 ප්‍රගතිය</button>
     </div>
 
-    <!-- Admin Tab 1: Generate Grade-wise Quiz from PDF -->
+    <!-- Admin Tab 1: Upload PDF -> Build Question Bank + Auto Daily Quiz + Notify Grade -->
     <div id="adminTabPdf" class="glass-card rounded-3xl p-6 space-y-4">
-      <h2 class="text-lg font-extrabold text-slate-800">PDF එකෙන් ශ්‍රේණියට අදාළ AI ප්‍රශ්න 10ක් සාදන්න</h2>
+      <h2 class="text-lg font-extrabold text-slate-800">PDF එකෙන් ප්‍රශ්න Bank එක සාදන්න</h2>
+      <p class="text-xs text-slate-500">PDF එකක් දැම්මම ප්‍රශ්න 30ක් Question Bank එකට එකතු වී, අද ප්‍රශ්න 10 හැදෙනවා. ඊට පස්සේ හැමදාම රෑ 12.00 ට අලුත් ප්‍රශ්න 10ක් Auto හැදෙනවා. ඒ වගේම ඒ ශ්‍රේණියේ ළමයින්ට Notification එකකුත් යනවා!</p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">ශ්‍රේණිය තෝරන්න (Grade)</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ශ්‍රේණිය (Grade)</label>
           <select id="quizGrade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
             <option value="6">Grade 6</option>
             <option value="7">Grade 7</option>
@@ -149,11 +190,15 @@
         </div>
       </div>
       <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">පාඩමේ නම (ළමයින්ට යන Notification එක සඳහා)</label>
+        <input id="pdfLessonTitle" type="text" placeholder="උදා: ඇස සහ කන (Unit 2)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+      </div>
+      <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">PDF ගොනුව තෝරන්න</label>
         <input id="pdfFile" type="file" accept="application/pdf" class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-2 bg-white" />
       </div>
       <button onclick="generateQuizFromPDF()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg transition">
-        ✨ AI මගින් අද ප්‍රශ්න 10 හදන්න
+        ✨ AI මගින් ප්‍රශ්න හදා ළමයින්ට Notify කරන්න
       </button>
     </div>
 
@@ -190,7 +235,7 @@
       </button>
     </div>
 
-    <!-- Admin Tab 3: Class Progress Analytics -->
+    <!-- Admin Tab 3: Class Progress with Student Photos & Names -->
     <div id="adminTabProg" class="hidden glass-card rounded-3xl p-6 space-y-5">
       <div class="flex flex-wrap justify-between items-center gap-2">
         <h2 class="text-lg font-extrabold text-slate-800">ළමයින්ගේ ප්‍රගතිය</h2>
@@ -207,13 +252,12 @@
       <div class="chart-3d-card rounded-2xl p-4">
         <canvas id="adminBarChart" height="180"></canvas>
       </div>
-      <div id="adminProgressList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      <div id="adminProgressList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
     </div>
   </section>
 
   <!-- 3. STUDENT PANEL -->
   <section id="studentSection" class="hidden w-full max-w-2xl z-10 space-y-4">
-    <!-- Student Tabs -->
     <div class="grid grid-cols-2 gap-2 bg-white/90 p-1.5 rounded-2xl shadow-md">
       <button onclick="switchStudentTab('quiz')" id="stuTabQuiz" class="py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white transition">📝 අද ප්‍රශ්න 10</button>
       <button onclick="switchStudentTab('progress')" id="stuTabProg" class="py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">📊 මගේ ප්‍රගතිය</button>
@@ -234,8 +278,6 @@
     <!-- Student Tab 2: Animated Progress Charts -->
     <div id="studentProgressTab" class="hidden glass-card rounded-3xl p-6 space-y-5">
       <h2 class="text-lg font-extrabold text-slate-800">මගේ ප්‍රගති වාර්තාව</h2>
-
-      <!-- Summary Stat Cards -->
       <div class="grid grid-cols-3 gap-3 text-center">
         <div class="chart-3d-card rounded-2xl p-3">
           <p class="text-[11px] font-bold text-slate-500">මුළු Quiz ගණන</p>
@@ -250,14 +292,10 @@
           <p id="statBestScore" class="text-xl font-extrabold text-emerald-600 mt-1">0/10</p>
         </div>
       </div>
-
-      <!-- Animated Bar Chart -->
       <div class="chart-3d-card rounded-2xl p-4">
         <h3 class="text-xs font-bold text-slate-600 mb-2">📈 දිනපතා ලකුණු ප්‍රගතිය (Bar Chart)</h3>
         <canvas id="studentBarChart" height="190"></canvas>
       </div>
-
-      <!-- Animated Doughnut / Pie Chart -->
       <div class="chart-3d-card rounded-2xl p-4">
         <h3 class="text-xs font-bold text-slate-600 mb-2">🎯 නිවැරදි vs වැරදි පිළිතුරු (Pie Chart)</h3>
         <div class="max-w-[240px] mx-auto">
@@ -292,12 +330,29 @@
     const secondaryAuth = getAuth(secondaryApp);
     const db = getFirestore(app);
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    // Local Sri Lanka Date (YYYY-MM-DD) so Midnight 12:00 AM triggers accurately in SL time!
+    const getSLToday = () => {
+      const now = new Date();
+      const slTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Colombo" }));
+      const y = slTime.getFullYear();
+      const m = String(slTime.getMonth() + 1).padStart(2, '0');
+      const d = String(slTime.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+    const todayStr = getSLToday();
     document.getElementById('todayDateLabel').innerText = todayStr;
+
+    const MOTIVATION_MSGS = [
+      "සුබ දවසක්! 🌟 අදත් විද්‍යාවෙන් 10/10 ගන්න ලෑස්තිද? අද අලුත් ප්‍රශ්න 10 දැන් විවෘතයි!",
+      "ඔයාට පුළුවන්! 💪 හැමදාම විනාඩි 5ක් ප්‍රශ්න 10ක් කළොත් විභාගයට A එකක් නියතයි!",
+      "අද අලුත් අභියෝගයක්! 🚀 ඔයාගේ දැනුම පරීක්ෂා කරලා ඊයේට වඩා ලකුණු වැඩි කරගමු!",
+      "විද්‍යාව කියන්නේ හරිම ලස්සන විෂයක්! 🔬 අද දවසේ ප්‍රශ්න 10 දැන්ම කරලා බලමු!"
+    ];
 
     let currentQuestions = [];
     let currentUser = null;
-    let currentStudentData = { name: "Student", grade: "10" };
+    let isAdmin = false;
+    let currentStudentData = { name: "Student", grade: "10", photoURL: "" };
     let stuBarChartInstance = null;
     let stuPieChartInstance = null;
     let adminBarChartInstance = null;
@@ -306,6 +361,56 @@
     window.showLoading = (show, text = "කරුණාකර රැඳී සිටින්න...") => {
       document.getElementById('loadingText').innerText = text;
       document.getElementById('loading').classList.toggle('hidden', !show);
+    };
+
+    window.toggleNotifPanel = () => {
+      document.getElementById('notifPanel').classList.toggle('hidden');
+      document.getElementById('notifDot').classList.add('hidden');
+    };
+
+    // Compress & Upload Profile Photo (Admin & Students)
+    window.handlePhotoUpload = async (event) => {
+      const file = event.target.files[0];
+      if (!file || !currentUser) return;
+      showLoading(true, "Photo එක Upload වෙමින් පවතී...");
+      try {
+        const base64Photo = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const size = 160;
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              const minDim = Math.min(img.width, img.height);
+              const sx = (img.width - minDim) / 2;
+              const sy = (img.height - minDim) / 2;
+              ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+              resolve(canvas.toDataURL('image/jpeg', 0.75));
+            };
+            img.src = e.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        if (isAdmin) {
+          await setDoc(doc(db, "admin_profile", "main"), { photoURL: base64Photo }, { merge: true });
+        } else {
+          await setDoc(doc(db, "students", currentUser.uid), { photoURL: base64Photo }, { merge: true });
+          currentStudentData.photoURL = base64Photo;
+        }
+        document.getElementById('headerAvatar').src = base64Photo;
+        alert("Profile Photo එක සාර්ථකව Update කළා!");
+      } catch (err) {
+        console.error(err);
+        alert("Photo එක upload කිරීමේදී දෝෂයක් ඇතිවිය.");
+      } finally {
+        showLoading(false);
+        event.target.value = "";
+      }
     };
 
     window.switchAdminTab = (tab) => {
@@ -359,6 +464,39 @@
       location.reload();
     };
 
+    // Trigger Browser + In-App Motivational Notification
+    function showStudentMotivationAndNotifs(gradeNotifs) {
+      const msg = MOTIVATION_MSGS[Math.floor(Math.random() * MOTIVATION_MSGS.length)];
+      document.getElementById('motivationText').innerText = msg;
+      document.getElementById('motivationBanner').classList.remove('hidden');
+
+      // Browser Notification API
+      if ("Notification" in window) {
+        if (Notification.permission === "granted") {
+          new Notification("Smart Science 🚀", { body: msg });
+        } else if (Notification.permission !== "denied") {
+          Notification.requestPermission().then(perm => {
+            if (perm === "granted") new Notification("Smart Science 🚀", { body: msg });
+          });
+        }
+      }
+
+      // Render In-App Notification List
+      const listEl = document.getElementById('notifList');
+      let html = `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold">${msg}</div>`;
+      if (gradeNotifs.length > 0) {
+        document.getElementById('notifDot').classList.remove('hidden');
+        html += gradeNotifs.map(n => `
+          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-slate-700">
+            <p class="font-bold text-blue-800">📄 ${n.title}</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">${n.message}</p>
+            <p class="text-[10px] text-slate-400 mt-1">${n.date}</p>
+          </div>
+        `).join('');
+      }
+      listEl.innerHTML = html;
+    }
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (!user) {
@@ -373,30 +511,47 @@
       document.getElementById('appHeader').classList.remove('hidden');
 
       if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-        document.getElementById('userBadge').innerText = "Admin Panel • " + user.email;
+        isAdmin = true;
+        document.getElementById('userBadge').innerText = "Admin • " + user.email;
         document.getElementById('adminSection').classList.remove('hidden');
+        const admSnap = await getDoc(doc(db, "admin_profile", "main"));
+        if (admSnap.exists() && admSnap.data().photoURL) {
+          document.getElementById('headerAvatar').src = admSnap.data().photoURL;
+        }
       } else {
-        // Fetch student's Grade & Name from Firestore
+        isAdmin = false;
+        document.getElementById('notifBellBtn').classList.remove('hidden');
         const stuSnap = await getDoc(doc(db, "students", user.uid));
         if (stuSnap.exists()) {
           currentStudentData = stuSnap.data();
         } else {
-          // Fallback: search by email if added manually in Firebase Console
           const q = query(collection(db, "students"), where("email", "==", user.email));
           const qSnap = await getDocs(q);
           if (!qSnap.empty) {
             currentStudentData = qSnap.docs[0].data();
           } else {
-            currentStudentData = { name: user.email.split('@')[0], grade: "10" };
+            currentStudentData = { name: user.email.split('@')[0], grade: "10", photoURL: "" };
           }
         }
         document.getElementById('userBadge').innerText = `${currentStudentData.name} • Grade ${currentStudentData.grade}`;
+        if (currentStudentData.photoURL) {
+          document.getElementById('headerAvatar').src = currentStudentData.photoURL;
+        } else {
+          document.getElementById('headerAvatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentStudentData.name)}&background=2563eb&color=fff`;
+        }
         document.getElementById('studentSection').classList.remove('hidden');
+
+        // Load Grade-specific Notifications
+        const nQ = query(collection(db, "notifications"), where("grade", "==", String(currentStudentData.grade)));
+        const nSnap = await getDocs(nQ);
+        const notifs = nSnap.docs.map(d => d.data()).sort((a, b) => b.timestamp - a.timestamp).slice(0, 5);
+        showStudentMotivationAndNotifs(notifs);
+
         loadTodayQuiz();
       }
     });
 
-    // ADMIN: Create Student Account (Grade-wise)
+    // ADMIN: Create Student Account
     window.createStudentAccount = async () => {
       const name = document.getElementById('newStudentName').value.trim();
       const grade = document.getElementById('newStudentGrade').value;
@@ -417,6 +572,7 @@
           name: name,
           grade: grade,
           email: email,
+          photoURL: "",
           createdAt: new Date().toISOString()
         });
 
@@ -426,21 +582,18 @@
         document.getElementById('newStudentPass').value = "";
       } catch (err) {
         console.error(err);
-        if (err.code === 'auth/email-already-in-use') {
-          alert("මෙම Email ලිපිනය දැනටමත් භාවිතයේ ඇත!");
-        } else {
-          alert("දෝෂයක් ඇතිවිය: " + err.message);
-        }
+        alert(err.code === 'auth/email-already-in-use' ? "මෙම Email ලිපිනය දැනටමත් භාවිතයේ ඇත!" : "දෝෂයක් ඇතිවිය: " + err.message);
       } finally {
         showLoading(false);
       }
     };
 
-    // ADMIN: Generate Grade-wise Quiz from PDF
+    // ADMIN: Upload PDF -> Generate 30 Qs to Bank + Today's 10 Qs + Send Grade Notification
     window.generateQuizFromPDF = async () => {
       const fileInput = document.getElementById('pdfFile');
       const grade = document.getElementById('quizGrade').value;
       const lang = document.getElementById('quizLang').value;
+      const lessonTitle = document.getElementById('pdfLessonTitle').value.trim() || "අලුත් විද්‍යා පාඩම";
 
       if (!fileInput.files.length) return alert("කරුණාකර PDF ගොනුවක් තෝරන්න!");
       if (!GEMINI_API_KEY) {
@@ -450,7 +603,7 @@
         localStorage.setItem('smart_science_gemini_key', GEMINI_API_KEY);
       }
 
-      showLoading(true, `Grade ${grade} සඳහා PDF එක කියවා AI ප්‍රශ්න 10ක් හදමින් පවතී...`);
+      showLoading(true, `Grade ${grade} සඳහා ප්‍රශ්න Bank එක සාදමින් පවතී...`);
       try {
         const file = fileInput.files[0];
         const base64Pdf = await new Promise((resolve, reject) => {
@@ -460,7 +613,7 @@
           reader.readAsDataURL(file);
         });
 
-        const promptText = `You are a Sri Lankan Science teacher for Grade ${grade}. Read this PDF and generate exactly 10 multiple-choice questions (MCQs) in ${lang}. Return ONLY a valid JSON array of 10 objects. Each object must have: "question" (string), "options" (array of 4 strings), and "answerIndex" (integer 0 to 3).`;
+        const promptText = `You are a Sri Lankan Science teacher for Grade ${grade}. Read this PDF and generate 25 to 30 high-quality multiple-choice questions (MCQs) in ${lang}. Return ONLY a valid JSON array of objects. Each object must have: "question" (string), "options" (array of 4 strings), and "answerIndex" (integer 0 to 3).`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`, {
           method: 'POST',
@@ -479,17 +632,34 @@
         const data = await res.json();
         let rawText = data.candidates[0].content.parts[0].text.trim();
         rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-        const questions = JSON.parse(rawText);
+        const newQuestions = JSON.parse(rawText);
 
-        const quizDocId = `${todayStr}_grade_${grade}`;
-        await setDoc(doc(db, "daily_quizzes", quizDocId), {
+        // 1. Add to Grade's Question Bank (used for automatic daily 12:00 AM generation)
+        const bankRef = doc(db, "question_banks", `grade_${grade}`);
+        const bankSnap = await getDoc(bankRef);
+        const existingQs = bankSnap.exists() ? (bankSnap.data().questions || []) : [];
+        const mergedQs = [...newQuestions, ...existingQs].slice(0, 120); // Keep latest 120 Qs
+        await setDoc(bankRef, { grade, questions: mergedQs, updatedAt: todayStr });
+
+        // 2. Set Today's 10 Questions immediately
+        const todayTen = newQuestions.slice(0, 10);
+        await setDoc(doc(db, "daily_quizzes", `${todayStr}_grade_${grade}`), {
           date: todayStr,
           grade: grade,
-          questions: questions,
+          questions: todayTen,
           createdAt: new Date().toISOString()
         });
 
-        alert(`සාර්ථකයි! Grade ${grade} සඳහා අද (${todayStr}) ප්‍රශ්න 10 සාදා Save කළා.`);
+        // 3. Send Notification to that Grade's Students
+        await addDoc(collection(db, "notifications"), {
+          grade: String(grade),
+          title: `අලුත් පාඩමක් එකතු වුණා: ${lessonTitle}`,
+          message: `Grade ${grade} සඳහා අලුත් PDF එකෙන් ප්‍රශ්න එකතු කළා! දැන්ම අද ප්‍රශ්න 10 කරලා ඔයාගේ දක්ෂතාවය පෙන්වන්න! 🌟`,
+          date: todayStr,
+          timestamp: Date.now()
+        });
+
+        alert(`සාර්ථකයි! ප්‍රශ්න ${newQuestions.length}ක් Grade ${grade} Bank එකට දාලා, අද ප්‍රශ්න 10 හැදුවා සහ ළමයින්ට Notification යැව්වා.`);
       } catch (err) {
         console.error(err);
         alert("ප්‍රශ්න සෑදීමේදී දෝෂයක් ඇතිවිය. API key සහ PDF එක පරීක්ෂා කරන්න.");
@@ -498,23 +668,44 @@
       }
     };
 
-    // STUDENT: Load Today's Grade-wise Quiz
+    // STUDENT: Load Today's Quiz (Auto-Generates fresh 10 Qs after 12:00 AM from Grade's Bank!)
     async function loadTodayQuiz() {
       const container = document.getElementById('quizContainer');
       const submitBtn = document.getElementById('submitQuizBtn');
-      container.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">ප්‍රශ්න පූරණය වෙමින් පවතී...</p>`;
+      container.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">අද ප්‍රශ්න පත්‍රය සූදානම් වෙමින් පවතී...</p>`;
       submitBtn.classList.add('hidden');
 
-      const grade = currentStudentData.grade || "10";
+      const grade = String(currentStudentData.grade || "10");
       const quizDocId = `${todayStr}_grade_${grade}`;
-      const snap = await getDoc(doc(db, "daily_quizzes", quizDocId));
+      const quizRef = doc(db, "daily_quizzes", quizDocId);
+      let snap = await getDoc(quizRef);
 
+      // AUTO-GENERATE AT MIDNIGHT (12:00 AM): If no quiz exists for today yet, pick 10 random Qs from Grade's Question Bank!
       if (!snap.exists()) {
-        container.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">අද දින (Grade ${grade}) සඳහා තවම ප්‍රශ්න පත්‍රයක් එකතු කර නොමැත.</div>`;
-        return;
+        const bankSnap = await getDoc(doc(db, "question_banks", `grade_${grade}`));
+        if (bankSnap.exists() && bankSnap.data().questions && bankSnap.data().questions.length >= 10) {
+          const pool = [...bankSnap.data().questions];
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          const autoTen = pool.slice(0, 10);
+          await setDoc(quizRef, {
+            date: todayStr,
+            grade: grade,
+            questions: autoTen,
+            autoGenerated: true,
+            createdAt: new Date().toISOString()
+          });
+          currentQuestions = autoTen;
+        } else {
+          container.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">අද දින (Grade ${grade}) සඳහා තවම ප්‍රශ්න පත්‍රයක් එකතු කර නොමැත.</div>`;
+          return;
+        }
+      } else {
+        currentQuestions = snap.data().questions;
       }
 
-      currentQuestions = snap.data().questions;
       container.innerHTML = currentQuestions.map((q, idx) => `
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
           <p class="font-bold text-sm text-slate-800 mb-3">${idx + 1}. ${q.question}</p>
@@ -551,7 +742,7 @@
           total: currentQuestions.length,
           timestamp: Date.now()
         });
-        alert(`නියමයි! ඔබේ ලකුණු: ${score} / ${currentQuestions.length}`);
+        alert(`නියමයි! ඔබේ ලකුණු: ${score} / ${currentQuestions.length} 🎉`);
         switchStudentTab('progress');
       } catch (e) {
         alert("ලකුණු Save කිරීමේදී දෝෂයක් ඇතිවිය.");
@@ -566,11 +757,7 @@
       const snap = await getDocs(q);
       const results = snap.docs.map(d => d.data()).sort((a, b) => a.timestamp - b.timestamp);
 
-      const totalQuizzes = results.length;
-      let totalCorrect = 0;
-      let totalQuestions = 0;
-      let best = 0;
-
+      let totalCorrect = 0, totalQuestions = 0, best = 0;
       results.forEach(r => {
         totalCorrect += r.score;
         totalQuestions += (r.total || 10);
@@ -578,11 +765,10 @@
       });
 
       const avgPct = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
-      document.getElementById('statTotalQuizzes').innerText = totalQuizzes;
+      document.getElementById('statTotalQuizzes').innerText = results.length;
       document.getElementById('statAvgScore').innerText = avgPct + "%";
       document.getElementById('statBestScore').innerText = `${best}/10`;
 
-      // Bar Chart
       const barCtx = document.getElementById('studentBarChart').getContext('2d');
       if (stuBarChartInstance) stuBarChartInstance.destroy();
       const grad = barCtx.createLinearGradient(0, 0, 0, 220);
@@ -593,51 +779,40 @@
         type: 'bar',
         data: {
           labels: results.map(r => r.date),
-          datasets: [{
-            label: 'ලකුණු (10 න්)',
-            data: results.map(r => r.score),
-            backgroundColor: grad,
-            borderRadius: 10,
-            borderSkipped: false
-          }]
+          datasets: [{ label: 'ලකුණු (10 න්)', data: results.map(r => r.score), backgroundColor: grad, borderRadius: 10 }]
         },
-        options: {
-          responsive: true,
-          animation: { duration: 1200, easing: 'easeOutBounce' },
-          scales: { y: { beginAtZero: true, max: 10 } }
-        }
+        options: { responsive: true, animation: { duration: 1200, easing: 'easeOutBounce' }, scales: { y: { beginAtZero: true, max: 10 } } }
       });
 
-      // Doughnut / Pie Chart
       const pieCtx = document.getElementById('studentPieChart').getContext('2d');
       if (stuPieChartInstance) stuPieChartInstance.destroy();
       const totalWrong = Math.max(0, totalQuestions - totalCorrect);
-
       stuPieChartInstance = new Chart(pieCtx, {
         type: 'doughnut',
         data: {
           labels: ['නිවැරදි පිළිතුරු', 'වැරදි පිළිතුරු'],
-          datasets: [{
-            data: totalQuestions > 0 ? [totalCorrect, totalWrong] : [1, 0],
-            backgroundColor: ['#10b981', '#ef4444'],
-            hoverOffset: 8,
-            borderWidth: 2
-          }]
+          datasets: [{ data: totalQuestions > 0 ? [totalCorrect, totalWrong] : [1, 0], backgroundColor: ['#10b981', '#ef4444'], hoverOffset: 8 }]
         },
-        options: {
-          responsive: true,
-          cutout: '60%',
-          animation: { animateRotate: true, animateScale: true, duration: 1200 }
-        }
+        options: { responsive: true, cutout: '60%', animation: { animateRotate: true, animateScale: true, duration: 1200 } }
       });
     }
 
-    // ADMIN: Load All Students Progress (Grade Filtered)
+    // ADMIN: Load All Students Progress WITH Profile Photos & Names
     window.loadAllStudentsProgress = async () => {
       const selectedGrade = document.getElementById('filterAdminGrade').value;
-      const snap = await getDocs(collection(db, "results"));
-      let results = snap.docs.map(d => d.data()).sort((a, b) => b.timestamp - a.timestamp);
+      const [resSnap, stuSnap] = await Promise.all([
+        getDocs(collection(db, "results")),
+        getDocs(collection(db, "students"))
+      ]);
 
+      // Map student UID -> PhotoURL
+      const photoMap = {};
+      stuSnap.docs.forEach(d => {
+        const s = d.data();
+        if (s.photoURL) photoMap[d.id] = s.photoURL;
+      });
+
+      let results = resSnap.docs.map(d => d.data()).sort((a, b) => b.timestamp - a.timestamp);
       if (selectedGrade !== "all") {
         results = results.filter(r => String(r.grade) === String(selectedGrade));
       }
@@ -646,30 +821,32 @@
       if (!results.length) {
         listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">තවම ලකුණු වාර්තා වී නොමැත.</p>`;
       } else {
-        listEl.innerHTML = results.map(r => `
-          <div class="flex justify-between items-center bg-white p-3 rounded-xl border border-slate-200 text-xs">
-            <div>
-              <p class="font-bold text-slate-800">${r.studentName} <span class="text-blue-600">(Grade ${r.grade || '-'})</span></p>
-              <p class="text-slate-400">${r.date}</p>
+        listEl.innerHTML = results.map(r => {
+          const avatar = photoMap[r.uid] || `https://ui-avatars.com/api/?name=${encodeURIComponent(r.studentName || 'S')}&background=6366f1&color=fff`;
+          return `
+            <div class="flex justify-between items-center bg-white p-3 rounded-2xl border border-slate-200 shadow-sm text-xs">
+              <div class="flex items-center gap-3">
+                <img src="${avatar}" class="w-10 h-10 rounded-full object-cover border-2 border-indigo-200" />
+                <div>
+                  <p class="font-bold text-slate-800">${r.studentName} <span class="text-blue-600">(Grade ${r.grade || '-'})</span></p>
+                  <p class="text-slate-400 text-[11px]">${r.date}</p>
+                </div>
+              </div>
+              <span class="font-extrabold text-sm px-3 py-1 rounded-xl ${r.score >= 7 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${r.score} / ${r.total || 10}
+              </span>
             </div>
-            <span class="font-extrabold text-sm px-3 py-1 rounded-lg ${r.score >= 7 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-              ${r.score} / ${r.total || 10}
-            </span>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
-      // Admin Bar Chart (Average score per student)
       const studentScores = {};
       results.forEach(r => {
         if (!studentScores[r.studentName]) studentScores[r.studentName] = [];
         studentScores[r.studentName].push(r.score);
       });
       const labels = Object.keys(studentScores);
-      const avgs = labels.map(name => {
-        const arr = studentScores[name];
-        return (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
-      });
+      const avgs = labels.map(name => (studentScores[name].reduce((a, b) => a + b, 0) / studentScores[name].length).toFixed(1));
 
       const ctx = document.getElementById('adminBarChart').getContext('2d');
       if (adminBarChartInstance) adminBarChartInstance.destroy();
@@ -677,18 +854,9 @@
         type: 'bar',
         data: {
           labels: labels.length ? labels : ['දත්ත නැත'],
-          datasets: [{
-            label: 'සාමාන්‍ය ලකුණු (10 න්)',
-            data: avgs.length ? avgs : [0],
-            backgroundColor: '#6366f1',
-            borderRadius: 8
-          }]
+          datasets: [{ label: 'සාමාන්‍ය ලකුණු (10 න්)', data: avgs.length ? avgs : [0], backgroundColor: '#6366f1', borderRadius: 8 }]
         },
-        options: {
-          responsive: true,
-          animation: { duration: 1000, easing: 'easeOutQuart' },
-          scales: { y: { beginAtZero: true, max: 10 } }
-        }
+        options: { responsive: true, animation: { duration: 1000, easing: 'easeOutQuart' }, scales: { y: { beginAtZero: true, max: 10 } } }
       });
     };
   </script>
