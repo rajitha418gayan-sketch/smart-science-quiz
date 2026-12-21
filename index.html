@@ -14,20 +14,34 @@
       color: #1e293b;
       overflow-x: hidden;
     }
+
+    /* Vibrant Animated Background */
     .animated-bg {
-      background: linear-gradient(-45deg, #0f172a, #1e3a8a, #312e81, #0f766e);
+      background: linear-gradient(-45deg, #0f172a, #1d4ed8, #7c3aed, #db2777, #0d9488);
       background-size: 400% 400%;
-      animation: gradientBG 12s ease infinite;
+      animation: gradientBG 14s ease infinite;
     }
     @keyframes gradientBG {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
+
+    /* Teacher Hero Background Photo Animation */
+    #loginTeacherBg {
+      background-size: cover;
+      background-position: center top;
+      animation: kenBurns 18s ease-in-out infinite alternate;
+    }
+    @keyframes kenBurns {
+      0% { transform: scale(1) translateY(0); }
+      100% { transform: scale(1.12) translateY(-12px); }
+    }
+
     .blob {
       position: absolute;
       border-radius: 50%;
-      filter: blur(50px);
+      filter: blur(55px);
       opacity: 0.45;
       animation: floatBlob 8s infinite alternate ease-in-out;
       pointer-events: none;
@@ -36,122 +50,199 @@
       0% { transform: translate(0, 0) scale(1); }
       100% { transform: translate(30px, -40px) scale(1.15); }
     }
+
     .glass-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
       animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     }
     @keyframes slideUpFade {
       from { opacity: 0; transform: translateY(24px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+
     .chart-3d-card {
-      background: linear-gradient(145deg, #ffffff, #f1f5f9);
-      box-shadow: 8px 8px 20px rgba(15, 23, 42, 0.08), -4px -4px 12px rgba(255, 255, 255, 0.9);
+      background: linear-gradient(145deg, #ffffff, #f8fafc);
+      box-shadow: 8px 8px 22px rgba(15, 23, 42, 0.1), -4px -4px 12px rgba(255, 255, 255, 0.9);
       border: 1px solid #e2e8f0;
     }
+
     .loader-spin {
       border: 4px solid #e2e8f0;
-      border-top: 4px solid #2563eb;
+      border-top: 4px solid #ec4899;
       border-radius: 50%;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin { 100% { transform: rotate(360deg); } }
-    .toast-slide {
-      animation: toastIn 0.5s ease forwards;
+
+    /* 3D AI Assistant Entrance -> Shrink & Dock Animation */
+    #aiAssistantWrap {
+      position: fixed;
+      z-index: 60;
+      transition: all 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(-20px); }
-      to { opacity: 1; transform: translateY(0); }
+    .ai-stage-hidden {
+      right: -320px;
+      bottom: 24px;
+      transform: scale(0.5);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ai-stage-hero {
+      right: 50%;
+      bottom: 50%;
+      transform: translate(50%, 50%) scale(1.15);
+      opacity: 1;
+    }
+    .ai-stage-docked {
+      right: 16px;
+      bottom: 16px;
+      transform: translate(0, 0) scale(0.52);
+      transform-origin: bottom right;
+      opacity: 1;
+      cursor: pointer;
+    }
+    .ai-float-3d {
+      animation: aiFloat 3s ease-in-out infinite;
+      filter: drop-shadow(0 18px 24px rgba(15, 23, 42, 0.45));
+    }
+    @keyframes aiFloat {
+      0%, 100% { transform: translateY(0px) rotateY(-6deg); }
+      50% { transform: translateY(-10px) rotateY(6deg); }
     }
   </style>
 </head>
 <body class="min-h-screen animated-bg flex flex-col items-center p-3 sm:p-5 relative">
 
-  <!-- Floating Background Blobs -->
-  <div class="blob w-72 h-72 bg-blue-500 top-10 left-5"></div>
-  <div class="blob w-80 h-80 bg-purple-500 bottom-10 right-5" style="animation-delay: 2s;"></div>
-  <div class="blob w-60 h-60 bg-teal-400 top-1/2 left-1/2" style="animation-delay: 4s;"></div>
+  <!-- Animated Teacher Photo Background (Only visible on Login) -->
+  <div id="loginBgContainer" class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+    <div id="loginTeacherBg" class="w-full h-full opacity-35 transition-opacity duration-1000"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-indigo-950/60 to-purple-900/40"></div>
+  </div>
+
+  <!-- Floating Colorful Blobs -->
+  <div class="blob w-72 h-72 bg-pink-500 top-10 left-5"></div>
+  <div class="blob w-80 h-80 bg-cyan-400 bottom-10 right-5" style="animation-delay: 2s;"></div>
+  <div class="blob w-60 h-60 bg-amber-400 top-1/2 left-1/2" style="animation-delay: 4s;"></div>
 
   <!-- Hidden File Input for Profile Photo Upload -->
   <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
 
+  <!-- 3D AI Professional Assistant Greeting Widget -->
+  <div id="aiAssistantWrap" class="ai-stage-hidden flex flex-col items-center" onclick="replayAssistantGreeting()">
+    <div id="aiSpeechBubble" class="mb-2 bg-white text-slate-800 px-4 py-2.5 rounded-2xl rounded-br-none shadow-2xl border-2 border-indigo-500 max-w-[230px] text-center transition-all duration-500">
+      <p id="aiSpeechText" class="text-sm font-extrabold text-indigo-700">Hello!</p>
+      <p class="text-[11px] font-semibold text-slate-500 mt-0.5">අදත් 10/10 ගමු! 🚀</p>
+    </div>
+    <!-- 3D Styled Professional AI Man SVG -->
+    <div class="ai-float-3d w-32 h-32 rounded-full bg-gradient-to-tr from-indigo-600 via-blue-500 to-cyan-400 p-1.5 shadow-2xl border-4 border-white/80 flex items-center justify-center overflow-hidden relative">
+      <svg viewBox="0 0 120 120" class="w-full h-full">
+        <defs>
+          <radialGradient id="faceGrad" cx="45%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </radialGradient>
+          <linearGradient id="suitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <!-- Suit & Tie -->
+        <path d="M22 120 C22 86, 98 86, 98 120 Z" fill="url(#suitGrad)"/>
+        <polygon points="50,88 60,115 70,88" fill="#ffffff"/>
+        <polygon points="57,92 60,114 63,92 60,88" fill="#ec4899"/>
+        <!-- Neck & Head (3D Shaded) -->
+        <rect x="52" y="72" width="16" height="18" rx="6" fill="#d97706"/>
+        <circle cx="60" cy="52" r="24" fill="url(#faceGrad)"/>
+        <!-- Hair -->
+        <path d="M36 48 C36 24, 84 24, 84 48 C82 36, 70 33, 60 33 C48 33, 38 38, 36 48 Z" fill="#1e293b"/>
+        <!-- Smart Glasses -->
+        <rect x="42" y="47" width="14" height="9" rx="3" fill="#0ea5e9" fill-opacity="0.3" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="64" y="47" width="14" height="9" rx="3" fill="#0ea5e9" fill-opacity="0.3" stroke="#1e293b" stroke-width="2.2"/>
+        <line x1="56" y1="51" x2="64" y2="51" stroke="#1e293b" stroke-width="2.2"/>
+        <!-- Eyes & Friendly Smile -->
+        <circle cx="49" cy="51.5" r="2" fill="#0f172a"/>
+        <circle cx="71" cy="51.5" r="2" fill="#0f172a"/>
+        <path d="M51 63 Q60 70 69 63" fill="none" stroke="#92400e" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
   <!-- Loading Overlay -->
-  <div id="loading" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-6 flex flex-col items-center gap-3 shadow-2xl max-w-xs w-full text-center">
+  <div id="loading" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 flex flex-col items-center gap-3 shadow-2xl max-w-xs w-full text-center border-2 border-pink-200">
       <div class="loader-spin"></div>
-      <p id="loadingText" class="text-sm font-semibold text-slate-700">කරුණාකර රැඳී සිටින්න...</p>
+      <p id="loadingText" class="text-sm font-bold text-slate-700">කරුණාකර රැඳී සිටින්න...</p>
     </div>
   </div>
 
   <!-- Top Header -->
-  <header id="appHeader" class="hidden w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-2xl shadow-lg px-4 py-3 mb-4 flex justify-between items-center z-20 border border-white/50">
+  <header id="appHeader" class="hidden w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-2xl shadow-xl px-4 py-3 mb-4 flex justify-between items-center z-20 border-2 border-white/60">
     <div class="flex items-center gap-3">
-      <!-- Clickable Profile Photo -->
       <div onclick="document.getElementById('profilePhotoInput').click()" title="Photo එක වෙනස් කරන්න Click කරන්න" class="relative cursor-pointer group">
-        <img id="headerAvatar" src="https://ui-avatars.com/api/?name=S&background=2563eb&color=fff" class="w-11 h-11 rounded-full object-cover border-2 border-blue-500 shadow-sm group-hover:opacity-80 transition" />
-        <span class="absolute -bottom-1 -right-1 bg-blue-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center shadow">📷</span>
+        <img id="headerAvatar" src="https://ui-avatars.com/api/?name=S&background=ec4899&color=fff" class="w-12 h-12 rounded-full object-cover border-2 border-pink-500 shadow-md group-hover:opacity-80 transition" />
+        <span class="absolute -bottom-1 -right-1 bg-gradient-to-r from-blue-600 to-pink-500 text-white text-[9px] w-5 h-5 rounded-full flex items-center justify-center shadow">📷</span>
       </div>
       <div>
-        <h1 class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-blue-700 to-indigo-600 bg-clip-text text-transparent leading-tight">Smart Science</h1>
-        <p id="userBadge" class="text-[11px] font-semibold text-slate-500"></p>
+        <h1 class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent leading-tight">Smart Science</h1>
+        <p id="userBadge" class="text-[11px] font-bold text-slate-500"></p>
       </div>
     </div>
 
     <div class="flex items-center gap-2">
-      <!-- Notification Bell (Students) -->
-      <button id="notifBellBtn" onclick="toggleNotifPanel()" class="hidden relative p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 transition">
+      <button id="notifBellBtn" onclick="toggleNotifPanel()" class="hidden relative p-2.5 rounded-xl bg-gradient-to-r from-amber-100 to-pink-100 hover:from-amber-200 hover:to-pink-200 text-pink-700 transition">
         🔔
         <span id="notifDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
       </button>
-      <button onclick="logoutUser()" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-2 rounded-xl transition">
+      <button onclick="logoutUser()" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3.5 py-2 rounded-xl transition">
         Logout
       </button>
     </div>
   </header>
 
-  <!-- Notification Dropdown Panel (Students) -->
-  <div id="notifPanel" class="hidden w-full max-w-2xl glass-card rounded-2xl p-4 mb-4 z-20 space-y-2 border-l-4 border-blue-600">
+  <!-- Notification Dropdown Panel -->
+  <div id="notifPanel" class="hidden w-full max-w-2xl glass-card rounded-2xl p-4 mb-4 z-20 space-y-2 border-l-4 border-pink-500">
     <div class="flex justify-between items-center">
-      <h3 class="text-xs font-extrabold text-blue-700">🔔 ඔබේ පණිවිඩ (Notifications)</h3>
+      <h3 class="text-xs font-extrabold text-pink-600">🔔 ඔබේ පණිවිඩ (Notifications)</h3>
       <button onclick="toggleNotifPanel()" class="text-xs text-slate-400 hover:text-slate-700 font-bold">✕ වසන්න</button>
     </div>
     <div id="notifList" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
   </div>
 
-  <!-- Motivational Toast Banner (Students) -->
-  <div id="motivationBanner" class="hidden w-full max-w-2xl toast-slide bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-white rounded-2xl p-3.5 mb-4 shadow-lg z-10 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5">
-      <span class="text-2xl">🚀</span>
-      <p id="motivationText" class="text-xs sm:text-sm font-bold leading-snug"></p>
-    </div>
-    <button onclick="this.parentElement.classList.add('hidden')" class="text-white/80 hover:text-white text-xs font-bold">✕</button>
-  </div>
+  <!-- 1. COLORFUL ANIMATED LOGIN SECTION WITH TEACHER PROFILE -->
+  <section id="loginSection" class="w-full max-w-md my-auto z-10 py-4">
+    <div class="glass-card rounded-3xl p-6 sm:p-7 text-center relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
 
-  <!-- 1. ANIMATED LOGIN SECTION -->
-  <section id="loginSection" class="w-full max-w-md my-auto z-10">
-    <div class="glass-card rounded-3xl p-7 sm:p-8 text-center">
-      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg text-white text-3xl animate-bounce">
-        🔬
+      <!-- Teacher Avatar & Affiliations -->
+      <div class="flex flex-col items-center mb-5">
+        <div class="w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 shadow-xl mb-3">
+          <img id="loginTeacherAvatar" src="https://ui-avatars.com/api/?name=Rajitha+Gayan&background=1e3a8a&color=fff&size=200" class="w-full h-full rounded-full object-cover border-2 border-white" />
+        </div>
+        <h2 class="text-2xl font-extrabold bg-gradient-to-r from-blue-700 via-purple-700 to-pink-600 bg-clip-text text-transparent">Smart Science</h2>
+        <p class="text-xs font-extrabold text-slate-700 mt-1">Rajitha Gayan</p>
+        <div class="mt-2 space-y-0.5 text-[11px] font-semibold text-slate-600 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 px-3.5 py-2 rounded-xl border border-purple-100 w-full">
+          <p>🎓 B.Sc. (Hons) in Medical Laboratory Sciences | USJP</p>
+          <p>👨‍🏫 Demonstrator at USJP</p>
+          <p>🔬 Reading for M.Phil</p>
+        </div>
       </div>
-      <h2 class="text-2xl font-extrabold text-slate-800 mb-1">Smart Science</h2>
-      <p class="text-xs text-slate-500 mb-6">Grade 6 - 11 විද්‍යාව AI ප්‍රශ්න පද්ධතිය</p>
 
-      <div class="space-y-4 text-left">
+      <div class="space-y-3.5 text-left">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Email ලිපිනය</label>
-          <input id="loginEmail" type="email" placeholder="example@gmail.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition" />
+          <input id="loginEmail" type="email" placeholder="example@gmail.com" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm transition" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
-          <input id="loginPassword" type="password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition" />
+          <input id="loginPassword" type="password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm transition" />
         </div>
-        <button onclick="loginUser()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-500/30 transition transform hover:-translate-y-0.5 active:scale-95">
-          පිවිසෙන්න (Login)
+        <button onclick="loginUser()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-purple-500/30 transition transform hover:-translate-y-0.5 active:scale-95">
+          🚀 පිවිසෙන්න (Login)
         </button>
       </div>
     </div>
@@ -159,20 +250,20 @@
 
   <!-- 2. ADMIN PANEL -->
   <section id="adminSection" class="hidden w-full max-w-2xl z-10 space-y-4">
-    <div class="grid grid-cols-3 gap-2 bg-white/90 p-1.5 rounded-2xl shadow-md">
-      <button onclick="switchAdminTab('pdf')" id="tabBtnPdf" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition">📄 PDF & Bank</button>
+    <div class="grid grid-cols-3 gap-2 bg-white/95 p-1.5 rounded-2xl shadow-lg">
+      <button onclick="switchAdminTab('pdf')" id="tabBtnPdf" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white transition">📄 PDF & Bank</button>
       <button onclick="switchAdminTab('addStudent')" id="tabBtnAdd" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">👨‍🎓 ළමයි Add</button>
       <button onclick="switchAdminTab('progress')" id="tabBtnProg" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">📊 ප්‍රගතිය</button>
     </div>
 
-    <!-- Admin Tab 1: Upload PDF -> Build Question Bank + Auto Daily Quiz + Notify Grade -->
+    <!-- Admin Tab 1: Upload PDF -->
     <div id="adminTabPdf" class="glass-card rounded-3xl p-6 space-y-4">
-      <h2 class="text-lg font-extrabold text-slate-800">PDF එකෙන් ප්‍රශ්න Bank එක සාදන්න</h2>
-      <p class="text-xs text-slate-500">PDF එකක් දැම්මම ප්‍රශ්න 30ක් Question Bank එකට එකතු වී, අද ප්‍රශ්න 10 හැදෙනවා. ඊට පස්සේ හැමදාම රෑ 12.00 ට අලුත් ප්‍රශ්න 10ක් Auto හැදෙනවා. ඒ වගේම ඒ ශ්‍රේණියේ ළමයින්ට Notification එකකුත් යනවා!</p>
+      <h2 class="text-lg font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-purple-700">PDF එකෙන් ප්‍රශ්න Bank එක සාදන්න</h2>
+      <p class="text-xs text-slate-500">PDF file එක Save නොවී ප්‍රශ්න ටික විතරක් Bank එකට එකතු වේ. හැමදාම රෑ 12.00 ට කලින් නොදුන් අලුත්ම ප්‍රශ්න 10ක් ඒ ශ්‍රේණියේ හැම ළමයටම එක සමානව Auto හැදේ.</p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">ශ්‍රේණිය (Grade)</label>
-          <select id="quizGrade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+          <select id="quizGrade" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold bg-white">
             <option value="6">Grade 6</option>
             <option value="7">Grade 7</option>
             <option value="8">Grade 8</option>
@@ -183,36 +274,36 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">භාෂාව (Language)</label>
-          <select id="quizLang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+          <select id="quizLang" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold bg-white">
             <option value="Sinhala">සිංහල (Sinhala)</option>
             <option value="English">English</option>
           </select>
         </div>
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">පාඩමේ නම (ළමයින්ට යන Notification එක සඳහා)</label>
-        <input id="pdfLessonTitle" type="text" placeholder="උදා: ඇස සහ කන (Unit 2)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        <label class="block text-xs font-bold text-slate-600 mb-1">පාඩමේ නම (Notification එක සඳහා)</label>
+        <input id="pdfLessonTitle" type="text" placeholder="උදා: ඇස සහ කන (Unit 2)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">PDF ගොනුව තෝරන්න</label>
-        <input id="pdfFile" type="file" accept="application/pdf" class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-2 bg-white" />
+        <input id="pdfFile" type="file" accept="application/pdf" class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-100 file:text-purple-700 hover:file:bg-purple-200 border-2 border-slate-200 rounded-xl p-2 bg-white" />
       </div>
-      <button onclick="generateQuizFromPDF()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg transition">
+      <button onclick="generateQuizFromPDF()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white font-bold text-sm shadow-lg transition hover:opacity-95">
         ✨ AI මගින් ප්‍රශ්න හදා ළමයින්ට Notify කරන්න
       </button>
     </div>
 
-    <!-- Admin Tab 2: Add Student with Grade -->
+    <!-- Admin Tab 2: Add Student -->
     <div id="adminTabAdd" class="hidden glass-card rounded-3xl p-6 space-y-4">
-      <h2 class="text-lg font-extrabold text-slate-800">අලුත් ළමයෙක් එකතු කරන්න</h2>
+      <h2 class="text-lg font-extrabold text-emerald-700">අලුත් ළමයෙක් එකතු කරන්න</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">ළමයාගේ නම</label>
-          <input id="newStudentName" type="text" placeholder="උදා: කසුන් පෙරේරා" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="newStudentName" type="text" placeholder="උදා: කසුන් පෙරේරා" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">ශ්‍රේණිය (Grade)</label>
-          <select id="newStudentGrade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+          <select id="newStudentGrade" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold bg-white">
             <option value="6">Grade 6</option>
             <option value="7">Grade 7</option>
             <option value="8">Grade 8</option>
@@ -224,22 +315,22 @@
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">Email ලිපිනය</label>
-        <input id="newStudentEmail" type="email" placeholder="kasun@smartscience.lk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        <input id="newStudentEmail" type="email" placeholder="kasun@smartscience.lk" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">Password (අවම අකුරු 6)</label>
-        <input id="newStudentPass" type="text" placeholder="123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        <input id="newStudentPass" type="text" placeholder="123456" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm" />
       </div>
-      <button onclick="createStudentAccount()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition">
+      <button onclick="createStudentAccount()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold text-sm shadow-lg transition">
         ➕ ළමයා එකතු කරන්න
       </button>
     </div>
 
-    <!-- Admin Tab 3: Class Progress with Student Photos & Names -->
+    <!-- Admin Tab 3: Progress -->
     <div id="adminTabProg" class="hidden glass-card rounded-3xl p-6 space-y-5">
       <div class="flex flex-wrap justify-between items-center gap-2">
-        <h2 class="text-lg font-extrabold text-slate-800">ළමයින්ගේ ප්‍රගතිය</h2>
-        <select id="filterAdminGrade" onchange="loadAllStudentsProgress()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+        <h2 class="text-lg font-extrabold text-indigo-700">ළමයින්ගේ ප්‍රගතිය</h2>
+        <select id="filterAdminGrade" onchange="loadAllStudentsProgress()" class="px-3 py-1.5 rounded-xl border-2 border-indigo-200 text-xs font-bold bg-white">
           <option value="all">සියලුම ශ්‍රේණි (All)</option>
           <option value="6">Grade 6</option>
           <option value="7">Grade 7</option>
@@ -258,36 +349,36 @@
 
   <!-- 3. STUDENT PANEL -->
   <section id="studentSection" class="hidden w-full max-w-2xl z-10 space-y-4">
-    <div class="grid grid-cols-2 gap-2 bg-white/90 p-1.5 rounded-2xl shadow-md">
-      <button onclick="switchStudentTab('quiz')" id="stuTabQuiz" class="py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white transition">📝 අද ප්‍රශ්න 10</button>
+    <div class="grid grid-cols-2 gap-2 bg-white/95 p-1.5 rounded-2xl shadow-lg">
+      <button onclick="switchStudentTab('quiz')" id="stuTabQuiz" class="py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white transition">📝 අද ප්‍රශ්න 10</button>
       <button onclick="switchStudentTab('progress')" id="stuTabProg" class="py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">📊 මගේ ප්‍රගතිය</button>
     </div>
 
     <!-- Student Tab 1: Daily Quiz -->
     <div id="studentQuizTab" class="glass-card rounded-3xl p-6">
       <div class="flex justify-between items-center mb-4">
-        <h2 class="text-lg font-extrabold text-slate-800">අද දවසේ ප්‍රශ්න පත්‍රය</h2>
-        <span id="todayDateLabel" class="text-xs font-bold bg-blue-100 text-blue-700 px-3 py-1 rounded-full"></span>
+        <h2 class="text-lg font-extrabold text-indigo-800">අද දවසේ ප්‍රශ්න පත්‍රය</h2>
+        <span id="todayDateLabel" class="text-xs font-bold bg-gradient-to-r from-blue-100 to-purple-100 text-purple-700 px-3 py-1 rounded-full"></span>
       </div>
-      <div id="quizContainer" class="space-y-5"></div>
-      <button id="submitQuizBtn" onclick="submitQuiz()" class="hidden mt-6 w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm shadow-lg transition">
+      <div id="quizContainer" class="space-y-4"></div>
+      <button id="submitQuizBtn" onclick="submitQuiz()" class="hidden mt-6 w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white font-bold text-sm shadow-lg transition hover:opacity-95">
         ✅ පිළිතුරු Submit කරන්න
       </button>
     </div>
 
     <!-- Student Tab 2: Animated Progress Charts -->
     <div id="studentProgressTab" class="hidden glass-card rounded-3xl p-6 space-y-5">
-      <h2 class="text-lg font-extrabold text-slate-800">මගේ ප්‍රගති වාර්තාව</h2>
+      <h2 class="text-lg font-extrabold text-purple-800">මගේ ප්‍රගති වාර්තාව</h2>
       <div class="grid grid-cols-3 gap-3 text-center">
-        <div class="chart-3d-card rounded-2xl p-3">
+        <div class="chart-3d-card rounded-2xl p-3 border-t-4 border-blue-500">
           <p class="text-[11px] font-bold text-slate-500">මුළු Quiz ගණන</p>
           <p id="statTotalQuizzes" class="text-xl font-extrabold text-blue-600 mt-1">0</p>
         </div>
-        <div class="chart-3d-card rounded-2xl p-3">
+        <div class="chart-3d-card rounded-2xl p-3 border-t-4 border-purple-500">
           <p class="text-[11px] font-bold text-slate-500">සාමාන්‍ය ලකුණු</p>
-          <p id="statAvgScore" class="text-xl font-extrabold text-indigo-600 mt-1">0%</p>
+          <p id="statAvgScore" class="text-xl font-extrabold text-purple-600 mt-1">0%</p>
         </div>
-        <div class="chart-3d-card rounded-2xl p-3">
+        <div class="chart-3d-card rounded-2xl p-3 border-t-4 border-emerald-500">
           <p class="text-[11px] font-bold text-slate-500">ඉහළම ලකුණු</p>
           <p id="statBestScore" class="text-xl font-extrabold text-emerald-600 mt-1">0/10</p>
         </div>
@@ -330,24 +421,13 @@
     const secondaryAuth = getAuth(secondaryApp);
     const db = getFirestore(app);
 
-    // Local Sri Lanka Date (YYYY-MM-DD) so Midnight 12:00 AM triggers accurately in SL time!
+    // Sri Lanka Date (YYYY-MM-DD) for exact 12:00 AM daily switch
     const getSLToday = () => {
-      const now = new Date();
-      const slTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Colombo" }));
-      const y = slTime.getFullYear();
-      const m = String(slTime.getMonth() + 1).padStart(2, '0');
-      const d = String(slTime.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      const slTime = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }));
+      return `${slTime.getFullYear()}-${String(slTime.getMonth() + 1).padStart(2, '0')}-${String(slTime.getDate()).padStart(2, '0')}`;
     };
     const todayStr = getSLToday();
     document.getElementById('todayDateLabel').innerText = todayStr;
-
-    const MOTIVATION_MSGS = [
-      "සුබ දවසක්! 🌟 අදත් විද්‍යාවෙන් 10/10 ගන්න ලෑස්තිද? අද අලුත් ප්‍රශ්න 10 දැන් විවෘතයි!",
-      "ඔයාට පුළුවන්! 💪 හැමදාම විනාඩි 5ක් ප්‍රශ්න 10ක් කළොත් විභාගයට A එකක් නියතයි!",
-      "අද අලුත් අභියෝගයක්! 🚀 ඔයාගේ දැනුම පරීක්ෂා කරලා ඊයේට වඩා ලකුණු වැඩි කරගමු!",
-      "විද්‍යාව කියන්නේ හරිම ලස්සන විෂයක්! 🔬 අද දවසේ ප්‍රශ්න 10 දැන්ම කරලා බලමු!"
-    ];
 
     let currentQuestions = [];
     let currentUser = null;
@@ -357,7 +437,57 @@
     let stuPieChartInstance = null;
     let adminBarChartInstance = null;
 
-    // UI Helpers
+    // Load Teacher Photo on Login Screen
+    async function loadTeacherLoginPhoto() {
+      try {
+        const admSnap = await getDoc(doc(db, "admin_profile", "main"));
+        if (admSnap.exists() && admSnap.data().photoURL) {
+          const url = admSnap.data().photoURL;
+          document.getElementById('loginTeacherBg').style.backgroundImage = `url('${url}')`;
+          document.getElementById('loginTeacherAvatar').src = url;
+        }
+      } catch (e) { /* Ignore if offline or unauthenticated */ }
+    }
+    loadTeacherLoginPhoto();
+
+    // 3D AI Assistant Voice & Animation Controller
+    function speakGreeting(studentName) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(`Hello ${studentName}! Welcome to Smart Science. Let's score 10 out of 10 today!`);
+      utter.lang = 'en-US';
+      utter.rate = 0.96;
+      utter.pitch = 0.95;
+      const voices = window.speechSynthesis.getVoices();
+      const maleVoice = voices.find(v => /male|david|google us english|daniel/i.test(v.name));
+      if (maleVoice) utter.voice = maleVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function trigger3DAssistant(studentName) {
+      const wrap = document.getElementById('aiAssistantWrap');
+      const bubble = document.getElementById('aiSpeechBubble');
+      document.getElementById('aiSpeechText').innerText = `Hello ${studentName}! 👋`;
+
+      // Stage 1: Slide in & grow big in center
+      wrap.classList.remove('ai-stage-hidden', 'ai-stage-docked');
+      wrap.classList.add('ai-stage-hero');
+      bubble.classList.remove('hidden');
+      speakGreeting(studentName);
+
+      // Stage 2: After 4 seconds, shrink & dock to bottom-right corner
+      setTimeout(() => {
+        wrap.classList.remove('ai-stage-hero');
+        wrap.classList.add('ai-stage-docked');
+        setTimeout(() => bubble.classList.add('hidden'), 1200);
+      }, 4000);
+    }
+
+    window.replayAssistantGreeting = () => {
+      if (isAdmin || !currentUser) return;
+      trigger3DAssistant(currentStudentData.name || "Friend");
+    };
+
     window.showLoading = (show, text = "කරුණාකර රැඳී සිටින්න...") => {
       document.getElementById('loadingText').innerText = text;
       document.getElementById('loading').classList.toggle('hidden', !show);
@@ -368,27 +498,27 @@
       document.getElementById('notifDot').classList.add('hidden');
     };
 
-    // Compress & Upload Profile Photo (Admin & Students)
+    // Compress & Upload Profile Photo (Higher quality for Admin so Login BG looks crisp)
     window.handlePhotoUpload = async (event) => {
       const file = event.target.files[0];
       if (!file || !currentUser) return;
       showLoading(true, "Photo එක Upload වෙමින් පවතී...");
       try {
+        const targetSize = isAdmin ? 420 : 180;
         const base64Photo = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (e) => {
             const img = new Image();
             img.onload = () => {
               const canvas = document.createElement('canvas');
-              const size = 160;
-              canvas.width = size;
-              canvas.height = size;
+              canvas.width = targetSize;
+              canvas.height = targetSize;
               const ctx = canvas.getContext('2d');
               const minDim = Math.min(img.width, img.height);
               const sx = (img.width - minDim) / 2;
               const sy = (img.height - minDim) / 2;
-              ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-              resolve(canvas.toDataURL('image/jpeg', 0.75));
+              ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, targetSize, targetSize);
+              resolve(canvas.toDataURL('image/jpeg', 0.8));
             };
             img.src = e.target.result;
           };
@@ -398,6 +528,8 @@
 
         if (isAdmin) {
           await setDoc(doc(db, "admin_profile", "main"), { photoURL: base64Photo }, { merge: true });
+          document.getElementById('loginTeacherBg').style.backgroundImage = `url('${base64Photo}')`;
+          document.getElementById('loginTeacherAvatar').src = base64Photo;
         } else {
           await setDoc(doc(db, "students", currentUser.uid), { photoURL: base64Photo }, { merge: true });
           currentStudentData.photoURL = base64Photo;
@@ -416,18 +548,18 @@
     window.switchAdminTab = (tab) => {
       ['adminTabPdf', 'adminTabAdd', 'adminTabProg'].forEach(id => document.getElementById(id).classList.add('hidden'));
       ['tabBtnPdf', 'tabBtnAdd', 'tabBtnProg'].forEach(id => {
-        document.getElementById(id).classList.remove('bg-blue-600', 'text-white');
-        document.getElementById(id).classList.add('text-slate-600');
+        document.getElementById(id).className = "py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
       });
+      const activeCls = "py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white transition";
       if (tab === 'pdf') {
         document.getElementById('adminTabPdf').classList.remove('hidden');
-        document.getElementById('tabBtnPdf').classList.add('bg-blue-600', 'text-white');
+        document.getElementById('tabBtnPdf').className = activeCls;
       } else if (tab === 'addStudent') {
         document.getElementById('adminTabAdd').classList.remove('hidden');
-        document.getElementById('tabBtnAdd').classList.add('bg-blue-600', 'text-white');
+        document.getElementById('tabBtnAdd').className = activeCls;
       } else {
         document.getElementById('adminTabProg').classList.remove('hidden');
-        document.getElementById('tabBtnProg').classList.add('bg-blue-600', 'text-white');
+        document.getElementById('tabBtnProg').className = activeCls;
         loadAllStudentsProgress();
       }
     };
@@ -436,15 +568,14 @@
       document.getElementById('studentQuizTab').classList.toggle('hidden', tab !== 'quiz');
       document.getElementById('studentProgressTab').classList.toggle('hidden', tab !== 'progress');
       document.getElementById('stuTabQuiz').className = tab === 'quiz'
-        ? "py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white transition"
+        ? "py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white transition"
         : "py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
       document.getElementById('stuTabProg').className = tab === 'progress'
-        ? "py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white transition"
+        ? "py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white transition"
         : "py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
       if (tab === 'progress') loadStudentProgress();
     };
 
-    // Auth Actions
     window.loginUser = async () => {
       const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPassword').value.trim();
@@ -464,43 +595,11 @@
       location.reload();
     };
 
-    // Trigger Browser + In-App Motivational Notification
-    function showStudentMotivationAndNotifs(gradeNotifs) {
-      const msg = MOTIVATION_MSGS[Math.floor(Math.random() * MOTIVATION_MSGS.length)];
-      document.getElementById('motivationText').innerText = msg;
-      document.getElementById('motivationBanner').classList.remove('hidden');
-
-      // Browser Notification API
-      if ("Notification" in window) {
-        if (Notification.permission === "granted") {
-          new Notification("Smart Science 🚀", { body: msg });
-        } else if (Notification.permission !== "denied") {
-          Notification.requestPermission().then(perm => {
-            if (perm === "granted") new Notification("Smart Science 🚀", { body: msg });
-          });
-        }
-      }
-
-      // Render In-App Notification List
-      const listEl = document.getElementById('notifList');
-      let html = `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold">${msg}</div>`;
-      if (gradeNotifs.length > 0) {
-        document.getElementById('notifDot').classList.remove('hidden');
-        html += gradeNotifs.map(n => `
-          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-slate-700">
-            <p class="font-bold text-blue-800">📄 ${n.title}</p>
-            <p class="text-[11px] text-slate-600 mt-0.5">${n.message}</p>
-            <p class="text-[10px] text-slate-400 mt-1">${n.date}</p>
-          </div>
-        `).join('');
-      }
-      listEl.innerHTML = html;
-    }
-
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (!user) {
         document.getElementById('loginSection').classList.remove('hidden');
+        document.getElementById('loginBgContainer').classList.remove('hidden');
         document.getElementById('appHeader').classList.add('hidden');
         document.getElementById('adminSection').classList.add('hidden');
         document.getElementById('studentSection').classList.add('hidden');
@@ -508,11 +607,12 @@
       }
 
       document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('loginBgContainer').classList.add('hidden');
       document.getElementById('appHeader').classList.remove('hidden');
 
       if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
         isAdmin = true;
-        document.getElementById('userBadge').innerText = "Admin • " + user.email;
+        document.getElementById('userBadge').innerText = "Admin • Rajitha Gayan";
         document.getElementById('adminSection').classList.remove('hidden');
         const admSnap = await getDoc(doc(db, "admin_profile", "main"));
         if (admSnap.exists() && admSnap.data().photoURL) {
@@ -527,25 +627,32 @@
         } else {
           const q = query(collection(db, "students"), where("email", "==", user.email));
           const qSnap = await getDocs(q);
-          if (!qSnap.empty) {
-            currentStudentData = qSnap.docs[0].data();
-          } else {
-            currentStudentData = { name: user.email.split('@')[0], grade: "10", photoURL: "" };
-          }
+          currentStudentData = !qSnap.empty ? qSnap.docs[0].data() : { name: user.email.split('@')[0], grade: "10", photoURL: "" };
         }
         document.getElementById('userBadge').innerText = `${currentStudentData.name} • Grade ${currentStudentData.grade}`;
-        if (currentStudentData.photoURL) {
-          document.getElementById('headerAvatar').src = currentStudentData.photoURL;
-        } else {
-          document.getElementById('headerAvatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentStudentData.name)}&background=2563eb&color=fff`;
-        }
+        document.getElementById('headerAvatar').src = currentStudentData.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentStudentData.name)}&background=ec4899&color=fff`;
         document.getElementById('studentSection').classList.remove('hidden');
+
+        // Trigger 3D AI Man Greeting + Voice with Student's Name!
+        trigger3DAssistant(currentStudentData.name);
 
         // Load Grade-specific Notifications
         const nQ = query(collection(db, "notifications"), where("grade", "==", String(currentStudentData.grade)));
         const nSnap = await getDocs(nQ);
         const notifs = nSnap.docs.map(d => d.data()).sort((a, b) => b.timestamp - a.timestamp).slice(0, 5);
-        showStudentMotivationAndNotifs(notifs);
+        const listEl = document.getElementById('notifList');
+        if (notifs.length > 0) {
+          document.getElementById('notifDot').classList.remove('hidden');
+          listEl.innerHTML = notifs.map(n => `
+            <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200 text-slate-700">
+              <p class="font-bold text-purple-800">📄 ${n.title}</p>
+              <p class="text-[11px] text-slate-600 mt-0.5">${n.message}</p>
+              <p class="text-[10px] text-slate-400 mt-1">${n.date}</p>
+            </div>
+          `).join('');
+        } else {
+          listEl.innerHTML = `<p class="text-slate-400 text-center py-2">අලුත් පණිවිඩ නොමැත.</p>`;
+        }
 
         loadTodayQuiz();
       }
@@ -557,38 +664,26 @@
       const grade = document.getElementById('newStudentGrade').value;
       const email = document.getElementById('newStudentEmail').value.trim();
       const pass = document.getElementById('newStudentPass').value.trim();
-
-      if (!name || !email || pass.length < 6) {
-        return alert("කරුණාකර නම, Email සහ අකුරු 6කට වැඩි Password එකක් ඇතුළත් කරන්න!");
-      }
+      if (!name || !email || pass.length < 6) return alert("කරුණාකර නම, Email සහ අකුරු 6කට වැඩි Password එකක් ඇතුළත් කරන්න!");
 
       showLoading(true, "ළමයාගේ ගිණුම සාදමින් පවතී...");
       try {
         const userCred = await createUserWithEmailAndPassword(secondaryAuth, email, pass);
         const uid = userCred.user.uid;
         await signOut(secondaryAuth);
-
-        await setDoc(doc(db, "students", uid), {
-          name: name,
-          grade: grade,
-          email: email,
-          photoURL: "",
-          createdAt: new Date().toISOString()
-        });
-
+        await setDoc(doc(db, "students", uid), { name, grade, email, photoURL: "", createdAt: new Date().toISOString() });
         alert(`සාර්ථකයි! ${name} (Grade ${grade}) දැන් කෙලින්ම ලොග් විය හැක.`);
         document.getElementById('newStudentName').value = "";
         document.getElementById('newStudentEmail').value = "";
         document.getElementById('newStudentPass').value = "";
       } catch (err) {
-        console.error(err);
         alert(err.code === 'auth/email-already-in-use' ? "මෙම Email ලිපිනය දැනටමත් භාවිතයේ ඇත!" : "දෝෂයක් ඇතිවිය: " + err.message);
       } finally {
         showLoading(false);
       }
     };
 
-    // ADMIN: Upload PDF -> Generate 30 Qs to Bank + Today's 10 Qs + Send Grade Notification
+    // ADMIN: Upload PDF -> Extract 30 Qs -> Save ONLY Text Qs to Unused Pool + Today's 10 Qs
     window.generateQuizFromPDF = async () => {
       const fileInput = document.getElementById('pdfFile');
       const grade = document.getElementById('quizGrade').value;
@@ -603,7 +698,7 @@
         localStorage.setItem('smart_science_gemini_key', GEMINI_API_KEY);
       }
 
-      showLoading(true, `Grade ${grade} සඳහා ප්‍රශ්න Bank එක සාදමින් පවතී...`);
+      showLoading(true, `Grade ${grade} සඳහා අලුත් ප්‍රශ්න 30ක් සාදමින් පවතී...`);
       try {
         const file = fileInput.files[0];
         const base64Pdf = await new Promise((resolve, reject) => {
@@ -613,53 +708,51 @@
           reader.readAsDataURL(file);
         });
 
-        const promptText = `You are a Sri Lankan Science teacher for Grade ${grade}. Read this PDF and generate 25 to 30 high-quality multiple-choice questions (MCQs) in ${lang}. Return ONLY a valid JSON array of objects. Each object must have: "question" (string), "options" (array of 4 strings), and "answerIndex" (integer 0 to 3).`;
+        const promptText = `You are a Sri Lankan Science teacher for Grade ${grade}. Read this PDF and generate 30 unique, diverse multiple-choice questions (MCQs) in ${lang}. Return ONLY a valid JSON array of objects. Each object must have: "question" (string), "options" (array of 4 strings), and "answerIndex" (integer 0 to 3).`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: promptText },
-                { inline_data: { mime_type: "application/pdf", data: base64Pdf } }
-              ]
-            }],
+            contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: "application/pdf", data: base64Pdf } }] }],
             generationConfig: { responseMimeType: "application/json" }
           })
         });
 
         const data = await res.json();
-        let rawText = data.candidates[0].content.parts[0].text.trim();
-        rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+        let rawText = data.candidates[0].content.parts[0].text.trim().replace(/```json/g, '').replace(/```/g, '').trim();
         const newQuestions = JSON.parse(rawText);
 
-        // 1. Add to Grade's Question Bank (used for automatic daily 12:00 AM generation)
+        // Today's 10 Qs + Remaining 20 Qs go into unusedQuestions pool (NO REPEATS!)
+        const todayTen = newQuestions.slice(0, 10);
+        const remainingForFuture = newQuestions.slice(10);
+
         const bankRef = doc(db, "question_banks", `grade_${grade}`);
         const bankSnap = await getDoc(bankRef);
-        const existingQs = bankSnap.exists() ? (bankSnap.data().questions || []) : [];
-        const mergedQs = [...newQuestions, ...existingQs].slice(0, 120); // Keep latest 120 Qs
-        await setDoc(bankRef, { grade, questions: mergedQs, updatedAt: todayStr });
+        const prevUnused = bankSnap.exists() ? (bankSnap.data().unusedQuestions || []) : [];
+        const prevUsed = bankSnap.exists() ? (bankSnap.data().usedQuestions || []) : [];
 
-        // 2. Set Today's 10 Questions immediately
-        const todayTen = newQuestions.slice(0, 10);
-        await setDoc(doc(db, "daily_quizzes", `${todayStr}_grade_${grade}`), {
-          date: todayStr,
-          grade: grade,
-          questions: todayTen,
-          createdAt: new Date().toISOString()
+        await setDoc(bankRef, {
+          grade,
+          unusedQuestions: [...remainingForFuture, ...prevUnused].slice(0, 150),
+          usedQuestions: [...todayTen, ...prevUsed].slice(0, 150),
+          updatedAt: todayStr
         });
 
-        // 3. Send Notification to that Grade's Students
+        // Save ONE shared quiz for all students in this Grade today
+        await setDoc(doc(db, "daily_quizzes", `${todayStr}_grade_${grade}`), {
+          date: todayStr, grade, questions: todayTen, createdAt: new Date().toISOString()
+        });
+
+        // Notify Grade's students
         await addDoc(collection(db, "notifications"), {
           grade: String(grade),
-          title: `අලුත් පාඩමක් එකතු වුණා: ${lessonTitle}`,
-          message: `Grade ${grade} සඳහා අලුත් PDF එකෙන් ප්‍රශ්න එකතු කළා! දැන්ම අද ප්‍රශ්න 10 කරලා ඔයාගේ දක්ෂතාවය පෙන්වන්න! 🌟`,
-          date: todayStr,
-          timestamp: Date.now()
+          title: `අලුත් පාඩමක්: ${lessonTitle}`,
+          message: `Grade ${grade} සඳහා අලුත් ප්‍රශ්න එකතු කළා! දැන්ම අද ප්‍රශ්න 10 කරලා ඔයාගේ දක්ෂතාවය පෙන්වන්න! 🌟`,
+          date: todayStr, timestamp: Date.now()
         });
 
-        alert(`සාර්ථකයි! ප්‍රශ්න ${newQuestions.length}ක් Grade ${grade} Bank එකට දාලා, අද ප්‍රශ්න 10 හැදුවා සහ ළමයින්ට Notification යැව්වා.`);
+        alert(`සාර්ථකයි! ප්‍රශ්න ${newQuestions.length}ක් සාදා, අද ප්‍රශ්න 10 දැම්මා සහ ඉතිරි ප්‍රශ්න ඉදිරි දින සඳහා Bank එකේ Save කළා.`);
       } catch (err) {
         console.error(err);
         alert("ප්‍රශ්න සෑදීමේදී දෝෂයක් ඇතිවිය. API key සහ PDF එක පරීක්ෂා කරන්න.");
@@ -668,7 +761,7 @@
       }
     };
 
-    // STUDENT: Load Today's Quiz (Auto-Generates fresh 10 Qs after 12:00 AM from Grade's Bank!)
+    // STUDENT: Load Today's Shared Grade Quiz (Picks 10 FRESH unused questions every day after 12:00 AM!)
     async function loadTodayQuiz() {
       const container = document.getElementById('quizContainer');
       const submitBtn = document.getElementById('submitQuizBtn');
@@ -680,24 +773,33 @@
       const quizRef = doc(db, "daily_quizzes", quizDocId);
       let snap = await getDoc(quizRef);
 
-      // AUTO-GENERATE AT MIDNIGHT (12:00 AM): If no quiz exists for today yet, pick 10 random Qs from Grade's Question Bank!
       if (!snap.exists()) {
-        const bankSnap = await getDoc(doc(db, "question_banks", `grade_${grade}`));
-        if (bankSnap.exists() && bankSnap.data().questions && bankSnap.data().questions.length >= 10) {
-          const pool = [...bankSnap.data().questions];
-          for (let i = pool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [pool[i], pool[j]] = [pool[j], pool[i]];
+        const bankRef = doc(db, "question_banks", `grade_${grade}`);
+        const bankSnap = await getDoc(bankRef);
+        if (bankSnap.exists()) {
+          let unused = [...(bankSnap.data().unusedQuestions || [])];
+          let used = [...(bankSnap.data().usedQuestions || [])];
+
+          // If fewer than 10 unused remain, recycle & shuffle used questions
+          if (unused.length < 10 && used.length > 0) {
+            for (let i = used.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [used[i], used[j]] = [used[j], used[i]];
+            }
+            unused = [...unused, ...used];
+            used = [];
           }
-          const autoTen = pool.slice(0, 10);
-          await setDoc(quizRef, {
-            date: todayStr,
-            grade: grade,
-            questions: autoTen,
-            autoGenerated: true,
-            createdAt: new Date().toISOString()
-          });
-          currentQuestions = autoTen;
+
+          if (unused.length >= 10) {
+            const freshTen = unused.splice(0, 10);
+            used = [...freshTen, ...used];
+            await setDoc(bankRef, { grade, unusedQuestions: unused, usedQuestions: used, updatedAt: todayStr });
+            await setDoc(quizRef, { date: todayStr, grade, questions: freshTen, autoGenerated: true, createdAt: new Date().toISOString() });
+            currentQuestions = freshTen;
+          } else {
+            container.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">අද දින (Grade ${grade}) සඳහා තවම ප්‍රශ්න පත්‍රයක් එකතු කර නොමැත.</div>`;
+            return;
+          }
         } else {
           container.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">අද දින (Grade ${grade}) සඳහා තවම ප්‍රශ්න පත්‍රයක් එකතු කර නොමැත.</div>`;
           return;
@@ -707,12 +809,12 @@
       }
 
       container.innerHTML = currentQuestions.map((q, idx) => `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-          <p class="font-bold text-sm text-slate-800 mb-3">${idx + 1}. ${q.question}</p>
+        <div class="bg-gradient-to-br from-white to-indigo-50/50 border-2 border-indigo-100 rounded-2xl p-4 shadow-sm">
+          <p class="font-bold text-sm text-slate-800 mb-3"><span class="inline-block bg-indigo-600 text-white text-xs px-2 py-0.5 rounded-lg mr-1.5">${idx + 1}</span>${q.question}</p>
           <div class="space-y-2">
             ${q.options.map((opt, oIdx) => `
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400 cursor-pointer text-xs sm:text-sm transition">
-                <input type="radio" name="q_${idx}" value="${oIdx}" class="accent-blue-600 w-4 h-4" />
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-purple-400 hover:bg-purple-50/40 cursor-pointer text-xs sm:text-sm transition">
+                <input type="radio" name="q_${idx}" value="${oIdx}" class="accent-purple-600 w-4 h-4" />
                 <span>${opt}</span>
               </label>
             `).join('')}
@@ -730,17 +832,11 @@
         if (!selected) return alert(`කරුණාකර ප්‍රශ්න අංක ${i + 1} ට පිළිතුරක් තෝරන්න!`);
         if (parseInt(selected.value) === currentQuestions[i].answerIndex) score++;
       }
-
       showLoading(true, "ලකුණු Save වෙමින් පවතී...");
       try {
         await addDoc(collection(db, "results"), {
-          uid: currentUser.uid,
-          studentName: currentStudentData.name,
-          grade: currentStudentData.grade,
-          date: todayStr,
-          score: score,
-          total: currentQuestions.length,
-          timestamp: Date.now()
+          uid: currentUser.uid, studentName: currentStudentData.name, grade: currentStudentData.grade,
+          date: todayStr, score, total: currentQuestions.length, timestamp: Date.now()
         });
         alert(`නියමයි! ඔබේ ලකුණු: ${score} / ${currentQuestions.length} 🎉`);
         switchStudentTab('progress');
@@ -751,100 +847,77 @@
       }
     };
 
-    // STUDENT: Load Animated Bar & Pie Charts
+    // STUDENT: Animated Charts
     async function loadStudentProgress() {
       const q = query(collection(db, "results"), where("uid", "==", currentUser.uid));
       const snap = await getDocs(q);
       const results = snap.docs.map(d => d.data()).sort((a, b) => a.timestamp - b.timestamp);
 
       let totalCorrect = 0, totalQuestions = 0, best = 0;
-      results.forEach(r => {
-        totalCorrect += r.score;
-        totalQuestions += (r.total || 10);
-        if (r.score > best) best = r.score;
-      });
+      results.forEach(r => { totalCorrect += r.score; totalQuestions += (r.total || 10); if (r.score > best) best = r.score; });
 
-      const avgPct = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
       document.getElementById('statTotalQuizzes').innerText = results.length;
-      document.getElementById('statAvgScore').innerText = avgPct + "%";
+      document.getElementById('statAvgScore').innerText = (totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0) + "%";
       document.getElementById('statBestScore').innerText = `${best}/10`;
 
       const barCtx = document.getElementById('studentBarChart').getContext('2d');
       if (stuBarChartInstance) stuBarChartInstance.destroy();
       const grad = barCtx.createLinearGradient(0, 0, 0, 220);
-      grad.addColorStop(0, '#3b82f6');
+      grad.addColorStop(0, '#ec4899');
       grad.addColorStop(1, '#6366f1');
 
       stuBarChartInstance = new Chart(barCtx, {
         type: 'bar',
-        data: {
-          labels: results.map(r => r.date),
-          datasets: [{ label: 'ලකුණු (10 න්)', data: results.map(r => r.score), backgroundColor: grad, borderRadius: 10 }]
-        },
+        data: { labels: results.map(r => r.date), datasets: [{ label: 'ලකුණු (10 න්)', data: results.map(r => r.score), backgroundColor: grad, borderRadius: 10 }] },
         options: { responsive: true, animation: { duration: 1200, easing: 'easeOutBounce' }, scales: { y: { beginAtZero: true, max: 10 } } }
       });
 
       const pieCtx = document.getElementById('studentPieChart').getContext('2d');
       if (stuPieChartInstance) stuPieChartInstance.destroy();
-      const totalWrong = Math.max(0, totalQuestions - totalCorrect);
       stuPieChartInstance = new Chart(pieCtx, {
         type: 'doughnut',
         data: {
           labels: ['නිවැරදි පිළිතුරු', 'වැරදි පිළිතුරු'],
-          datasets: [{ data: totalQuestions > 0 ? [totalCorrect, totalWrong] : [1, 0], backgroundColor: ['#10b981', '#ef4444'], hoverOffset: 8 }]
+          datasets: [{ data: totalQuestions > 0 ? [totalCorrect, Math.max(0, totalQuestions - totalCorrect)] : [1, 0], backgroundColor: ['#10b981', '#f43f5e'], hoverOffset: 8 }]
         },
         options: { responsive: true, cutout: '60%', animation: { animateRotate: true, animateScale: true, duration: 1200 } }
       });
     }
 
-    // ADMIN: Load All Students Progress WITH Profile Photos & Names
+    // ADMIN: Progress with Photos & Names
     window.loadAllStudentsProgress = async () => {
       const selectedGrade = document.getElementById('filterAdminGrade').value;
-      const [resSnap, stuSnap] = await Promise.all([
-        getDocs(collection(db, "results")),
-        getDocs(collection(db, "students"))
-      ]);
+      const [resSnap, stuSnap] = await Promise.all([getDocs(collection(db, "results")), getDocs(collection(db, "students"))]);
 
-      // Map student UID -> PhotoURL
       const photoMap = {};
-      stuSnap.docs.forEach(d => {
-        const s = d.data();
-        if (s.photoURL) photoMap[d.id] = s.photoURL;
-      });
+      stuSnap.docs.forEach(d => { if (d.data().photoURL) photoMap[d.id] = d.data().photoURL; });
 
       let results = resSnap.docs.map(d => d.data()).sort((a, b) => b.timestamp - a.timestamp);
-      if (selectedGrade !== "all") {
-        results = results.filter(r => String(r.grade) === String(selectedGrade));
-      }
+      if (selectedGrade !== "all") results = results.filter(r => String(r.grade) === String(selectedGrade));
 
       const listEl = document.getElementById('adminProgressList');
-      if (!results.length) {
-        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">තවම ලකුණු වාර්තා වී නොමැත.</p>`;
-      } else {
-        listEl.innerHTML = results.map(r => {
-          const avatar = photoMap[r.uid] || `https://ui-avatars.com/api/?name=${encodeURIComponent(r.studentName || 'S')}&background=6366f1&color=fff`;
-          return `
-            <div class="flex justify-between items-center bg-white p-3 rounded-2xl border border-slate-200 shadow-sm text-xs">
-              <div class="flex items-center gap-3">
-                <img src="${avatar}" class="w-10 h-10 rounded-full object-cover border-2 border-indigo-200" />
-                <div>
-                  <p class="font-bold text-slate-800">${r.studentName} <span class="text-blue-600">(Grade ${r.grade || '-'})</span></p>
-                  <p class="text-slate-400 text-[11px]">${r.date}</p>
+      listEl.innerHTML = !results.length
+        ? `<p class="text-xs text-slate-500 text-center py-4">තවම ලකුණු වාර්තා වී නොමැත.</p>`
+        : results.map(r => {
+            const avatar = photoMap[r.uid] || `https://ui-avatars.com/api/?name=${encodeURIComponent(r.studentName || 'S')}&background=ec4899&color=fff`;
+            return `
+              <div class="flex justify-between items-center bg-white p-3 rounded-2xl border border-purple-100 shadow-sm text-xs">
+                <div class="flex items-center gap-3">
+                  <img src="${avatar}" class="w-10 h-10 rounded-full object-cover border-2 border-pink-300" />
+                  <div>
+                    <p class="font-bold text-slate-800">${r.studentName} <span class="text-purple-600">(Grade ${r.grade || '-'})</span></p>
+                    <p class="text-slate-400 text-[11px]">${r.date}</p>
+                  </div>
                 </div>
+                <span class="font-extrabold text-sm px-3 py-1 rounded-xl ${r.score >= 7 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                  ${r.score} / ${r.total || 10}
+                </span>
               </div>
-              <span class="font-extrabold text-sm px-3 py-1 rounded-xl ${r.score >= 7 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-                ${r.score} / ${r.total || 10}
-              </span>
-            </div>
-          `;
-        }).join('');
-      }
+            `;
+          }).join('');
 
       const studentScores = {};
-      results.forEach(r => {
-        if (!studentScores[r.studentName]) studentScores[r.studentName] = [];
-        studentScores[r.studentName].push(r.score);
-      });
+      results.forEach(r => { if (!studentScores[r.studentName]) studentScores[r.studentName] = []; studentScores[r.studentName].push(r.score); });
       const labels = Object.keys(studentScores);
       const avgs = labels.map(name => (studentScores[name].reduce((a, b) => a + b, 0) / studentScores[name].length).toFixed(1));
 
@@ -852,10 +925,7 @@
       if (adminBarChartInstance) adminBarChartInstance.destroy();
       adminBarChartInstance = new Chart(ctx, {
         type: 'bar',
-        data: {
-          labels: labels.length ? labels : ['දත්ත නැත'],
-          datasets: [{ label: 'සාමාන්‍ය ලකුණු (10 න්)', data: avgs.length ? avgs : [0], backgroundColor: '#6366f1', borderRadius: 8 }]
-        },
+        data: { labels: labels.length ? labels : ['දත්ත නැත'], datasets: [{ label: 'සාමාන්‍ය ලකුණු (10 න්)', data: avgs.length ? avgs : [0], backgroundColor: '#8b5cf6', borderRadius: 8 }] },
         options: { responsive: true, animation: { duration: 1000, easing: 'easeOutQuart' }, scales: { y: { beginAtZero: true, max: 10 } } }
       });
     };
