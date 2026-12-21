@@ -1,150 +1,268 @@
 <!DOCTYPE html>
 <html lang="si">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Science - Daily Quiz</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Science - AI Quiz Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    body { font-family: 'Noto Sans Sinhala', sans-serif; background: #f1f5f9; }
-    .hidden { display: none; }
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700;800&display=swap');
+    body {
+      font-family: 'Noto Sans Sinhala', sans-serif;
+      background: #0f172a;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Animated Login Background */
+    .animated-bg {
+      background: linear-gradient(-45deg, #0f172a, #1e3a8a, #312e81, #0f766e);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(50px);
+      opacity: 0.45;
+      animation: floatBlob 8s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -40px) scale(1.15); }
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .chart-3d-card {
+      background: linear-gradient(145deg, #ffffff, #f1f5f9);
+      box-shadow: 8px 8px 20px rgba(15, 23, 42, 0.08), -4px -4px 12px rgba(255, 255, 255, 0.9);
+      border: 1px solid #e2e8f0;
+    }
+    .loader-spin {
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid #2563eb;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center p-4">
+<body class="min-h-screen animated-bg flex flex-col items-center p-3 sm:p-5 relative">
 
-  <!-- Header -->
-  <header class="w-full max-w-md bg-blue-700 text-white rounded-2xl p-4 shadow-md mb-4 flex justify-between items-center">
-    <div>
-      <h1 class="text-xl font-bold">Smart Science</h1>
-      <p class="text-xs text-blue-100">Daily Rapid Revision</p>
+  <!-- Floating Background Blobs -->
+  <div class="blob w-72 h-72 bg-blue-500 top-10 left-5"></div>
+  <div class="blob w-80 h-80 bg-purple-500 bottom-10 right-5" style="animation-delay: 2s;"></div>
+  <div class="blob w-60 h-60 bg-teal-400 top-1/2 left-1/2" style="animation-delay: 4s;"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 flex flex-col items-center gap-3 shadow-2xl max-w-xs w-full text-center">
+      <div class="loader-spin"></div>
+      <p id="loadingText" class="text-sm font-semibold text-slate-700">කරුණාකර රැඳී සිටින්න...</p>
     </div>
-    <button id="logoutBtn" onclick="logout()" class="hidden bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1.5 rounded-lg font-semibold">
+  </div>
+
+  <!-- Top Header (Shown when logged in) -->
+  <header id="appHeader" class="hidden w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-2xl shadow-lg px-5 py-3.5 mb-5 flex justify-between items-center z-10 border border-white/50">
+    <div>
+      <h1 class="text-lg sm:text-xl font-extrabold bg-gradient-to-r from-blue-700 to-indigo-600 bg-clip-text text-transparent">Smart Science</h1>
+      <p id="userBadge" class="text-xs font-semibold text-slate-500"></p>
+    </div>
+    <button onclick="logoutUser()" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3.5 py-2 rounded-xl transition">
       Logout
     </button>
   </header>
 
-  <!-- Loading Overlay -->
-  <div id="loading" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-    <div class="bg-white p-5 rounded-xl shadow-lg text-center">
-      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-700 mx-auto mb-3"></div>
-      <p id="loadingText" class="text-sm font-semibold text-gray-700">කරුණාකර රැඳී සිටින්න...</p>
-    </div>
-  </div>
+  <!-- 1. ANIMATED LOGIN SECTION -->
+  <section id="loginSection" class="w-full max-w-md my-auto z-10">
+    <div class="glass-card rounded-3xl p-7 sm:p-8 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg text-white text-3xl animate-bounce">
+        🔬
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-800 mb-1">Smart Science</h2>
+      <p class="text-xs text-slate-500 mb-6">Grade 6 - 11 විද්‍යාව AI ප්‍රශ්න පද්ධතිය</p>
 
-  <!-- 1. LOGIN SECTION -->
-  <section id="loginSection" class="w-full max-w-md bg-white rounded-2xl p-6 shadow-md">
-    <h2 class="text-lg font-bold text-gray-800 mb-4 text-center">පද්ධතියට පිවිසෙන්න</h2>
-    <div class="space-y-4">
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Username / Email</label>
-        <input id="loginEmail" type="email" placeholder="student@smartscience.lk" class="w-full border border-gray-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-      </div>
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-        <input id="loginPassword" type="password" placeholder="••••••••" class="w-full border border-gray-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-      </div>
-      <p id="loginError" class="text-xs text-red-500 hidden"></p>
-      <button onclick="login()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl shadow transition">
-        Login වන්න
-      </button>
-    </div>
-  </section>
-
-  <!-- 2. STUDENT DASHBOARD -->
-  <section id="studentSection" class="hidden w-full max-w-md space-y-4">
-    <!-- Nav Tabs -->
-    <div class="flex bg-white rounded-xl p-1 shadow-sm">
-      <button onclick="showStudentTab('quiz')" id="tabQuizBtn" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-blue-700 text-white">අද ප්‍රශ්න 10</button>
-      <button onclick="showStudentTab('progress')" id="tabProgBtn" class="flex-1 py-2 text-sm font-semibold rounded-lg text-gray-600">මගේ ප්‍රගතිය</button>
-    </div>
-
-    <!-- Daily Quiz Tab -->
-    <div id="studentQuizTab" class="bg-white rounded-2xl p-5 shadow-md">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="font-bold text-gray-800">අද දවසේ ප්‍රශ්න</h3>
-        <span id="todayDateLabel" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-semibold"></span>
-      </div>
-      <div id="quizContainer" class="space-y-4 text-sm">
-        <p class="text-gray-500 text-center py-6">ප්‍රශ්න පූරණය වෙමින් පවතී...</p>
-      </div>
-      <button id="submitQuizBtn" onclick="submitQuiz()" class="hidden w-full mt-4 bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-xl shadow">
-        පිළිතුරු Submit කරන්න
-      </button>
-      <div id="quizResultBox" class="hidden mt-4 p-4 bg-green-50 border border-green-200 rounded-xl text-center">
-        <p class="text-lg font-bold text-green-700" id="scoreText"></p>
-        <p class="text-xs text-gray-600 mt-1">ඔබේ ලකුණු ප්‍රගති වාර්තාවට එකතු කරන ලදී.</p>
-      </div>
-    </div>
-
-    <!-- Student Progress Tab -->
-    <div id="studentProgressTab" class="hidden bg-white rounded-2xl p-5 shadow-md">
-      <h3 class="font-bold text-gray-800 mb-3">මගේ ප්‍රගති වාර්තාව</h3>
-      <div class="grid grid-cols-2 gap-3 mb-4">
-        <div class="bg-blue-50 p-3 rounded-xl text-center">
-          <p class="text-xs text-gray-500">මුළු වාර ගණන</p>
-          <p id="myTotalAttempts" class="text-xl font-bold text-blue-700">0</p>
+      <div class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Email ලිපිනය</label>
+          <input id="loginEmail" type="email" placeholder="example@gmail.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition" />
         </div>
-        <div class="bg-green-50 p-3 rounded-xl text-center">
-          <p class="text-xs text-gray-500">සාමාන්‍ය ලකුණු</p>
-          <p id="myAvgScore" class="text-xl font-bold text-green-700">0%</p>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition" />
         </div>
-      </div>
-      <div id="myHistoryList" class="space-y-2 text-sm">
-        <p class="text-gray-400 text-center text-xs">තවම වාර්තා නොමැත.</p>
+        <button onclick="loginUser()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-500/30 transition transform hover:-translate-y-0.5 active:scale-95">
+          පිවිසෙන්න (Login)
+        </button>
       </div>
     </div>
   </section>
 
-  <!-- 3. ADMIN DASHBOARD -->
-  <section id="adminSection" class="hidden w-full max-w-md space-y-4">
-    <!-- Admin Nav Tabs -->
-    <div class="flex bg-white rounded-xl p-1 shadow-sm text-xs">
-      <button onclick="showAdminTab('upload')" id="adminUploadBtn" class="flex-1 py-2 font-semibold rounded-lg bg-blue-700 text-white">PDF Upload</button>
-      <button onclick="showAdminTab('students')" id="adminStudentsBtn" class="flex-1 py-2 font-semibold rounded-lg text-gray-600">ලමයින්</button>
-      <button onclick="showAdminTab('allProgress')" id="adminProgBtn" class="flex-1 py-2 font-semibold rounded-lg text-gray-600">Progress</button>
+  <!-- 2. ADMIN PANEL -->
+  <section id="adminSection" class="hidden w-full max-w-2xl z-10 space-y-4">
+    <!-- Admin Tabs -->
+    <div class="grid grid-cols-3 gap-2 bg-white/90 p-1.5 rounded-2xl shadow-md">
+      <button onclick="switchAdminTab('pdf')" id="tabBtnPdf" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition">📄 PDF ප්‍රශ්න</button>
+      <button onclick="switchAdminTab('addStudent')" id="tabBtnAdd" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">👨‍🎓 ළමයි Add</button>
+      <button onclick="switchAdminTab('progress')" id="tabBtnProg" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">📊 ප්‍රගතිය</button>
     </div>
 
-    <!-- PDF Upload & AI Generation Tab -->
-    <div id="adminUploadTab" class="bg-white rounded-2xl p-5 shadow-md space-y-4">
-      <h3 class="font-bold text-gray-800">PDF එකෙන් AI ප්‍රශ්න 10ක් සාදන්න</h3>
-      <div>
-        <label class="block text-xs font-medium text-gray-600 mb-1">PDF ගොනුව තෝරන්න</label>
-        <input id="pdfFileInput" type="file" accept="application/pdf" class="w-full text-xs border border-gray-300 rounded-xl p-2">
+    <!-- Admin Tab 1: Generate Grade-wise Quiz from PDF -->
+    <div id="adminTabPdf" class="glass-card rounded-3xl p-6 space-y-4">
+      <h2 class="text-lg font-extrabold text-slate-800">PDF එකෙන් ශ්‍රේණියට අදාළ AI ප්‍රශ්න 10ක් සාදන්න</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ශ්‍රේණිය තෝරන්න (Grade)</label>
+          <select id="quizGrade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+            <option value="6">Grade 6</option>
+            <option value="7">Grade 7</option>
+            <option value="8">Grade 8</option>
+            <option value="9">Grade 9</option>
+            <option value="10" selected>Grade 10</option>
+            <option value="11">Grade 11</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">භාෂාව (Language)</label>
+          <select id="quizLang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+            <option value="Sinhala">සිංහල (Sinhala)</option>
+            <option value="English">English</option>
+          </select>
+        </div>
       </div>
       <div>
-        <label class="block text-xs font-medium text-gray-600 mb-1">ප්‍රශ්නවල භාෂාව</label>
-        <select id="questionLang" class="w-full border border-gray-300 rounded-xl p-2 text-sm">
-          <option value="Sinhala">සිංහල (Sinhala)</option>
-          <option value="English">English</option>
+        <label class="block text-xs font-bold text-slate-600 mb-1">PDF ගොනුව තෝරන්න</label>
+        <input id="pdfFile" type="file" accept="application/pdf" class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-2 bg-white" />
+      </div>
+      <button onclick="generateQuizFromPDF()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg transition">
+        ✨ AI මගින් අද ප්‍රශ්න 10 හදන්න
+      </button>
+    </div>
+
+    <!-- Admin Tab 2: Add Student with Grade -->
+    <div id="adminTabAdd" class="hidden glass-card rounded-3xl p-6 space-y-4">
+      <h2 class="text-lg font-extrabold text-slate-800">අලුත් ළමයෙක් එකතු කරන්න</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ළමයාගේ නම</label>
+          <input id="newStudentName" type="text" placeholder="උදා: කසුන් පෙරේරා" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ශ්‍රේණිය (Grade)</label>
+          <select id="newStudentGrade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+            <option value="6">Grade 6</option>
+            <option value="7">Grade 7</option>
+            <option value="8">Grade 8</option>
+            <option value="9">Grade 9</option>
+            <option value="10" selected>Grade 10</option>
+            <option value="11">Grade 11</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Email ලිපිනය</label>
+        <input id="newStudentEmail" type="email" placeholder="kasun@smartscience.lk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Password (අවම අකුරු 6)</label>
+        <input id="newStudentPass" type="text" placeholder="123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+      </div>
+      <button onclick="createStudentAccount()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition">
+        ➕ ළමයා එකතු කරන්න
+      </button>
+    </div>
+
+    <!-- Admin Tab 3: Class Progress Analytics -->
+    <div id="adminTabProg" class="hidden glass-card rounded-3xl p-6 space-y-5">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <h2 class="text-lg font-extrabold text-slate-800">ළමයින්ගේ ප්‍රගතිය</h2>
+        <select id="filterAdminGrade" onchange="loadAllStudentsProgress()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+          <option value="all">සියලුම ශ්‍රේණි (All)</option>
+          <option value="6">Grade 6</option>
+          <option value="7">Grade 7</option>
+          <option value="8">Grade 8</option>
+          <option value="9">Grade 9</option>
+          <option value="10">Grade 10</option>
+          <option value="11">Grade 11</option>
         </select>
       </div>
-      <button onclick="generateQuizFromPDF()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl text-sm shadow">
-        AI මගින් අද ප්‍රශ්න 10 හදන්න
-      </button>
-      <p id="adminUploadStatus" class="text-xs text-center font-medium text-green-600 hidden"></p>
-    </div>
-
-    <!-- Add Student Tab -->
-    <div id="adminStudentsTab" class="hidden bg-white rounded-2xl p-5 shadow-md space-y-3">
-      <h3 class="font-bold text-gray-800">අලුත් ලමයෙක් එකතු කරන්න</h3>
-      <input id="newStudentName" type="text" placeholder="ලමයාගේ නම" class="w-full border border-gray-300 rounded-xl p-2.5 text-sm">
-      <input id="newStudentEmail" type="email" placeholder="Email (උදා: kasun@smartscience.lk)" class="w-full border border-gray-300 rounded-xl p-2.5 text-sm">
-      <input id="newStudentPass" type="text" placeholder="Password (අවම අකුරු 6)" class="w-full border border-gray-300 rounded-xl p-2.5 text-sm">
-      <button onclick="createStudentAccount()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2.5 rounded-xl text-sm">
-        Account එක හදන්න
-      </button>
-      <p id="addStudentStatus" class="text-xs text-center hidden"></p>
-    </div>
-
-    <!-- All Students Progress Tab -->
-    <div id="adminProgressTab" class="hidden bg-white rounded-2xl p-5 shadow-md">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="font-bold text-gray-800">සියලු ලමයින්ගේ ප්‍රගතිය</h3>
-        <button onclick="loadAllStudentsProgress()" class="text-xs text-blue-600 font-semibold">Refresh</button>
+      <div class="chart-3d-card rounded-2xl p-4">
+        <canvas id="adminBarChart" height="180"></canvas>
       </div>
-      <div id="allProgressList" class="space-y-2 text-xs">
-        <p class="text-gray-400 text-center">දත්ත පූරණය වෙමින් පවතී...</p>
+      <div id="adminProgressList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+    </div>
+  </section>
+
+  <!-- 3. STUDENT PANEL -->
+  <section id="studentSection" class="hidden w-full max-w-2xl z-10 space-y-4">
+    <!-- Student Tabs -->
+    <div class="grid grid-cols-2 gap-2 bg-white/90 p-1.5 rounded-2xl shadow-md">
+      <button onclick="switchStudentTab('quiz')" id="stuTabQuiz" class="py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white transition">📝 අද ප්‍රශ්න 10</button>
+      <button onclick="switchStudentTab('progress')" id="stuTabProg" class="py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">📊 මගේ ප්‍රගතිය</button>
+    </div>
+
+    <!-- Student Tab 1: Daily Quiz -->
+    <div id="studentQuizTab" class="glass-card rounded-3xl p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-extrabold text-slate-800">අද දවසේ ප්‍රශ්න පත්‍රය</h2>
+        <span id="todayDateLabel" class="text-xs font-bold bg-blue-100 text-blue-700 px-3 py-1 rounded-full"></span>
+      </div>
+      <div id="quizContainer" class="space-y-5"></div>
+      <button id="submitQuizBtn" onclick="submitQuiz()" class="hidden mt-6 w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm shadow-lg transition">
+        ✅ පිළිතුරු Submit කරන්න
+      </button>
+    </div>
+
+    <!-- Student Tab 2: Animated Progress Charts -->
+    <div id="studentProgressTab" class="hidden glass-card rounded-3xl p-6 space-y-5">
+      <h2 class="text-lg font-extrabold text-slate-800">මගේ ප්‍රගති වාර්තාව</h2>
+
+      <!-- Summary Stat Cards -->
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="chart-3d-card rounded-2xl p-3">
+          <p class="text-[11px] font-bold text-slate-500">මුළු Quiz ගණන</p>
+          <p id="statTotalQuizzes" class="text-xl font-extrabold text-blue-600 mt-1">0</p>
+        </div>
+        <div class="chart-3d-card rounded-2xl p-3">
+          <p class="text-[11px] font-bold text-slate-500">සාමාන්‍ය ලකුණු</p>
+          <p id="statAvgScore" class="text-xl font-extrabold text-indigo-600 mt-1">0%</p>
+        </div>
+        <div class="chart-3d-card rounded-2xl p-3">
+          <p class="text-[11px] font-bold text-slate-500">ඉහළම ලකුණු</p>
+          <p id="statBestScore" class="text-xl font-extrabold text-emerald-600 mt-1">0/10</p>
+        </div>
+      </div>
+
+      <!-- Animated Bar Chart -->
+      <div class="chart-3d-card rounded-2xl p-4">
+        <h3 class="text-xs font-bold text-slate-600 mb-2">📈 දිනපතා ලකුණු ප්‍රගතිය (Bar Chart)</h3>
+        <canvas id="studentBarChart" height="190"></canvas>
+      </div>
+
+      <!-- Animated Doughnut / Pie Chart -->
+      <div class="chart-3d-card rounded-2xl p-4">
+        <h3 class="text-xs font-bold text-slate-600 mb-2">🎯 නිවැරදි vs වැරදි පිළිතුරු (Pie Chart)</h3>
+        <div class="max-w-[240px] mx-auto">
+          <canvas id="studentPieChart"></canvas>
+        </div>
       </div>
     </div>
   </section>
@@ -153,39 +271,36 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ==========================================
-    // 1. මෙතනට ඔබේ FIREBASE CONFIG එක දාන්න
-    // ==========================================
     const firebaseConfig = {
-  apiKey: "AIzaSyB8ZFISz7cvtHKHuHfSFkkATsJHzc-fyso",
-  authDomain: "smart-science-ai-tutor.firebaseapp.com",
-  projectId: "smart-science-ai-tutor",
-  storageBucket: "smart-science-ai-tutor.firebasestorage.app",
-  messagingSenderId: "269471894393",
-  appId: "1:269471894393:web:82559dec11a210ec52bda8",
-  measurementId: "G-7858LRLVVF"
-};
+      apiKey: "AIzaSyB8ZFISz7cvtHKHuHfSFkkATsJHzc-fyso",
+      authDomain: "smart-science-ai-tutor.firebaseapp.com",
+      projectId: "smart-science-ai-tutor",
+      storageBucket: "smart-science-ai-tutor.firebasestorage.app",
+      messagingSenderId: "269471894393",
+      appId: "1:269471894393:web:82559dec11a210ec52bda8",
+      measurementId: "G-7858LRLVVF"
+    };
 
-
-    // ==========================================
-    // 2. මෙතනට ඔබේ GEMINI API KEY සහ ADMIN EMAIL එක දාන්න
-    // ==========================================
-   let GEMINI_API_KEY = localStorage.getItem('smart_science_gemini_key') || "";
-    const ADMIN_EMAIL = "rajitha418gayan@gmail.com"; // ඔබේ Admin email එක මෙතන දාන්න
+    let GEMINI_API_KEY = localStorage.getItem('smart_science_gemini_key') || "";
+    const ADMIN_EMAIL = "rajitha418gayan@gmail.com";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const secondaryApp = initializeApp(firebaseConfig, "Secondary");
-const secondaryAuth = getAuth(secondaryApp);
+    const secondaryAuth = getAuth(secondaryApp);
     const db = getFirestore(app);
 
-    const todayStr = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+    const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('todayDateLabel').innerText = todayStr;
 
     let currentQuestions = [];
     let currentUser = null;
+    let currentStudentData = { name: "Student", grade: "10" };
+    let stuBarChartInstance = null;
+    let stuPieChartInstance = null;
+    let adminBarChartInstance = null;
 
     // UI Helpers
     window.showLoading = (show, text = "කරුණාකර රැඳී සිටින්න...") => {
@@ -193,134 +308,98 @@ const secondaryAuth = getAuth(secondaryApp);
       document.getElementById('loading').classList.toggle('hidden', !show);
     };
 
-    // Auth State Listener
+    window.switchAdminTab = (tab) => {
+      ['adminTabPdf', 'adminTabAdd', 'adminTabProg'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['tabBtnPdf', 'tabBtnAdd', 'tabBtnProg'].forEach(id => {
+        document.getElementById(id).classList.remove('bg-blue-600', 'text-white');
+        document.getElementById(id).classList.add('text-slate-600');
+      });
+      if (tab === 'pdf') {
+        document.getElementById('adminTabPdf').classList.remove('hidden');
+        document.getElementById('tabBtnPdf').classList.add('bg-blue-600', 'text-white');
+      } else if (tab === 'addStudent') {
+        document.getElementById('adminTabAdd').classList.remove('hidden');
+        document.getElementById('tabBtnAdd').classList.add('bg-blue-600', 'text-white');
+      } else {
+        document.getElementById('adminTabProg').classList.remove('hidden');
+        document.getElementById('tabBtnProg').classList.add('bg-blue-600', 'text-white');
+        loadAllStudentsProgress();
+      }
+    };
+
+    window.switchStudentTab = (tab) => {
+      document.getElementById('studentQuizTab').classList.toggle('hidden', tab !== 'quiz');
+      document.getElementById('studentProgressTab').classList.toggle('hidden', tab !== 'progress');
+      document.getElementById('stuTabQuiz').className = tab === 'quiz'
+        ? "py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white transition"
+        : "py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
+      document.getElementById('stuTabProg').className = tab === 'progress'
+        ? "py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white transition"
+        : "py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
+      if (tab === 'progress') loadStudentProgress();
+    };
+
+    // Auth Actions
+    window.loginUser = async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+      if (!email || !pass) return alert("Email සහ Password ඇතුළත් කරන්න!");
+      showLoading(true, "පිවිසෙමින් පවතී...");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        alert("Login දෝෂයකි: Email හෝ Password වැරදියි!");
+      } finally {
+        showLoading(false);
+      }
+    };
+
+    window.logoutUser = async () => {
+      await signOut(auth);
+      location.reload();
+    };
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      if (user) {
-        document.getElementById('loginSection').classList.add('hidden');
-        document.getElementById('logoutBtn').classList.remove('hidden');
-
-        if (user.email === ADMIN_EMAIL) {
-          document.getElementById('adminSection').classList.remove('hidden');
-          document.getElementById('studentSection').classList.add('hidden');
-          loadAllStudentsProgress();
-        } else {
-          document.getElementById('studentSection').classList.remove('hidden');
-          document.getElementById('adminSection').classList.add('hidden');
-          loadTodayQuiz();
-          loadMyProgress();
-        }
-      } else {
+      if (!user) {
         document.getElementById('loginSection').classList.remove('hidden');
-        document.getElementById('studentSection').classList.add('hidden');
+        document.getElementById('appHeader').classList.add('hidden');
         document.getElementById('adminSection').classList.add('hidden');
-        document.getElementById('logoutBtn').classList.add('hidden');
+        document.getElementById('studentSection').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('appHeader').classList.remove('hidden');
+
+      if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        document.getElementById('userBadge').innerText = "Admin Panel • " + user.email;
+        document.getElementById('adminSection').classList.remove('hidden');
+      } else {
+        // Fetch student's Grade & Name from Firestore
+        const stuSnap = await getDoc(doc(db, "students", user.uid));
+        if (stuSnap.exists()) {
+          currentStudentData = stuSnap.data();
+        } else {
+          // Fallback: search by email if added manually in Firebase Console
+          const q = query(collection(db, "students"), where("email", "==", user.email));
+          const qSnap = await getDocs(q);
+          if (!qSnap.empty) {
+            currentStudentData = qSnap.docs[0].data();
+          } else {
+            currentStudentData = { name: user.email.split('@')[0], grade: "10" };
+          }
+        }
+        document.getElementById('userBadge').innerText = `${currentStudentData.name} • Grade ${currentStudentData.grade}`;
+        document.getElementById('studentSection').classList.remove('hidden');
+        loadTodayQuiz();
       }
     });
 
-    // Login
-    window.login = async () => {
-      const email = document.getElementById('loginEmail').value.trim();
-      const pass = document.getElementById('loginPassword').value;
-      const errEl = document.getElementById('loginError');
-      errEl.classList.add('hidden');
-      showLoading(true, "Login වෙමින් පවතී...");
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        errEl.innerText = "Email හෝ Password වැරදියි!";
-        errEl.classList.remove('hidden');
-      }
-      showLoading(false);
-    };
-
-    window.logout = () => signOut(auth);
-
-    // Tab Navigation
-    window.showStudentTab = (tab) => {
-      document.getElementById('studentQuizTab').classList.toggle('hidden', tab !== 'quiz');
-      document.getElementById('studentProgressTab').classList.toggle('hidden', tab !== 'progress');
-      document.getElementById('tabQuizBtn').className = tab === 'quiz' ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-blue-700 text-white' : 'flex-1 py-2 text-sm font-semibold rounded-lg text-gray-600';
-      document.getElementById('tabProgBtn').className = tab === 'progress' ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-blue-700 text-white' : 'flex-1 py-2 text-sm font-semibold rounded-lg text-gray-600';
-    };
-
-    window.showAdminTab = (tab) => {
-      document.getElementById('adminUploadTab').classList.toggle('hidden', tab !== 'upload');
-      document.getElementById('adminStudentsTab').classList.toggle('hidden', tab !== 'students');
-      document.getElementById('adminProgressTab').classList.toggle('hidden', tab !== 'allProgress');
-      ['adminUploadBtn', 'adminStudentsBtn', 'adminProgBtn'].forEach(id => {
-        document.getElementById(id).className = 'flex-1 py-2 font-semibold rounded-lg text-gray-600';
-      });
-      const activeId = tab === 'upload' ? 'adminUploadBtn' : (tab === 'students' ? 'adminStudentsBtn' : 'adminProgBtn');
-      document.getElementById(activeId).className = 'flex-1 py-2 font-semibold rounded-lg bg-blue-700 text-white';
-    };
-
-    // PDF to Base64
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    // ADMIN: Generate 10 MCQs from PDF using Gemini API
-    window.generateQuizFromPDF = async () => {
-if (!GEMINI_API_KEY) {
-        GEMINI_API_KEY = prompt("කරුණාකර ඔබේ Gemini API Key එක ඇතුළත් කරන්න (මෙය ඔබේ browser එකේ පමණක් save වේ):");
-        if (!GEMINI_API_KEY) return;
-        localStorage.setItem('smart_science_gemini_key', GEMINI_API_KEY.trim());
-      }
-      const fileInput = document.getElementById('pdfFileInput');
-      const lang = document.getElementById('questionLang').value;
-      const statusEl = document.getElementById('adminUploadStatus');
-      if (!fileInput.files.length) return alert("කරුණාකර PDF ගොනුවක් තෝරන්න!");
-
-      showLoading(true, "PDF එක කියවා AI ප්‍රශ්න 10ක් හදමින් පවතී...");
-      statusEl.classList.add('hidden');
-
-      try {
-        const base64Pdf = await fileToBase64(fileInput.files[0]);
-        const prompt = `Read this PDF carefully and generate EXACTLY 10 multiple-choice questions (MCQs) in ${lang}. Return ONLY valid JSON array with no markdown formatting. Format: [{"q": "Question text", "options": ["A", "B", "C", "D"], "answer": 0}] where "answer" is the 0-based index (0,1,2,3) of the correct option.`;
-
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: "application/pdf", data: base64Pdf } }
-              ]
-            }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
-
-        const data = await res.json();
-        let rawText = data.candidates[0].content.parts[0].text.trim();
-        rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-        const questions = JSON.parse(rawText);
-
-        await setDoc(doc(db, "daily_quizzes", todayStr), {
-          date: todayStr,
-          questions: questions,
-          createdAt: new Date().toISOString()
-        });
-
-        statusEl.innerText = `සාර්ථකයි! අද (${todayStr}) දිනට ප්‍රශ්න ${questions.length}ක් Save කළා.`;
-        statusEl.classList.remove('hidden');
-      } catch (err) {
-        console.error(err);
-        alert("ප්‍රශ්න සෑදීමේදී දෝෂයක් ඇතිවිය. API key සහ PDF එක පරීක්ෂා කරන්න.");
-      }
-      showLoading(false);
-    };
-
-    // ADMIN: Create Student Account
-window.createStudentAccount = async () => {
+    // ADMIN: Create Student Account (Grade-wise)
+    window.createStudentAccount = async () => {
       const name = document.getElementById('newStudentName').value.trim();
+      const grade = document.getElementById('newStudentGrade').value;
       const email = document.getElementById('newStudentEmail').value.trim();
       const pass = document.getElementById('newStudentPass').value.trim();
 
@@ -330,23 +409,21 @@ window.createStudentAccount = async () => {
 
       showLoading(true, "ළමයාගේ ගිණුම සාදමින් පවතී...");
       try {
-        // 1. Secondary Auth මගින් Admin logout නොවී ළමයාගේ Login එක සෑදීම
         const userCred = await createUserWithEmailAndPassword(secondaryAuth, email, pass);
         const uid = userCred.user.uid;
         await signOut(secondaryAuth);
 
-        // 2. ළමයාගේ නම සහ තොරතුරු Firestore හි Save කිරීම
         await setDoc(doc(db, "students", uid), {
           name: name,
+          grade: grade,
           email: email,
           createdAt: new Date().toISOString()
         });
 
-        alert(`සාර්ථකයි! ${name} (${email}) දැන් කෙලින්ම ලොග් විය හැක.`);
+        alert(`සාර්ථකයි! ${name} (Grade ${grade}) දැන් කෙලින්ම ලොග් විය හැක.`);
         document.getElementById('newStudentName').value = "";
         document.getElementById('newStudentEmail').value = "";
         document.getElementById('newStudentPass').value = "";
-        if (typeof loadAllStudentsProgress === "function") loadAllStudentsProgress();
       } catch (err) {
         console.error(err);
         if (err.code === 'auth/email-already-in-use') {
@@ -359,110 +436,260 @@ window.createStudentAccount = async () => {
       }
     };
 
-    // STUDENT: Load Today's Quiz
+    // ADMIN: Generate Grade-wise Quiz from PDF
+    window.generateQuizFromPDF = async () => {
+      const fileInput = document.getElementById('pdfFile');
+      const grade = document.getElementById('quizGrade').value;
+      const lang = document.getElementById('quizLang').value;
+
+      if (!fileInput.files.length) return alert("කරුණාකර PDF ගොනුවක් තෝරන්න!");
+      if (!GEMINI_API_KEY) {
+        const key = prompt("ඔබේ Gemini API Key එක ඇතුළත් කරන්න:");
+        if (!key) return;
+        GEMINI_API_KEY = key.trim();
+        localStorage.setItem('smart_science_gemini_key', GEMINI_API_KEY);
+      }
+
+      showLoading(true, `Grade ${grade} සඳහා PDF එක කියවා AI ප්‍රශ්න 10ක් හදමින් පවතී...`);
+      try {
+        const file = fileInput.files[0];
+        const base64Pdf = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(',')[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const promptText = `You are a Sri Lankan Science teacher for Grade ${grade}. Read this PDF and generate exactly 10 multiple-choice questions (MCQs) in ${lang}. Return ONLY a valid JSON array of 10 objects. Each object must have: "question" (string), "options" (array of 4 strings), and "answerIndex" (integer 0 to 3).`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inline_data: { mime_type: "application/pdf", data: base64Pdf } }
+              ]
+            }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        const data = await res.json();
+        let rawText = data.candidates[0].content.parts[0].text.trim();
+        rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+        const questions = JSON.parse(rawText);
+
+        const quizDocId = `${todayStr}_grade_${grade}`;
+        await setDoc(doc(db, "daily_quizzes", quizDocId), {
+          date: todayStr,
+          grade: grade,
+          questions: questions,
+          createdAt: new Date().toISOString()
+        });
+
+        alert(`සාර්ථකයි! Grade ${grade} සඳහා අද (${todayStr}) ප්‍රශ්න 10 සාදා Save කළා.`);
+      } catch (err) {
+        console.error(err);
+        alert("ප්‍රශ්න සෑදීමේදී දෝෂයක් ඇතිවිය. API key සහ PDF එක පරීක්ෂා කරන්න.");
+      } finally {
+        showLoading(false);
+      }
+    };
+
+    // STUDENT: Load Today's Grade-wise Quiz
     async function loadTodayQuiz() {
       const container = document.getElementById('quizContainer');
-      const docRef = doc(db, "daily_quizzes", todayStr);
-      const docSnap = await getDoc(docRef);
+      const submitBtn = document.getElementById('submitQuizBtn');
+      container.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">ප්‍රශ්න පූරණය වෙමින් පවතී...</p>`;
+      submitBtn.classList.add('hidden');
 
-      if (!docSnap.exists()) {
-        container.innerHTML = `<p class="text-gray-500 text-center py-6">අද දිනට තවම ප්‍රශ්න එකතු කර නොමැත.</p>`;
+      const grade = currentStudentData.grade || "10";
+      const quizDocId = `${todayStr}_grade_${grade}`;
+      const snap = await getDoc(doc(db, "daily_quizzes", quizDocId));
+
+      if (!snap.exists()) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">අද දින (Grade ${grade}) සඳහා තවම ප්‍රශ්න පත්‍රයක් එකතු කර නොමැත.</div>`;
         return;
       }
 
-      currentQuestions = docSnap.data().questions;
-      container.innerHTML = currentQuestions.map((item, idx) => `
-        <div class="border border-gray-200 rounded-xl p-3 bg-gray-50">
-          <p class="font-semibold text-gray-800 mb-2">${idx + 1}. ${item.q}</p>
-          <div class="space-y-1.5">
-            ${item.options.map((opt, optIdx) => `
-              <label class="flex items-center space-x-2 p-2 bg-white rounded-lg border border-gray-200 cursor-pointer">
-                <input type="radio" name="q_${idx}" value="${optIdx}" class="text-blue-600">
+      currentQuestions = snap.data().questions;
+      container.innerHTML = currentQuestions.map((q, idx) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <p class="font-bold text-sm text-slate-800 mb-3">${idx + 1}. ${q.question}</p>
+          <div class="space-y-2">
+            ${q.options.map((opt, oIdx) => `
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400 cursor-pointer text-xs sm:text-sm transition">
+                <input type="radio" name="q_${idx}" value="${oIdx}" class="accent-blue-600 w-4 h-4" />
                 <span>${opt}</span>
               </label>
             `).join('')}
           </div>
         </div>
       `).join('');
-      document.getElementById('submitQuizBtn').classList.remove('hidden');
+      submitBtn.classList.remove('hidden');
     }
 
-    // STUDENT: Submit Quiz & Save Progress
+    // STUDENT: Submit Quiz
     window.submitQuiz = async () => {
       let score = 0;
-      currentQuestions.forEach((item, idx) => {
-        const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
-        if (selected && parseInt(selected.value) === item.answer) score++;
-      });
+      for (let i = 0; i < currentQuestions.length; i++) {
+        const selected = document.querySelector(`input[name="q_${i}"]:checked`);
+        if (!selected) return alert(`කරුණාකර ප්‍රශ්න අංක ${i + 1} ට පිළිතුරක් තෝරන්න!`);
+        if (parseInt(selected.value) === currentQuestions[i].answerIndex) score++;
+      }
 
-      showLoading(true, "ලකුණු Save වෙමින්...");
-      await addDoc(collection(db, "progress"), {
-        email: currentUser.email,
-        date: todayStr,
-        score: score,
-        total: currentQuestions.length,
-        percentage: Math.round((score / currentQuestions.length) * 100),
-        timestamp: new Date().toISOString()
-      });
-
-      document.getElementById('submitQuizBtn').classList.add('hidden');
-      document.getElementById('scoreText').innerText = `ඔබේ ලකුණු: ${score} / ${currentQuestions.length} (${Math.round((score / currentQuestions.length) * 100)}%)`;
-      document.getElementById('quizResultBox').classList.remove('hidden');
-      loadMyProgress();
-      showLoading(false);
+      showLoading(true, "ලකුණු Save වෙමින් පවතී...");
+      try {
+        await addDoc(collection(db, "results"), {
+          uid: currentUser.uid,
+          studentName: currentStudentData.name,
+          grade: currentStudentData.grade,
+          date: todayStr,
+          score: score,
+          total: currentQuestions.length,
+          timestamp: Date.now()
+        });
+        alert(`නියමයි! ඔබේ ලකුණු: ${score} / ${currentQuestions.length}`);
+        switchStudentTab('progress');
+      } catch (e) {
+        alert("ලකුණු Save කිරීමේදී දෝෂයක් ඇතිවිය.");
+      } finally {
+        showLoading(false);
+      }
     };
 
-    // STUDENT: Load My Progress
-    async function loadMyProgress() {
-      const q = query(collection(db, "progress"), where("email", "==", currentUser.email));
+    // STUDENT: Load Animated Bar & Pie Charts
+    async function loadStudentProgress() {
+      const q = query(collection(db, "results"), where("uid", "==", currentUser.uid));
       const snap = await getDocs(q);
-      const listEl = document.getElementById('myHistoryList');
-      if (snap.empty) return;
+      const results = snap.docs.map(d => d.data()).sort((a, b) => a.timestamp - b.timestamp);
 
-      let totalPct = 0;
-      const items = [];
-      snap.forEach(d => {
-        const data = d.data();
-        totalPct += data.percentage;
-        items.push(data);
+      const totalQuizzes = results.length;
+      let totalCorrect = 0;
+      let totalQuestions = 0;
+      let best = 0;
+
+      results.forEach(r => {
+        totalCorrect += r.score;
+        totalQuestions += (r.total || 10);
+        if (r.score > best) best = r.score;
       });
-      items.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 
-      document.getElementById('myTotalAttempts').innerText = items.length;
-      document.getElementById('myAvgScore').innerText = Math.round(totalPct / items.length) + "%";
+      const avgPct = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+      document.getElementById('statTotalQuizzes').innerText = totalQuizzes;
+      document.getElementById('statAvgScore').innerText = avgPct + "%";
+      document.getElementById('statBestScore').innerText = `${best}/10`;
 
-      listEl.innerHTML = items.map(i => `
-        <div class="flex justify-between items-center p-3 bg-gray-50 border border-gray-200 rounded-xl">
-          <div>
-            <p class="font-semibold text-gray-800">${i.date}</p>
-            <p class="text-xs text-gray-500">ලකුණු ${i.score} / ${i.total}</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${i.percentage >= 50 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${i.percentage}%</span>
-        </div>
-      `).join('');
+      // Bar Chart
+      const barCtx = document.getElementById('studentBarChart').getContext('2d');
+      if (stuBarChartInstance) stuBarChartInstance.destroy();
+      const grad = barCtx.createLinearGradient(0, 0, 0, 220);
+      grad.addColorStop(0, '#3b82f6');
+      grad.addColorStop(1, '#6366f1');
+
+      stuBarChartInstance = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: results.map(r => r.date),
+          datasets: [{
+            label: 'ලකුණු (10 න්)',
+            data: results.map(r => r.score),
+            backgroundColor: grad,
+            borderRadius: 10,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          animation: { duration: 1200, easing: 'easeOutBounce' },
+          scales: { y: { beginAtZero: true, max: 10 } }
+        }
+      });
+
+      // Doughnut / Pie Chart
+      const pieCtx = document.getElementById('studentPieChart').getContext('2d');
+      if (stuPieChartInstance) stuPieChartInstance.destroy();
+      const totalWrong = Math.max(0, totalQuestions - totalCorrect);
+
+      stuPieChartInstance = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['නිවැරදි පිළිතුරු', 'වැරදි පිළිතුරු'],
+          datasets: [{
+            data: totalQuestions > 0 ? [totalCorrect, totalWrong] : [1, 0],
+            backgroundColor: ['#10b981', '#ef4444'],
+            hoverOffset: 8,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          cutout: '60%',
+          animation: { animateRotate: true, animateScale: true, duration: 1200 }
+        }
+      });
     }
 
-    // ADMIN: Load All Students Progress
+    // ADMIN: Load All Students Progress (Grade Filtered)
     window.loadAllStudentsProgress = async () => {
-      const snap = await getDocs(collection(db, "progress"));
-      const listEl = document.getElementById('allProgressList');
-      if (snap.empty) {
-        listEl.innerHTML = `<p class="text-gray-400 text-center">තවම කිසිම ලමයෙක් ලකුණු ලබාගෙන නොමැත.</p>`;
-        return;
-      }
-      const items = [];
-      snap.forEach(d => items.push(d.data()));
-      items.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+      const selectedGrade = document.getElementById('filterAdminGrade').value;
+      const snap = await getDocs(collection(db, "results"));
+      let results = snap.docs.map(d => d.data()).sort((a, b) => b.timestamp - a.timestamp);
 
-      listEl.innerHTML = items.map(i => `
-        <div class="flex justify-between items-center p-2.5 bg-gray-50 border border-gray-200 rounded-xl">
-          <div>
-            <p class="font-semibold text-gray-800">${i.email}</p>
-            <p class="text-[11px] text-gray-500">${i.date} • ලකුණු ${i.score}/${i.total}</p>
+      if (selectedGrade !== "all") {
+        results = results.filter(r => String(r.grade) === String(selectedGrade));
+      }
+
+      const listEl = document.getElementById('adminProgressList');
+      if (!results.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">තවම ලකුණු වාර්තා වී නොමැත.</p>`;
+      } else {
+        listEl.innerHTML = results.map(r => `
+          <div class="flex justify-between items-center bg-white p-3 rounded-xl border border-slate-200 text-xs">
+            <div>
+              <p class="font-bold text-slate-800">${r.studentName} <span class="text-blue-600">(Grade ${r.grade || '-'})</span></p>
+              <p class="text-slate-400">${r.date}</p>
+            </div>
+            <span class="font-extrabold text-sm px-3 py-1 rounded-lg ${r.score >= 7 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+              ${r.score} / ${r.total || 10}
+            </span>
           </div>
-          <span class="px-2 py-1 rounded-full font-bold ${i.percentage >= 50 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${i.percentage}%</span>
-        </div>
-      `).join('');
+        `).join('');
+      }
+
+      // Admin Bar Chart (Average score per student)
+      const studentScores = {};
+      results.forEach(r => {
+        if (!studentScores[r.studentName]) studentScores[r.studentName] = [];
+        studentScores[r.studentName].push(r.score);
+      });
+      const labels = Object.keys(studentScores);
+      const avgs = labels.map(name => {
+        const arr = studentScores[name];
+        return (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
+      });
+
+      const ctx = document.getElementById('adminBarChart').getContext('2d');
+      if (adminBarChartInstance) adminBarChartInstance.destroy();
+      adminBarChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels.length ? labels : ['දත්ත නැත'],
+          datasets: [{
+            label: 'සාමාන්‍ය ලකුණු (10 න්)',
+            data: avgs.length ? avgs : [0],
+            backgroundColor: '#6366f1',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          animation: { duration: 1000, easing: 'easeOutQuart' },
+          scales: { y: { beginAtZero: true, max: 10 } }
+        }
+      });
     };
   </script>
 </body>
