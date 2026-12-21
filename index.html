@@ -291,7 +291,8 @@ if (!GEMINI_API_KEY) {
                 { text: prompt },
                 { inline_data: { mime_type: "application/pdf", data: base64Pdf } }
               ]
-            }]
+            }],
+            generationConfig: { responseMimeType: "application/json" }
           })
         });
 
