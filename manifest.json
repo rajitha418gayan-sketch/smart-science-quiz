@@ -1,0 +1,15 @@
+{
+  "name": "Smart Science",
+  "short_name": "Smart Science",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "https://ui-avatars.com/api/?name=Smart+Science&background=1e3a8a&color=fff&size=512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
