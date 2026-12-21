@@ -319,24 +319,44 @@ if (!GEMINI_API_KEY) {
     };
 
     // ADMIN: Create Student Account
-    window.createStudentAccount = async () => {
+window.createStudentAccount = async () => {
       const name = document.getElementById('newStudentName').value.trim();
       const email = document.getElementById('newStudentEmail').value.trim();
-      const pass = document.getElementById('newStudentPass').value;
-      const statusEl = document.getElementById('addStudentStatus');
-      if (!name || !email || pass.length < 6) return alert("සියලු විස්තර නිවැරදිව දමන්න (Password අකුරු 6+).");
+      const pass = document.getElementById('newStudentPass').value.trim();
 
-      showLoading(true, "Student Account එක හදමින්...");
-      try {
-        // Save student profile info
-        await setDoc(doc(db, "students", email), { name, email, createdAt: todayStr });
-        statusEl.innerText = "Student තොරතුරු Save කළා! Firebase Authentication එකෙන් " + email + " සාදා දෙන්න (හෝ දැනටමත් සාදා ඇත්නම් ලොග් විය හැක).";
-        statusEl.className = "text-xs text-center text-green-600";
-        statusEl.classList.remove('hidden');
-      } catch (e) {
-        alert("දෝෂයක්: " + e.message);
+      if (!name || !email || pass.length < 6) {
+        return alert("කරුණාකර නම, Email සහ අකුරු 6කට වැඩි Password එකක් ඇතුළත් කරන්න!");
       }
-      showLoading(false);
+
+      showLoading(true, "ළමයාගේ ගිණුම සාදමින් පවතී...");
+      try {
+        // 1. Secondary Auth මගින් Admin logout නොවී ළමයාගේ Login එක සෑදීම
+        const userCred = await createUserWithEmailAndPassword(secondaryAuth, email, pass);
+        const uid = userCred.user.uid;
+        await signOut(secondaryAuth);
+
+        // 2. ළමයාගේ නම සහ තොරතුරු Firestore හි Save කිරීම
+        await setDoc(doc(db, "students", uid), {
+          name: name,
+          email: email,
+          createdAt: new Date().toISOString()
+        });
+
+        alert(`සාර්ථකයි! ${name} (${email}) දැන් කෙලින්ම ලොග් විය හැක.`);
+        document.getElementById('newStudentName').value = "";
+        document.getElementById('newStudentEmail').value = "";
+        document.getElementById('newStudentPass').value = "";
+        if (typeof loadAllStudentsProgress === "function") loadAllStudentsProgress();
+      } catch (err) {
+        console.error(err);
+        if (err.code === 'auth/email-already-in-use') {
+          alert("මෙම Email ලිපිනය දැනටමත් භාවිතයේ ඇත!");
+        } else {
+          alert("දෝෂයක් ඇතිවිය: " + err.message);
+        }
+      } finally {
+        showLoading(false);
+      }
     };
 
     // STUDENT: Load Today's Quiz
