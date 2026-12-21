@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#4f46e5" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Smart Science" />
   <title>Smart Science - AI Learning Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -41,13 +39,21 @@
     }
     body.dark-mode .glass-card { background: rgba(15, 23, 42, 0.93); border-color: rgba(148, 163, 184, 0.25); color: #f1f5f9; }
     body.dark-mode .dark-surface { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
-    body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+    body.dark-mode input, body.dark-mode select { background: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
     body.dark-mode .text-slate-800, body.dark-mode .text-slate-700, body.dark-mode .text-slate-600 { color: #e2e8f0 !important; }
     @keyframes slideUpFade { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
     .chart-3d-card { background: linear-gradient(145deg, #ffffff, #f8fafc); box-shadow: 6px 6px 18px rgba(15,23,42,0.09); border: 1px solid #e2e8f0; }
     body.dark-mode .chart-3d-card { background: linear-gradient(145deg, #1e293b, #0f172a); border-color: #334155; }
     .loader-spin { border: 4px solid #e2e8f0; border-top: 4px solid #ec4899; border-radius: 50%; width: 38px; height: 38px; animation: spin 0.8s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    /* Anti-Cheat: Prevent Copy/Select on Quiz */
+    .no-select {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
 
     /* 3D Flip Flashcard */
     .flip-card { perspective: 1000px; cursor: pointer; }
@@ -63,7 +69,6 @@
     .ai-stage-docked { right: 12px; bottom: 12px; transform: translate(0, 0) scale(0.48); transform-origin: bottom right; opacity: 1; cursor: pointer; }
     .ai-float-3d { animation: aiFloat 3s ease-in-out infinite; filter: drop-shadow(0 16px 20px rgba(15,23,42,0.45)); }
     @keyframes aiFloat { 0%,100%{transform:translateY(0) rotateY(-6deg)} 50%{transform:translateY(-9px) rotateY(6deg)} }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
   </style>
 </head>
 <body class="min-h-screen animated-bg flex flex-col items-center p-2.5 sm:p-5 relative">
@@ -76,7 +81,7 @@
   <div class="blob w-72 h-72 bg-pink-500 top-10 left-5"></div>
   <div class="blob w-80 h-80 bg-cyan-400 bottom-10 right-5" style="animation-delay: 2s;"></div>
 
-  <!-- Hidden Inputs & Realistic Certificate Canvas (1400x1000 Landscape) -->
+  <!-- Hidden Inputs & Realistic Certificate Canvas -->
   <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'profile')" />
   <input type="file" id="loginBgPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'loginBg')" />
   <canvas id="certCanvas" width="1400" height="1000" class="hidden"></canvas>
@@ -84,8 +89,8 @@
   <!-- 3D AI Assistant -->
   <div id="aiAssistantWrap" class="ai-stage-hidden flex flex-col items-center" onclick="replayAssistantGreeting()">
     <div id="aiSpeechBubble" class="mb-2 bg-white text-slate-800 px-4 py-2 rounded-2xl rounded-br-none shadow-2xl border-2 border-indigo-500 max-w-[230px] text-center">
-      <p id="aiSpeechText" class="text-sm font-extrabold text-indigo-700">ආයුබෝවන්!</p>
-      <p class="text-[11px] font-semibold text-slate-500 mt-0.5">අදත් විද්‍යාවෙන් 10/10 ගමු! 🚀</p>
+      <p id="aiSpeechText" class="text-sm font-extrabold text-indigo-700">Hello!</p>
+      <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Ready for 10/10 today? 🚀</p>
     </div>
     <div class="ai-float-3d w-28 h-28 rounded-full bg-gradient-to-tr from-indigo-600 via-blue-500 to-cyan-400 p-1.5 shadow-2xl border-4 border-white/80 flex items-center justify-center overflow-hidden">
       <svg viewBox="0 0 120 120" class="w-full h-full">
@@ -129,7 +134,6 @@
       </div>
     </div>
     <div class="flex items-center gap-1.5">
-      <button id="installPwaBtn" onclick="installPWA()" class="hidden p-2 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-bold" title="Install App">📲</button>
       <button onclick="toggleDarkMode()" id="darkModeBtn" class="p-2 rounded-xl bg-slate-100 dark-surface text-sm" title="Dark/Light Mode">🌙</button>
       <button id="notifBellBtn" onclick="toggleNotifPanel()" class="hidden relative p-2 rounded-xl bg-amber-100 text-pink-700">🔔<span id="notifDot" class="hidden absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-ping"></span></button>
       <button onclick="logoutUser()" class="bg-red-50 text-red-600 text-xs font-bold px-2.5 py-2 rounded-xl">Logout</button>
@@ -178,11 +182,8 @@
   <!-- 2. ADMIN PANEL -->
   <section id="adminSection" class="hidden w-full max-w-2xl z-10 space-y-3.5">
     <div class="glass-card rounded-2xl px-4 py-2.5 flex flex-wrap justify-between items-center gap-2">
-      <p class="text-xs font-bold text-slate-600">Login Background Photo & AI Key:</p>
-      <div class="flex gap-2">
-        <button onclick="document.getElementById('loginBgPhotoInput').click()" class="bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🖼️ Login BG</button>
-        <button onclick="setSharedGeminiKey()" class="bg-pink-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🔑 AI Key</button>
-      </div>
+      <p class="text-xs font-bold text-slate-600">Login පිටුවේ පසුබිමේ පේන ලොකු Photo එක:</p>
+      <button onclick="document.getElementById('loginBgPhotoInput').click()" class="bg-indigo-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow">🖼️ Login Background Photo</button>
     </div>
 
     <div class="grid grid-cols-4 gap-1.5 glass-card p-1.5 rounded-2xl">
@@ -224,7 +225,7 @@
       <button onclick="generateQuizFromPDF()" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white font-bold text-sm shadow-lg">✨ ප්‍රශ්න + Flashcards සාදා Notify කරන්න</button>
     </div>
 
-    <!-- Admin Tab 2: Add & Manage Students (Grade Update, Delete, Attendance/Fee, WhatsApp Parent Report) -->
+    <!-- Admin Tab 2: Add & Manage Students -->
     <div id="adminTabStudents" class="hidden space-y-4">
       <div class="glass-card rounded-3xl p-5 space-y-3">
         <h2 class="text-base font-extrabold text-emerald-600">➕ අලුත් ළමයෙක් එකතු කරන්න</h2>
@@ -243,7 +244,7 @@
 
       <div class="glass-card rounded-3xl p-5 space-y-3">
         <div class="flex justify-between items-center">
-          <h2 class="text-base font-extrabold text-indigo-700">👥 ළමයින් කළමනාකරණය (ගාස්තු / පැමිණීම / WhatsApp)</h2>
+          <h2 class="text-base font-extrabold text-indigo-700">👥 ළමයින් කළමනාකරණය</h2>
           <select id="manageGradeFilter" onchange="loadManageStudents()" class="px-2.5 py-1 rounded-xl border text-xs font-bold">
             <option value="all">All</option><option value="6">G6</option><option value="7">G7</option><option value="8">G8</option>
             <option value="9">G9</option><option value="10">G10</option><option value="11">G11</option>
@@ -253,7 +254,7 @@
       </div>
     </div>
 
-    <!-- Admin Tab 3: Videos & Notices Hub Manager -->
+    <!-- Admin Tab 3: Videos & Notices Hub -->
     <div id="adminTabVideos" class="hidden glass-card rounded-3xl p-5 space-y-3">
       <h2 class="text-base font-extrabold text-pink-600">🎬 YouTube වීඩියෝ හෝ නිවේදනයක් එකතු කරන්න</h2>
       <div class="grid grid-cols-2 gap-2.5">
@@ -284,7 +285,6 @@
         </div>
       </div>
       <div class="chart-3d-card rounded-2xl p-3"><canvas id="adminBarChart" height="170"></canvas></div>
-      <!-- Weak Topic Analytics -->
       <div class="bg-rose-50 dark-surface border border-rose-200 rounded-2xl p-3.5 space-y-2">
         <h3 class="text-xs font-extrabold text-rose-600">⚠️ වැඩිම ළමයි වරද්දන ප්‍රශ්න (Weak Topic Analytics)</h3>
         <div id="weakTopicsList" class="space-y-1.5 text-xs"></div>
@@ -293,22 +293,19 @@
     </div>
   </section>
 
-  <!-- 3. STUDENT PANEL -->
+  <!-- 3. STUDENT PANEL (Clean 6-Tab Grid) -->
   <section id="studentSection" class="hidden w-full max-w-2xl z-10 space-y-3.5">
-    <!-- Clean 8-Tab Navigation Grid -->
-    <div class="grid grid-cols-4 gap-1.5 glass-card p-1.5 rounded-2xl">
-      <button onclick="switchStudentTab('quiz')" id="stuTabQuiz" class="py-2 rounded-xl text-[11px] font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white">📝 Quiz</button>
-      <button onclick="switchStudentTab('mistakes')" id="stuTabMistakes" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">❌ වැරදුණු</button>
-      <button onclick="switchStudentTab('askai')" id="stuTabAskAI" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">🤖 AI ගුරු</button>
-      <button onclick="switchStudentTab('flashcards')" id="stuTabFlash" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">🗂️ Cards</button>
-      <button onclick="switchStudentTab('lab')" id="stuTabLab" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">🧪 Lab/සූත්‍ර</button>
-      <button onclick="switchStudentTab('videos')" id="stuTabVideos" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">🎬 වීඩියෝ</button>
-      <button onclick="switchStudentTab('leaderboard')" id="stuTabLead" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">🏆 Top 5</button>
-      <button onclick="switchStudentTab('progress')" id="stuTabProg" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">📊 ප්‍රගතිය</button>
+    <div class="grid grid-cols-3 gap-1.5 glass-card p-1.5 rounded-2xl">
+      <button onclick="switchStudentTab('quiz')" id="stuTabQuiz" class="py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white">📝 අද Quiz</button>
+      <button onclick="switchStudentTab('mistakes')" id="stuTabMistakes" class="py-2 rounded-xl text-xs font-bold text-slate-600">❌ වැරදුණු</button>
+      <button onclick="switchStudentTab('flashcards')" id="stuTabFlash" class="py-2 rounded-xl text-xs font-bold text-slate-600">🗂️ Cards</button>
+      <button onclick="switchStudentTab('videos')" id="stuTabVideos" class="py-2 rounded-xl text-xs font-bold text-slate-600">🎬 වීඩියෝ</button>
+      <button onclick="switchStudentTab('leaderboard')" id="stuTabLead" class="py-2 rounded-xl text-xs font-bold text-slate-600">🏆 Top 5</button>
+      <button onclick="switchStudentTab('progress')" id="stuTabProg" class="py-2 rounded-xl text-xs font-bold text-slate-600">📊 ප්‍රගතිය</button>
     </div>
 
-    <!-- Student Tab 1: Daily Quiz -->
-    <div id="studentQuizTab" class="glass-card rounded-3xl p-5">
+    <!-- Student Tab 1: Daily Quiz (Anti-Cheat Protected) -->
+    <div id="studentQuizTab" class="glass-card rounded-3xl p-5 no-select" oncontextmenu="return false;" oncopy="return false;">
       <div class="flex justify-between items-center mb-3.5">
         <div>
           <h2 class="text-base font-extrabold text-indigo-700">අද දවසේ ප්‍රශ්න 10</h2>
@@ -332,111 +329,20 @@
       <div id="mistakeBankList" class="space-y-3"></div>
     </div>
 
-    <!-- Student Tab 3: Ask Science AI -->
-    <div id="studentAskAITab" class="hidden glass-card rounded-3xl p-5 space-y-3">
-      <h2 class="text-base font-extrabold text-indigo-700">🤖 AI විද්‍යා ගුරුවරයා (Ask Science AI)</h2>
-      <div id="aiChatBox" class="h-64 overflow-y-auto space-y-2.5 p-3 rounded-2xl bg-slate-50 dark-surface border text-xs">
-        <div class="bg-indigo-100 text-indigo-900 p-2.5 rounded-xl max-w-[85%]">ආයුබෝවන්! විද්‍යාවේ නොතේරෙන ඕනෑම ප්‍රශ්නයක් අහන්න, නැත්නම් පොතේ පිටුවක Photo එකක් දාලා අහන්න! 🔬</div>
-      </div>
-      <div class="flex flex-col gap-2">
-        <input id="aiChatImage" type="file" accept="image/*" class="text-xs" />
-        <div class="flex gap-2">
-          <input id="aiChatInput" type="text" placeholder="ප්‍රශ්නය මෙතන type කරන්න..." class="flex-1 px-3 py-2.5 rounded-xl border-2 border-slate-200 text-xs" />
-          <button onclick="askScienceAI()" class="bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-bold text-xs">යවන්න</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Student Tab 4: AI Flashcards -->
+    <!-- Student Tab 3: AI Flashcards -->
     <div id="studentFlashcardsTab" class="hidden glass-card rounded-3xl p-5 space-y-3.5">
       <h2 class="text-base font-extrabold text-purple-700">🗂️ කෙටි සටහන් කාඩ්පත් (AI Flashcards)</h2>
       <p class="text-xs text-slate-500">පිළිතුර බලන්න කාඩ්පත උඩ Click කරන්න (Flip).</p>
       <div id="flashcardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </div>
 
-    <!-- Student Tab 5: Virtual Lab + Diagram Quiz + Quick Reference Pocket -->
-    <div id="studentLabTab" class="hidden space-y-4">
-      <!-- Virtual Science Lab -->
-      <div class="glass-card rounded-3xl p-5 space-y-4">
-        <h2 class="text-base font-extrabold text-teal-600">🧪 Virtual Science Lab</h2>
-        <!-- Sim 1: Density -->
-        <div class="p-3.5 rounded-2xl bg-teal-50 dark-surface border border-teal-200 space-y-2 text-xs">
-          <p class="font-extrabold text-teal-800">1. ඝනත්වය මැනීම (Density = Mass / Volume)</p>
-          <div class="grid grid-cols-2 gap-2">
-            <label>ස්කන්ධය (Mass): <b id="simMassVal">50</b> g <input type="range" id="simMass" min="10" max="200" value="50" oninput="updateDensitySim()" class="w-full" /></label>
-            <label>පරිමාව (Volume): <b id="simVolVal">50</b> cm³ <input type="range" id="simVol" min="10" max="200" value="50" oninput="updateDensitySim()" class="w-full" /></label>
-          </div>
-          <p id="simDensityOut" class="font-extrabold text-sm text-indigo-700">ඝනත්වය = 1.00 g/cm³ • ජලයේ පාවේ / ගිලේ: සමතුලිතව පවතී</p>
-        </div>
-        <!-- Sim 2: Ohm's Law Circuit -->
-        <div class="p-3.5 rounded-2xl bg-amber-50 dark-surface border border-amber-200 space-y-2 text-xs">
-          <p class="font-extrabold text-amber-800">2. විද්‍යුත් පරිපථය (Ohm's Law: I = V / R)</p>
-          <div class="grid grid-cols-2 gap-2">
-            <label>වෝල්ටීයතාව (V): <b id="simVoltVal">6</b> V <input type="range" id="simVolt" min="1" max="24" value="6" oninput="updateCircuitSim()" class="w-full" /></label>
-            <label>ප්‍රතිරෝධය (R): <b id="simResVal">3</b> Ω <input type="range" id="simRes" min="1" max="20" value="3" oninput="updateCircuitSim()" class="w-full" /></label>
-          </div>
-          <div class="flex items-center justify-between">
-            <p id="simCurrOut" class="font-extrabold text-sm text-amber-800">ධාරාව (I) = 2.00 A</p>
-            <span id="simBulb" class="text-3xl transition-all">💡</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Diagram Labeling Quiz (Plant Cell) -->
-      <div class="glass-card rounded-3xl p-5 space-y-3">
-        <h2 class="text-base font-extrabold text-emerald-700">🌿 රූප සටහන් නම් කිරීම (ශාක සෛලය)</h2>
-        <p class="text-xs text-slate-500">රූපයේ අංක 1, 2, 3, 4 කොටස් නිවැරදිව තෝරන්න:</p>
-        <svg viewBox="0 0 320 180" class="w-full max-w-sm mx-auto bg-emerald-50 rounded-2xl border border-emerald-200">
-          <rect x="20" y="15" width="280" height="150" rx="20" fill="#86efac" stroke="#15803d" stroke-width="6"/>
-          <rect x="30" y="25" width="260" height="130" rx="14" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
-          <ellipse cx="185" cy="95" rx="70" ry="42" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
-          <circle cx="80" cy="70" r="24" fill="#c084fc" stroke="#7e22ce" stroke-width="2"/>
-          <ellipse cx="75" cy="125" rx="18" ry="10" fill="#16a34a"/>
-          <circle cx="25" cy="40" r="11" fill="#ef4444"/><text x="25" y="44" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">1</text>
-          <circle cx="80" cy="70" r="11" fill="#ef4444"/><text x="80" y="74" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">2</text>
-          <circle cx="185" cy="95" r="11" fill="#ef4444"/><text x="185" y="99" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">3</text>
-          <circle cx="75" cy="125" r="11" fill="#ef4444"/><text x="75" y="129" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">4</text>
-        </svg>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <select id="diag1" class="p-2 rounded-xl border"><option value="">1 තෝරන්න...</option><option value="සෛල බිත්තිය">සෛල බිත්තිය</option><option value="න්‍යෂ්ටිය">න්‍යෂ්ටිය</option><option value="රික්තකය">රික්තකය</option><option value="හරිතලවය">හරිතලවය</option></select>
-          <select id="diag2" class="p-2 rounded-xl border"><option value="">2 තෝරන්න...</option><option value="සෛල බිත්තිය">සෛල බිත්තිය</option><option value="න්‍යෂ්ටිය">න්‍යෂ්ටිය</option><option value="රික්තකය">රික්තකය</option><option value="හරිතලවය">හරිතලවය</option></select>
-          <select id="diag3" class="p-2 rounded-xl border"><option value="">3 තෝරන්න...</option><option value="සෛල බිත්තිය">සෛල බිත්තිය</option><option value="න්‍යෂ්ටිය">න්‍යෂ්ටිය</option><option value="රික්තකය">රික්තකය</option><option value="හරිතලවය">හරිතලවය</option></select>
-          <select id="diag4" class="p-2 rounded-xl border"><option value="">4 තෝරන්න...</option><option value="සෛල බිත්තිය">සෛල බිත්තිය</option><option value="න්‍යෂ්ටිය">න්‍යෂ්ටිය</option><option value="රික්තකය">රික්තකය</option><option value="හරිතලවය">හරිතලවය</option></select>
-        </div>
-        <button onclick="checkDiagramQuiz()" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">පිළිතුරු පරීක්ෂා කරන්න</button>
-        <p id="diagResult" class="text-xs font-bold text-center"></p>
-      </div>
-
-      <!-- Quick Reference Pocket -->
-      <div class="glass-card rounded-3xl p-5 space-y-3 text-xs">
-        <h2 class="text-base font-extrabold text-blue-700">📖 සූත්‍ර සහ ඒකක අත්පොත (Quick Reference)</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="p-3 rounded-xl bg-blue-50 dark-surface border">
-            <p class="font-extrabold text-blue-700 mb-1">භෞතික විද්‍යා සූත්‍ර</p>
-            <p>• වේගය: v = d / t (m s⁻¹)</p>
-            <p>• බලය: F = m a (N)</p>
-            <p>• කාර්යය: W = F × d (J)</p>
-            <p>• ඕම් නියමය: V = I R (V)</p>
-            <p>• ක්ෂමතාව: P = V I (W)</p>
-          </div>
-          <div class="p-3 rounded-xl bg-purple-50 dark-surface border">
-            <p class="font-extrabold text-purple-700 mb-1">රසායනික සංකේත & සංයුජතා</p>
-            <p>• H (1), Na (1), K (1), Cl (1)</p>
-            <p>• O (2), Mg (2), Ca (2), Zn (2)</p>
-            <p>• Al (3), N (3), Fe (2, 3)</p>
-            <p>• C (4), Si (4), S (2, 4, 6)</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Student Tab 6: Videos & Notices Hub -->
+    <!-- Student Tab 4: Videos & Notices Hub -->
     <div id="studentVideosTab" class="hidden glass-card rounded-3xl p-5 space-y-3.5">
       <h2 class="text-base font-extrabold text-pink-600">🎬 පාඩම් වීඩියෝ සහ නිවේදන</h2>
       <div id="studentHubList" class="space-y-3"></div>
     </div>
 
-    <!-- Student Tab 7: Top 5 Leaderboard -->
+    <!-- Student Tab 5: Top 5 Leaderboard -->
     <div id="studentLeaderboardTab" class="hidden glass-card rounded-3xl p-5 space-y-3.5">
       <div class="text-center">
         <h2 class="text-base font-extrabold text-amber-600">🏆 ශ්‍රේණියේ දක්ෂතම 5 දෙනා (Top 5)</h2>
@@ -445,9 +351,8 @@
       <div id="leaderboardList" class="space-y-2.5"></div>
     </div>
 
-    <!-- Student Tab 8: Progress, Science Ranks & 12-Month Attendance/Fee Card -->
+    <!-- Student Tab 6: Progress, Science Ranks & 12-Month Attendance/Fee Card -->
     <div id="studentProgressTab" class="hidden glass-card rounded-3xl p-5 space-y-4">
-      <!-- Science Rank Card -->
       <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white shadow-lg">
         <div class="flex justify-between items-center">
           <div>
@@ -470,26 +375,12 @@
       <div class="chart-3d-card rounded-2xl p-3"><canvas id="studentBarChart" height="175"></canvas></div>
       <div class="chart-3d-card rounded-2xl p-3"><div class="max-w-[210px] mx-auto"><canvas id="studentPieChart"></canvas></div></div>
 
-      <!-- 12-Month Attendance & Fee Status Card -->
       <div class="chart-3d-card rounded-2xl p-4 space-y-2.5">
         <h3 class="text-xs font-extrabold text-indigo-700">📅 මගේ පැමිණීම සහ පන්ති ගාස්තු සටහන (මාස 12)</h3>
         <div id="studentFeeGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 text-[11px]"></div>
       </div>
     </div>
   </section>
-
-  <!-- Inline PWA Manifest -->
-  <script>
-    const mBlob = new Blob([JSON.stringify({
-      name: "Smart Science AI Quiz", short_name: "Smart Science", start_url: location.href, display: "standalone",
-      background_color: "#0f172a", theme_color: "#4f46e5",
-      icons: [{ src: "https://ui-avatars.com/api/?name=SS&background=4f46e5&color=fff&size=512&bold=true", sizes: "512x512", type: "image/png" }]
-    })], { type: 'application/json' });
-    const mLink = document.createElement('link'); mLink.rel = 'manifest'; mLink.href = URL.createObjectURL(mBlob); document.head.appendChild(mLink);
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('installPwaBtn')?.classList.remove('hidden'); });
-    window.installPWA = async () => { if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; } else { alert("Browser Menu (⋮) → 'Add to Home Screen' ඔබලා Install කරගන්න!"); } };
-  </script>
 
   <!-- Firebase & Complete App Logic -->
   <script type="module">
@@ -509,6 +400,7 @@
 
     const ADMIN_EMAIL = "rajitha418gayan@gmail.com";
     const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    // API Key is kept STRICTLY in Admin's local browser only (never uploaded to Firestore!)
     let GEMINI_API_KEY = localStorage.getItem('smart_science_gemini_key') || "";
 
     const app = initializeApp(firebaseConfig);
@@ -524,10 +416,23 @@
     const todayStr = getSLToday();
     document.getElementById('todayDateLabel').innerText = `දිනය: ${todayStr}`;
 
-    let currentQuestions = [], currentUser = null, isAdmin = false, todayAlreadySubmitted = false;
+    let currentQuestions = [], currentUser = null, isAdmin = false, todayAlreadySubmitted = false, quizActive = false, tabSwitchCount = 0;
     let currentStudentData = { name: "Student", grade: "10", photoURL: "", feeStatus: {}, attendance: {} };
     let stuBarChartInstance = null, stuPieChartInstance = null, adminBarChartInstance = null, quizTimerInterval = null;
     let cachedAdminResults = [];
+
+    // Anti-Cheat: Tab-Switch Detection during Active Quiz
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && quizActive && !todayAlreadySubmitted && !isAdmin) {
+        tabSwitchCount++;
+        if (tabSwitchCount >= 3) {
+          alert("⚠️ ඔබ 3 වතාවක් වෙනත් Tab එකකට මාරු වූ නිසා, ආරක්ෂක හේතූන් මත Quiz එක ස්වයංක්‍රීයව Submit වේ!");
+          submitQuiz(true);
+        } else {
+          alert(`⚠️ අනතුරු ඇඟවීමයි (${tabSwitchCount}/3): Quiz එක කරන අතරතුර වෙනත් Tab හෝ App වෙත යාමෙන් වළකින්න!`);
+        }
+      }
+    });
 
     // Dark Mode
     if (localStorage.getItem('smart_science_dark') === 'true') { document.body.classList.add('dark-mode'); document.getElementById('darkModeBtn').innerText = '☀️'; }
@@ -537,28 +442,18 @@
       document.getElementById('darkModeBtn').innerText = d ? '☀️' : '🌙';
     };
 
-    // Load Shared AI Key & Login Media
-    async function loadAppConfig() {
+    // Load Login Media
+    async function loadLoginMedia() {
       try {
         const snap = await getDoc(doc(db, "admin_profile", "main"));
         if (snap.exists()) {
           const d = snap.data();
           if (d.loginBgURL) document.getElementById('loginTeacherBg').style.backgroundImage = `url('${d.loginBgURL}')`;
           if (d.photoURL) document.getElementById('loginTeacherAvatar').src = d.photoURL;
-          if (d.sharedGeminiKey && !GEMINI_API_KEY) GEMINI_API_KEY = d.sharedGeminiKey;
         }
       } catch (e) {}
     }
-    loadAppConfig();
-
-    window.setSharedGeminiKey = async () => {
-      const k = prompt("Gemini API Key එක ඇතුළත් කරන්න (ළමයින්ගේ AI ගුරුවරයාටත් මෙය භාවිතා වේ):", GEMINI_API_KEY);
-      if (!k) return;
-      GEMINI_API_KEY = k.trim();
-      localStorage.setItem('smart_science_gemini_key', GEMINI_API_KEY);
-      await setDoc(doc(db, "admin_profile", "main"), { sharedGeminiKey: GEMINI_API_KEY }, { merge: true });
-      alert("AI Key එක සාර්ථකව Save කළා!");
-    };
+    loadLoginMedia();
 
     // Victory Sound
     function playVictorySound() {
@@ -573,15 +468,18 @@
       } catch (e) {}
     }
 
-    // Smart Sinhala Voice + English Fallback
-    function speakSmartGreeting(name) {
+    // English AI Voice Greeting
+    function speakEnglishGreeting(name) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const go = () => {
-        const si = window.speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith('si'));
-        const u = new SpeechSynthesisUtterance();
-        if (si) { u.voice = si; u.lang = si.lang; u.text = `ආයුබෝවන් ${name}! Smart Science වෙත ඔයාව සාදරයෙන් පිළිගන්නවා! අදත් දහයෙන් දහයම ගන්න ලෑස්තිද?`; u.rate = 1.02; u.pitch = 1.08; }
-        else { u.lang = 'en-US'; u.text = `Hello ${name}! Welcome to Smart Science! Let's score 10 out of 10 today!`; }
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice = voices.find(v => /google us english|natural|daniel|samantha/i.test(v.name)) || voices.find(v => v.lang?.startsWith('en'));
+        const u = new SpeechSynthesisUtterance(`Hello ${name}! Welcome to Smart Science! Ready to score 10 out of 10 today? Let's get started!`);
+        if (enVoice) u.voice = enVoice;
+        u.lang = 'en-US';
+        u.rate = 0.98;
+        u.pitch = 1.05;
         window.speechSynthesis.speak(u);
       };
       if (window.speechSynthesis.getVoices().length) go(); else window.speechSynthesis.onvoiceschanged = go;
@@ -589,9 +487,9 @@
 
     function trigger3DAssistant(name) {
       const w = document.getElementById('aiAssistantWrap'), b = document.getElementById('aiSpeechBubble');
-      document.getElementById('aiSpeechText').innerText = `ආයුබෝවන් ${name}! 👋`;
+      document.getElementById('aiSpeechText').innerText = `Hello ${name}! 👋`;
       w.classList.remove('ai-stage-hidden', 'ai-stage-docked'); w.classList.add('ai-stage-hero'); b.classList.remove('hidden');
-      speakSmartGreeting(name);
+      speakEnglishGreeting(name);
       setTimeout(() => { w.classList.remove('ai-stage-hero'); w.classList.add('ai-stage-docked'); setTimeout(() => b.classList.add('hidden'), 1200); }, 4200);
     }
     window.replayAssistantGreeting = () => { if (!isAdmin && currentUser) trigger3DAssistant(currentStudentData.name); };
@@ -646,10 +544,10 @@
     };
 
     window.switchStudentTab = (tab) => {
-      const map = { quiz:['studentQuizTab','stuTabQuiz'], mistakes:['studentMistakesTab','stuTabMistakes'], askai:['studentAskAITab','stuTabAskAI'], flashcards:['studentFlashcardsTab','stuTabFlash'], lab:['studentLabTab','stuTabLab'], videos:['studentVideosTab','stuTabVideos'], leaderboard:['studentLeaderboardTab','stuTabLead'], progress:['studentProgressTab','stuTabProg'] };
-      Object.values(map).forEach(([sec, btn]) => { document.getElementById(sec).classList.add('hidden'); document.getElementById(btn).className = "py-2 rounded-xl text-[11px] font-bold text-slate-600"; });
+      const map = { quiz:['studentQuizTab','stuTabQuiz'], mistakes:['studentMistakesTab','stuTabMistakes'], flashcards:['studentFlashcardsTab','stuTabFlash'], videos:['studentVideosTab','stuTabVideos'], leaderboard:['studentLeaderboardTab','stuTabLead'], progress:['studentProgressTab','stuTabProg'] };
+      Object.values(map).forEach(([sec, btn]) => { document.getElementById(sec).classList.add('hidden'); document.getElementById(btn).className = "py-2 rounded-xl text-xs font-bold text-slate-600"; });
       document.getElementById(map[tab][0]).classList.remove('hidden');
-      document.getElementById(map[tab][1]).className = "py-2 rounded-xl text-[11px] font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white";
+      document.getElementById(map[tab][1]).className = "py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white";
       if (tab==='mistakes') loadMistakeBank();
       if (tab==='flashcards') loadFlashcards();
       if (tab==='videos') loadStudentHub();
@@ -665,7 +563,6 @@
     };
     window.logoutUser = async () => { await signOut(auth); location.reload(); };
 
-    // Streak & Science Rank Helper
     function getScienceRank(pts) {
       if (pts >= 300) return { title: "🧠 Young Einstein", pct: 100 };
       if (pts >= 150) return { title: "🧬 Science Master", pct: Math.round(((pts-150)/150)*100) };
@@ -699,7 +596,6 @@
         return;
       }
       document.getElementById('loginSection').classList.add('hidden'); document.getElementById('loginBgContainer').classList.add('hidden'); document.getElementById('appHeader').classList.remove('hidden');
-      await loadAppConfig();
 
       if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
         isAdmin = true; document.getElementById('userBadge').innerText = "Admin • Rajitha Gayan"; document.getElementById('adminSection').classList.remove('hidden');
@@ -747,7 +643,7 @@
       } catch (e) { alert("දෝෂයකි: " + e.message); } finally { showLoading(false); }
     };
 
-    // ADMIN: Manage Students (Grade Update, Delete, Fee/Attendance, 1-Click WhatsApp Report)
+    // ADMIN: Manage Students
     window.loadManageStudents = async () => {
       const gFilter = document.getElementById('manageGradeFilter').value;
       const [sSnap, rSnap] = await Promise.all([getDocs(collection(db, "students")), getDocs(collection(db, "results"))]);
@@ -803,13 +699,18 @@
       document.getElementById('hubTitle').value = ""; document.getElementById('hubUrlOrText').value = "";
     };
 
-    // ADMIN: Auto-Batch PDF -> Questions + AI Flashcards
+    // ADMIN: Auto-Batch PDF -> Questions + AI Flashcards (Uses Admin's Local Key Only)
     window.generateQuizFromPDF = async () => {
       const fileInput = document.getElementById('pdfFile'), grade = document.getElementById('quizGrade').value;
       const lang = document.getElementById('quizLang').value, totalTarget = parseInt(document.getElementById('quizTotalCount').value, 10) || 300;
       const lessonTitle = document.getElementById('pdfLessonTitle').value.trim() || "අලුත් විද්‍යා පාඩම";
       if (!fileInput.files.length) return alert("PDF ගොනුවක් තෝරන්න!");
-      if (!GEMINI_API_KEY) { await setSharedGeminiKey(); if (!GEMINI_API_KEY) return; }
+      if (!GEMINI_API_KEY) {
+        const k = prompt("ඔබේ Gemini API Key එක ඇතුළත් කරන්න (මෙය ඔබේ browser එකේ පමණක් ආරක්ෂිතව save වේ):");
+        if (!k) return;
+        GEMINI_API_KEY = k.trim();
+        localStorage.setItem('smart_science_gemini_key', GEMINI_API_KEY);
+      }
 
       const batchSize = 25, totalBatches = Math.ceil(totalTarget / batchSize);
       showLoading(true, "PDF එක කියවමින්...", 2);
@@ -834,7 +735,6 @@
           if (b < totalBatches) await new Promise(r => setTimeout(r, 700));
         }
 
-        // Generate 12 AI Flashcards from the same PDF
         showLoading(true, "AI Flashcards සාදමින්...", 92);
         try {
           const fRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`, {
@@ -880,9 +780,9 @@
       } else currentQuestions = snap.data().questions;
 
       const cSnap = await getDocs(query(collection(db, "results"), where("uid", "==", currentUser.uid), where("date", "==", todayStr)));
-      if (!cSnap.empty) { todayAlreadySubmitted = true; const pr = cSnap.docs[0].data(); renderQuizReview(pr.selectedAnswers || [], pr.score, currentQuestions.length); return; }
+      if (!cSnap.empty) { todayAlreadySubmitted = true; quizActive = false; const pr = cSnap.docs[0].data(); renderQuizReview(pr.selectedAnswers || [], pr.score, currentQuestions.length); return; }
 
-      todayAlreadySubmitted = false;
+      todayAlreadySubmitted = false; quizActive = true; tabSwitchCount = 0;
       container.innerHTML = currentQuestions.map((q, i) => `
         <div class="bg-white dark-surface border-2 border-indigo-100 rounded-2xl p-3.5 shadow-sm">
           <p class="font-bold text-xs sm:text-sm mb-2.5"><span class="bg-indigo-600 text-white text-[11px] px-2 py-0.5 rounded-lg mr-1.5">${i+1}</span>${q.question}</p>
@@ -899,7 +799,7 @@
     }
 
     function renderQuizReview(sel, score, total) {
-      clearInterval(quizTimerInterval);
+      clearInterval(quizTimerInterval); quizActive = false;
       document.getElementById('timerBox').classList.add('hidden'); document.getElementById('submitQuizBtn').classList.add('hidden');
       document.getElementById('quizResultTitle').innerText = `ඔබේ අද ලකුණු: ${score} / ${total} 🎉`;
       document.getElementById('quizResultBanner').classList.remove('hidden');
@@ -921,14 +821,13 @@
         const v = s ? parseInt(s.value, 10) : -1; sel.push(v);
         if (v === currentQuestions[i].answerIndex) score++; else wrongQs.push(currentQuestions[i]);
       }
-      clearInterval(quizTimerInterval); todayAlreadySubmitted = true;
+      clearInterval(quizTimerInterval); todayAlreadySubmitted = true; quizActive = false;
       showLoading(true, "ලකුණු Save වෙමින්...");
       try {
         await addDoc(collection(db, "results"), {
           uid: currentUser.uid, studentName: currentStudentData.name, grade: String(currentStudentData.grade),
           date: todayStr, score, total: currentQuestions.length, selectedAnswers: sel, wrongQuestions: wrongQs.map(w => w.question), timestamp: Date.now()
         });
-        // Auto-save wrong questions to Student's Mistake Bank
         if (wrongQs.length) {
           const mRef = doc(db, "student_mistakes", currentUser.uid), mSnap = await getDoc(mRef);
           const prev = mSnap.exists() ? (mSnap.data().items || []) : [];
@@ -938,63 +837,40 @@
         renderQuizReview(sel, score, currentQuestions.length);
         loadStreakAndRank(currentUser.uid);
         if (score >= 8) { playVictorySound(); confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } }); }
-      } catch (e) { todayAlreadySubmitted = false; alert("Save දෝෂයකි."); } finally { showLoading(false); }
+      } catch (e) { todayAlreadySubmitted = false; quizActive = true; alert("Save දෝෂයකි."); } finally { showLoading(false); }
     };
 
     // REALISTIC PRINT-QUALITY CERTIFICATE WITH STUDENT PROFILE PHOTO
     window.downloadRealisticCertificate = async () => {
       const c = document.getElementById('certCanvas'), ctx = c.getContext('2d');
-      // 1. Cream Parchment Background
       const bg = ctx.createRadialGradient(700, 500, 100, 700, 500, 850);
       bg.addColorStop(0, '#fffdf9'); bg.addColorStop(1, '#f3ebd8');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, 1400, 1000);
 
-      // 2. Classic Navy & Gold Ornate Borders
       ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 22; ctx.strokeRect(36, 36, 1328, 928);
       ctx.strokeStyle = '#b45309'; ctx.lineWidth = 6; ctx.strokeRect(58, 58, 1284, 884);
       ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2; ctx.strokeRect(68, 68, 1264, 864);
+      ctx.fillStyle = '#1e3a8a'; [[36,36],[1304,36],[36,904],[1304,904]].forEach(([x,y]) => ctx.fillRect(x, y, 60, 60));
 
-      // Corner Gold Accents
-      ctx.fillStyle = '#1e3a8a';
-      [[36,36],[1304,36],[36,904],[1304,904]].forEach(([x,y]) => ctx.fillRect(x, y, 60, 60));
-
-      // 3. Header Typography
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#b45309'; ctx.font = 'bold 26px Georgia, serif';
-      ctx.fillText('SMART SCIENCE ACADEMY • SRI LANKA', 700, 140);
-      ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 64px Georgia, serif';
-      ctx.fillText('CERTIFICATE OF EXCELLENCE', 700, 215);
+      ctx.fillStyle = '#b45309'; ctx.font = 'bold 26px Georgia, serif'; ctx.fillText('SMART SCIENCE ACADEMY • SRI LANKA', 700, 140);
+      ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 64px Georgia, serif'; ctx.fillText('CERTIFICATE OF EXCELLENCE', 700, 215);
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(420, 240); ctx.lineTo(980, 240); ctx.stroke();
 
-      // Divider Line
-      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(420, 240); ctx.lineTo(980, 240); ctx.stroke();
-
-      // 4. Student Profile Photo (Circular Framed with Gold Ring)
       const drawRest = () => {
-        ctx.fillStyle = '#475569'; ctx.font = 'italic 26px Georgia, serif';
-        ctx.fillText('This certificate is proudly awarded to', 700, 495);
+        ctx.fillStyle = '#475569'; ctx.font = 'italic 26px Georgia, serif'; ctx.fillText('This certificate is proudly awarded to', 700, 495);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 56px Georgia, serif'; ctx.fillText(currentStudentData.name.toUpperCase(), 700, 565);
+        ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(`Grade ${currentStudentData.grade}  •  Perfect 10 / 10 Score in Daily Science AI Quiz`, 700, 630);
+        ctx.fillStyle = '#475569'; ctx.font = '22px Georgia, serif'; ctx.fillText('In recognition of outstanding scientific knowledge, dedication, and academic brilliance.', 700, 680);
 
-        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 56px Georgia, serif';
-        ctx.fillText(currentStudentData.name.toUpperCase(), 700, 565);
-
-        ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 30px sans-serif';
-        ctx.fillText(`Grade ${currentStudentData.grade}  •  Perfect 10 / 10 Score in Daily Science AI Quiz`, 700, 630);
-
-        ctx.fillStyle = '#475569'; ctx.font = '22px Georgia, serif';
-        ctx.fillText('In recognition of outstanding scientific knowledge, dedication, and academic brilliance.', 700, 680);
-
-        // Gold Seal (Bottom Right)
         ctx.beginPath(); ctx.arc(1140, 800, 68, 0, Math.PI*2); ctx.fillStyle = '#d97706'; ctx.fill();
         ctx.beginPath(); ctx.arc(1140, 800, 56, 0, Math.PI*2); ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 3; ctx.stroke();
         ctx.fillStyle = '#fffbeb'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('10 / 10', 1140, 795);
         ctx.font = 'bold 15px sans-serif'; ctx.fillText('GOLD STAR', 1140, 822);
 
-        // Date (Bottom Left)
-        ctx.textAlign = 'left'; ctx.fillStyle = '#1e293b'; ctx.font = 'bold 22px sans-serif';
-        ctx.fillText(`Date: ${todayStr}`, 130, 835);
+        ctx.textAlign = 'left'; ctx.fillStyle = '#1e293b'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(`Date: ${todayStr}`, 130, 835);
         ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(130, 850); ctx.lineTo(360, 850); ctx.stroke();
 
-        // Teacher Signature Block (Bottom Center)
         ctx.textAlign = 'center';
         ctx.fillStyle = '#1e3a8a'; ctx.font = 'italic bold 34px Georgia, serif'; ctx.fillText('Rajitha Gayan', 700, 815);
         ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(520, 830); ctx.lineTo(880, 830); ctx.stroke();
@@ -1007,15 +883,11 @@
       const photoSrc = currentStudentData.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentStudentData.name)}&background=1e3a8a&color=fff&size=256`;
       const img = new Image(); img.crossOrigin = "anonymous";
       img.onload = () => {
-        ctx.save();
-        ctx.beginPath(); ctx.arc(700, 360, 92, 0, Math.PI*2); ctx.fillStyle = '#d97706'; ctx.fill();
-        ctx.beginPath(); ctx.arc(700, 360, 85, 0, Math.PI*2); ctx.clip();
-        ctx.drawImage(img, 615, 275, 170, 170);
-        ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.arc(700, 360, 92, 0, Math.PI*2); ctx.fillStyle = '#d97706'; ctx.fill();
+        ctx.beginPath(); ctx.arc(700, 360, 85, 0, Math.PI*2); ctx.clip(); ctx.drawImage(img, 615, 275, 170, 170); ctx.restore();
         drawRest();
       };
-      img.onerror = drawRest;
-      img.src = photoSrc;
+      img.onerror = drawRest; img.src = photoSrc;
     };
 
     // STUDENT: Mistake Bank
@@ -1038,32 +910,6 @@
       await setDoc(ref, { items }); loadMistakeBank();
     };
 
-    // STUDENT: Ask Science AI (Text + Textbook Photo)
-    window.askScienceAI = async () => {
-      const inp = document.getElementById('aiChatInput'), imgInp = document.getElementById('aiChatImage'), box = document.getElementById('aiChatBox');
-      const q = inp.value.trim(); if (!q && !imgInp.files.length) return;
-      if (!GEMINI_API_KEY) return alert("AI ගුරුවරයා සක්‍රිය කිරීමට Admin විසින් AI Key එක Save කර තිබිය යුතුය.");
-
-      box.innerHTML += `<div class="bg-blue-600 text-white p-2.5 rounded-xl ml-auto max-w-[85%]">${q || '📷 Photo ප්‍රශ්නයක්'}</div>`;
-      inp.value = ""; box.scrollTop = box.scrollHeight;
-      showLoading(true, "AI ගුරුවරයා පිළිතුර සකසමින්...");
-      try {
-        const parts = [{ text: `You are a friendly Sri Lankan Science teacher for Grade ${currentStudentData.grade}. Explain clearly and concisely in Sinhala: ${q}` }];
-        if (imgInp.files.length) {
-          const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(imgInp.files[0]); });
-          parts.push({ inline_data: { mime_type: imgInp.files[0].type, data: b64 } });
-          imgInp.value = "";
-        }
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }] })
-        });
-        const d = await res.json();
-        const ans = d.candidates[0].content.parts[0].text.replace(/\n/g, '<br>');
-        box.innerHTML += `<div class="bg-indigo-100 text-indigo-950 p-2.5 rounded-xl max-w-[90%]">${ans}</div>`;
-        box.scrollTop = box.scrollHeight;
-      } catch (e) { alert("AI පිළිතුර ලබාගැනීමේදී දෝෂයක් ඇතිවිය."); } finally { showLoading(false); }
-    };
-
     // STUDENT: AI Flashcards
     async function loadFlashcards() {
       const c = document.getElementById('flashcardsContainer');
@@ -1077,26 +923,6 @@
           </div>
         </div>`).join('');
     }
-
-    // STUDENT: Virtual Lab & Diagram Quiz
-    window.updateDensitySim = () => {
-      const m = +document.getElementById('simMass').value, v = +document.getElementById('simVol').value;
-      document.getElementById('simMassVal').innerText = m; document.getElementById('simVolVal').innerText = v;
-      const d = (m/v).toFixed(2);
-      document.getElementById('simDensityOut').innerText = `ඝනත්වය = ${d} g/cm³ • ${d > 1 ? 'ජලයේ ගිලේ ⬇️' : (d < 1 ? 'ජලයේ පාවේ ⬆️' : 'සමතුලිතව පවතී')}`;
-    };
-    window.updateCircuitSim = () => {
-      const v = +document.getElementById('simVolt').value, r = +document.getElementById('simRes').value;
-      document.getElementById('simVoltVal').innerText = v; document.getElementById('simResVal').innerText = r;
-      const i = (v/r).toFixed(2);
-      document.getElementById('simCurrOut').innerText = `ධාරාව (I) = ${i} A`;
-      document.getElementById('simBulb').style.filter = `drop-shadow(0 0 ${Math.min(24, i*6)}px #f59e0b)`;
-    };
-    window.checkDiagramQuiz = () => {
-      const ans = ['සෛල බිත්තිය','න්‍යෂ්ටිය','රික්තකය','හරිතලවය'];
-      let sc = 0; ans.forEach((a, i) => { if (document.getElementById(`diag${i+1}`).value === a) sc++; });
-      document.getElementById('diagResult').innerText = sc === 4 ? "නියමයි! 4/4 නිවැරදියි! 🎉" : `ඔබේ ලකුණු: ${sc}/4. ආපහු උත්සාහ කරන්න!`;
-    };
 
     // STUDENT: Videos & Notices Hub
     async function loadStudentHub() {
@@ -1141,7 +967,6 @@
       if (stuPieChartInstance) stuPieChartInstance.destroy();
       stuPieChartInstance = new Chart(pCtx, { type: 'doughnut', data: { labels:['නිවැරදි','වැරදි'], datasets:[{ data: tq?[tc, Math.max(0,tq-tc)]:[1,0], backgroundColor:['#10b981','#f43f5e'] }] }, options: { responsive:true, cutout:'60%' } });
 
-      // Render 12-Month Attendance & Fee Card
       const feeMap = currentStudentData.feeStatus || {}, attMap = currentStudentData.attendance || {};
       document.getElementById('studentFeeGrid').innerHTML = MONTHS.map(m => `
         <div class="p-2 rounded-xl border text-center ${feeMap[m] ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 dark-surface border-slate-200'}">
@@ -1158,7 +983,6 @@
       if (g !== 'all') res = res.filter(r => String(r.grade) === String(g));
       cachedAdminResults = res;
 
-      // Weak Topic Analytics
       const wrongCount = {};
       res.forEach(r => (r.wrongQuestions || []).forEach(q => { wrongCount[q] = (wrongCount[q] || 0) + 1; }));
       const topWeak = Object.entries(wrongCount).sort((a,b) => b[1]-a[1]).slice(0, 4);
