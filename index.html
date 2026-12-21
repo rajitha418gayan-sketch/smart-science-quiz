@@ -27,10 +27,10 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* Teacher Hero Background Photo Animation */
+    /* Separate Login Hero Background Photo Animation */
     #loginTeacherBg {
       background-size: cover;
-      background-position: center top;
+      background-position: center center;
       animation: kenBurns 18s ease-in-out infinite alternate;
     }
     @keyframes kenBurns {
@@ -42,7 +42,7 @@
       position: absolute;
       border-radius: 50%;
       filter: blur(55px);
-      opacity: 0.45;
+      opacity: 0.4;
       animation: floatBlob 8s infinite alternate ease-in-out;
       pointer-events: none;
     }
@@ -118,10 +118,10 @@
 </head>
 <body class="min-h-screen animated-bg flex flex-col items-center p-3 sm:p-5 relative">
 
-  <!-- Animated Teacher Photo Background (Only visible on Login) -->
+  <!-- Animated Dedicated Login Background Photo (Only visible on Login) -->
   <div id="loginBgContainer" class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-    <div id="loginTeacherBg" class="w-full h-full opacity-35 transition-opacity duration-1000"></div>
-    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-indigo-950/60 to-purple-900/40"></div>
+    <div id="loginTeacherBg" class="w-full h-full opacity-45 transition-opacity duration-1000"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-indigo-950/50 to-purple-900/35"></div>
   </div>
 
   <!-- Floating Colorful Blobs -->
@@ -129,16 +129,16 @@
   <div class="blob w-80 h-80 bg-cyan-400 bottom-10 right-5" style="animation-delay: 2s;"></div>
   <div class="blob w-60 h-60 bg-amber-400 top-1/2 left-1/2" style="animation-delay: 4s;"></div>
 
-  <!-- Hidden File Input for Profile Photo Upload -->
-  <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+  <!-- Hidden File Inputs -->
+  <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'profile')" />
+  <input type="file" id="loginBgPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'loginBg')" />
 
   <!-- 3D AI Professional Assistant Greeting Widget -->
   <div id="aiAssistantWrap" class="ai-stage-hidden flex flex-col items-center" onclick="replayAssistantGreeting()">
-    <div id="aiSpeechBubble" class="mb-2 bg-white text-slate-800 px-4 py-2.5 rounded-2xl rounded-br-none shadow-2xl border-2 border-indigo-500 max-w-[230px] text-center transition-all duration-500">
-      <p id="aiSpeechText" class="text-sm font-extrabold text-indigo-700">Hello!</p>
-      <p class="text-[11px] font-semibold text-slate-500 mt-0.5">අදත් 10/10 ගමු! 🚀</p>
+    <div id="aiSpeechBubble" class="mb-2 bg-white text-slate-800 px-4 py-2.5 rounded-2xl rounded-br-none shadow-2xl border-2 border-indigo-500 max-w-[240px] text-center transition-all duration-500">
+      <p id="aiSpeechText" class="text-sm font-extrabold text-indigo-700">ආයුබෝවන්!</p>
+      <p class="text-[11px] font-semibold text-slate-500 mt-0.5">අදත් විද්‍යාවෙන් 10/10 ගමු! 🚀</p>
     </div>
-    <!-- 3D Styled Professional AI Man SVG -->
     <div class="ai-float-3d w-32 h-32 rounded-full bg-gradient-to-tr from-indigo-600 via-blue-500 to-cyan-400 p-1.5 shadow-2xl border-4 border-white/80 flex items-center justify-center overflow-hidden relative">
       <svg viewBox="0 0 120 120" class="w-full h-full">
         <defs>
@@ -151,20 +151,15 @@
             <stop offset="100%" stop-color="#0f172a"/>
           </linearGradient>
         </defs>
-        <!-- Suit & Tie -->
         <path d="M22 120 C22 86, 98 86, 98 120 Z" fill="url(#suitGrad)"/>
         <polygon points="50,88 60,115 70,88" fill="#ffffff"/>
         <polygon points="57,92 60,114 63,92 60,88" fill="#ec4899"/>
-        <!-- Neck & Head (3D Shaded) -->
         <rect x="52" y="72" width="16" height="18" rx="6" fill="#d97706"/>
         <circle cx="60" cy="52" r="24" fill="url(#faceGrad)"/>
-        <!-- Hair -->
         <path d="M36 48 C36 24, 84 24, 84 48 C82 36, 70 33, 60 33 C48 33, 38 38, 36 48 Z" fill="#1e293b"/>
-        <!-- Smart Glasses -->
         <rect x="42" y="47" width="14" height="9" rx="3" fill="#0ea5e9" fill-opacity="0.3" stroke="#1e293b" stroke-width="2.2"/>
         <rect x="64" y="47" width="14" height="9" rx="3" fill="#0ea5e9" fill-opacity="0.3" stroke="#1e293b" stroke-width="2.2"/>
         <line x1="56" y1="51" x2="64" y2="51" stroke="#1e293b" stroke-width="2.2"/>
-        <!-- Eyes & Friendly Smile -->
         <circle cx="49" cy="51.5" r="2" fill="#0f172a"/>
         <circle cx="71" cy="51.5" r="2" fill="#0f172a"/>
         <path d="M51 63 Q60 70 69 63" fill="none" stroke="#92400e" stroke-width="2.8" stroke-linecap="round"/>
@@ -172,18 +167,21 @@
     </div>
   </div>
 
-  <!-- Loading Overlay -->
+  <!-- Loading Overlay with Progress Bar -->
   <div id="loading" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-6 flex flex-col items-center gap-3 shadow-2xl max-w-xs w-full text-center border-2 border-pink-200">
       <div class="loader-spin"></div>
       <p id="loadingText" class="text-sm font-bold text-slate-700">කරුණාකර රැඳී සිටින්න...</p>
+      <div id="batchProgressWrap" class="hidden w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+        <div id="batchProgressBar" class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
     </div>
   </div>
 
   <!-- Top Header -->
   <header id="appHeader" class="hidden w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-2xl shadow-xl px-4 py-3 mb-4 flex justify-between items-center z-20 border-2 border-white/60">
     <div class="flex items-center gap-3">
-      <div onclick="document.getElementById('profilePhotoInput').click()" title="Photo එක වෙනස් කරන්න Click කරන්න" class="relative cursor-pointer group">
+      <div onclick="document.getElementById('profilePhotoInput').click()" title="Profile Photo එක වෙනස් කරන්න Click කරන්න" class="relative cursor-pointer group">
         <img id="headerAvatar" src="https://ui-avatars.com/api/?name=S&background=ec4899&color=fff" class="w-12 h-12 rounded-full object-cover border-2 border-pink-500 shadow-md group-hover:opacity-80 transition" />
         <span class="absolute -bottom-1 -right-1 bg-gradient-to-r from-blue-600 to-pink-500 text-white text-[9px] w-5 h-5 rounded-full flex items-center justify-center shadow">📷</span>
       </div>
@@ -213,22 +211,22 @@
     <div id="notifList" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
   </div>
 
-  <!-- 1. COLORFUL ANIMATED LOGIN SECTION WITH TEACHER PROFILE -->
+  <!-- 1. COLORFUL ANIMATED LOGIN SECTION -->
   <section id="loginSection" class="w-full max-w-md my-auto z-10 py-4">
     <div class="glass-card rounded-3xl p-6 sm:p-7 text-center relative overflow-hidden">
       <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
 
-      <!-- Teacher Avatar & Affiliations -->
+      <!-- Teacher Avatar & Clean Affiliations (No Emojis) -->
       <div class="flex flex-col items-center mb-5">
         <div class="w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 shadow-xl mb-3">
           <img id="loginTeacherAvatar" src="https://ui-avatars.com/api/?name=Rajitha+Gayan&background=1e3a8a&color=fff&size=200" class="w-full h-full rounded-full object-cover border-2 border-white" />
         </div>
         <h2 class="text-2xl font-extrabold bg-gradient-to-r from-blue-700 via-purple-700 to-pink-600 bg-clip-text text-transparent">Smart Science</h2>
-        <p class="text-xs font-extrabold text-slate-700 mt-1">Rajitha Gayan</p>
-        <div class="mt-2 space-y-0.5 text-[11px] font-semibold text-slate-600 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 px-3.5 py-2 rounded-xl border border-purple-100 w-full">
-          <p>🎓 B.Sc. (Hons) in Medical Laboratory Sciences | USJP</p>
-          <p>👨‍🏫 Demonstrator at USJP</p>
-          <p>🔬 Reading for M.Phil</p>
+        <p class="text-sm font-extrabold text-slate-800 mt-1">Rajitha Gayan</p>
+        <div class="mt-2 space-y-1 text-[11px] font-semibold text-slate-600 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 px-3.5 py-2.5 rounded-xl border border-purple-100 w-full leading-relaxed">
+          <p>B.Sc. (Hons) in Medical Laboratory Sciences | USJP</p>
+          <p>Demonstrator at USJP</p>
+          <p>Reading for M.Phil</p>
         </div>
       </div>
 
@@ -242,7 +240,7 @@
           <input id="loginPassword" type="password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm transition" />
         </div>
         <button onclick="loginUser()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-purple-500/30 transition transform hover:-translate-y-0.5 active:scale-95">
-          🚀 පිවිසෙන්න (Login)
+          පිවිසෙන්න (Login)
         </button>
       </div>
     </div>
@@ -250,20 +248,28 @@
 
   <!-- 2. ADMIN PANEL -->
   <section id="adminSection" class="hidden w-full max-w-2xl z-10 space-y-4">
+    <!-- Dedicated Login Background Upload Bar -->
+    <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+      <p class="text-xs font-bold text-slate-600">Login පිටුවේ පසුබිමේ පේන ලොකු Photo එක වෙනම Upload කරන්න:</p>
+      <button onclick="document.getElementById('loginBgPhotoInput').click()" class="bg-gradient-to-r from-indigo-600 to-pink-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow hover:opacity-95 transition">
+        🖼️ Login Background Photo
+      </button>
+    </div>
+
     <div class="grid grid-cols-3 gap-2 bg-white/95 p-1.5 rounded-2xl shadow-lg">
       <button onclick="switchAdminTab('pdf')" id="tabBtnPdf" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white transition">📄 PDF & Bank</button>
       <button onclick="switchAdminTab('addStudent')" id="tabBtnAdd" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">👨‍🎓 ළමයි Add</button>
       <button onclick="switchAdminTab('progress')" id="tabBtnProg" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">📊 ප්‍රගතිය</button>
     </div>
 
-    <!-- Admin Tab 1: Upload PDF -->
+    <!-- Admin Tab 1: Upload PDF (12-Batch 300 Questions Generator) -->
     <div id="adminTabPdf" class="glass-card rounded-3xl p-6 space-y-4">
       <h2 class="text-lg font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-purple-700">PDF එකෙන් ප්‍රශ්න Bank එක සාදන්න</h2>
-      <p class="text-xs text-slate-500">PDF file එක Save නොවී ප්‍රශ්න ටික විතරක් Bank එකට එකතු වේ. හැමදාම රෑ 12.00 ට කලින් නොදුන් අලුත්ම ප්‍රශ්න 10ක් ඒ ශ්‍රේණියේ හැම ළමයටම එක සමානව Auto හැදේ.</p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <p class="text-xs text-slate-500">කොටස් වශයෙන් (Auto-Batch) ප්‍රශ්න 300ක් දක්වා නිවැරදිව හදා Bank එකේ Save වේ. ඊට පස්සේ හැමදාම රෑ 12.00 ට අලුත්ම ප්‍රශ්න 10 ගාණේ Auto update වේ.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">ශ්‍රේණිය (Grade)</label>
-          <select id="quizGrade" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold bg-white">
+          <select id="quizGrade" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold bg-white">
             <option value="6">Grade 6</option>
             <option value="7">Grade 7</option>
             <option value="8">Grade 8</option>
@@ -273,10 +279,20 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">භාෂාව (Language)</label>
-          <select id="quizLang" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold bg-white">
-            <option value="Sinhala">සිංහල (Sinhala)</option>
+          <label class="block text-xs font-bold text-slate-600 mb-1">භාෂාව</label>
+          <select id="quizLang" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold bg-white">
+            <option value="Sinhala">සිංහල</option>
             <option value="English">English</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">මුළු ප්‍රශ්න ගණන</label>
+          <select id="quizTotalCount" class="w-full px-3 py-2.5 rounded-xl border-2 border-purple-300 text-sm font-bold text-purple-700 bg-purple-50">
+            <option value="300" selected>ප්‍රශ්න 300 (කොටස් 12)</option>
+            <option value="150">ප්‍රශ්න 150 (කොටස් 6)</option>
+            <option value="100">ප්‍රශ්න 100 (කොටස් 4)</option>
+            <option value="50">ප්‍රශ්න 50 (කොටස් 2)</option>
+            <option value="25">ප්‍රශ්න 25 (කොටස් 1)</option>
           </select>
         </div>
       </div>
@@ -421,7 +437,6 @@
     const secondaryAuth = getAuth(secondaryApp);
     const db = getFirestore(app);
 
-    // Sri Lanka Date (YYYY-MM-DD) for exact 12:00 AM daily switch
     const getSLToday = () => {
       const slTime = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }));
       return `${slTime.getFullYear()}-${String(slTime.getMonth() + 1).padStart(2, '0')}-${String(slTime.getDate()).padStart(2, '0')}`;
@@ -437,60 +452,80 @@
     let stuPieChartInstance = null;
     let adminBarChartInstance = null;
 
-    // Load Teacher Photo on Login Screen
-    async function loadTeacherLoginPhoto() {
+    // Load Teacher Profile Avatar & SEPARATE Login Background Photo
+    async function loadTeacherLoginMedia() {
       try {
         const admSnap = await getDoc(doc(db, "admin_profile", "main"));
-        if (admSnap.exists() && admSnap.data().photoURL) {
-          const url = admSnap.data().photoURL;
-          document.getElementById('loginTeacherBg').style.backgroundImage = `url('${url}')`;
-          document.getElementById('loginTeacherAvatar').src = url;
+        if (admSnap.exists()) {
+          const d = admSnap.data();
+          if (d.loginBgURL) {
+            document.getElementById('loginTeacherBg').style.backgroundImage = `url('${d.loginBgURL}')`;
+          }
+          if (d.photoURL) {
+            document.getElementById('loginTeacherAvatar').src = d.photoURL;
+          }
         }
-      } catch (e) { /* Ignore if offline or unauthenticated */ }
+      } catch (e) {}
     }
-    loadTeacherLoginPhoto();
+    loadTeacherLoginMedia();
 
-    // 3D AI Assistant Voice & Animation Controller
-    function speakGreeting(studentName) {
+    // Energetic Sinhala AI Voice Greeting
+    function speakSinhalaGreeting(studentName) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(`Hello ${studentName}! Welcome to Smart Science. Let's score 10 out of 10 today!`);
-      utter.lang = 'en-US';
-      utter.rate = 0.96;
-      utter.pitch = 0.95;
-      const voices = window.speechSynthesis.getVoices();
-      const maleVoice = voices.find(v => /male|david|google us english|daniel/i.test(v.name));
-      if (maleVoice) utter.voice = maleVoice;
-      window.speechSynthesis.speak(utter);
+
+      const text = `ආයුබෝවන් ${studentName}! Smart Science වෙත ඔයාව සාදරයෙන් පිළිගන්නවා! අදත් විද්‍යාවෙන් දහයෙන් දහයම ගන්න ලෑස්තිද? අපි දැන්ම පටන් ගමු!`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'si-LK';
+      utter.rate = 1.03;  // Lively, energetic pace
+      utter.pitch = 1.1;  // Uplifting, enthusiastic tone
+
+      const pickVoiceAndSpeak = () => {
+        const voices = window.speechSynthesis.getVoices();
+        const siVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('si'));
+        if (siVoice) utter.voice = siVoice;
+        window.speechSynthesis.speak(utter);
+      };
+
+      if (window.speechSynthesis.getVoices().length > 0) {
+        pickVoiceAndSpeak();
+      } else {
+        window.speechSynthesis.onvoiceschanged = pickVoiceAndSpeak;
+      }
     }
 
     function trigger3DAssistant(studentName) {
       const wrap = document.getElementById('aiAssistantWrap');
       const bubble = document.getElementById('aiSpeechBubble');
-      document.getElementById('aiSpeechText').innerText = `Hello ${studentName}! 👋`;
+      document.getElementById('aiSpeechText').innerText = `ආයුබෝවන් ${studentName}! 👋`;
 
-      // Stage 1: Slide in & grow big in center
       wrap.classList.remove('ai-stage-hidden', 'ai-stage-docked');
       wrap.classList.add('ai-stage-hero');
       bubble.classList.remove('hidden');
-      speakGreeting(studentName);
+      speakSinhalaGreeting(studentName);
 
-      // Stage 2: After 4 seconds, shrink & dock to bottom-right corner
       setTimeout(() => {
         wrap.classList.remove('ai-stage-hero');
         wrap.classList.add('ai-stage-docked');
         setTimeout(() => bubble.classList.add('hidden'), 1200);
-      }, 4000);
+      }, 4500);
     }
 
     window.replayAssistantGreeting = () => {
       if (isAdmin || !currentUser) return;
-      trigger3DAssistant(currentStudentData.name || "Friend");
+      trigger3DAssistant(currentStudentData.name || "යාළුවා");
     };
 
-    window.showLoading = (show, text = "කරුණාකර රැඳී සිටින්න...") => {
+    window.showLoading = (show, text = "කරුණාකර රැඳී සිටින්න...", progressPct = null) => {
       document.getElementById('loadingText').innerText = text;
       document.getElementById('loading').classList.toggle('hidden', !show);
+      const wrap = document.getElementById('batchProgressWrap');
+      if (progressPct !== null && show) {
+        wrap.classList.remove('hidden');
+        document.getElementById('batchProgressBar').style.width = `${progressPct}%`;
+      } else {
+        wrap.classList.add('hidden');
+      }
     };
 
     window.toggleNotifPanel = () => {
@@ -498,27 +533,36 @@
       document.getElementById('notifDot').classList.add('hidden');
     };
 
-    // Compress & Upload Profile Photo (Higher quality for Admin so Login BG looks crisp)
-    window.handlePhotoUpload = async (event) => {
+    // Upload Profile Photo OR Dedicated Login Background Photo
+    window.handlePhotoUpload = async (event, type) => {
       const file = event.target.files[0];
       if (!file || !currentUser) return;
-      showLoading(true, "Photo එක Upload වෙමින් පවතී...");
+      showLoading(true, type === 'loginBg' ? "Login Background Photo එක Upload වෙමින් පවතී..." : "Profile Photo එක Upload වෙමින් පවතී...");
       try {
-        const targetSize = isAdmin ? 420 : 180;
         const base64Photo = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (e) => {
             const img = new Image();
             img.onload = () => {
               const canvas = document.createElement('canvas');
-              canvas.width = targetSize;
-              canvas.height = targetSize;
-              const ctx = canvas.getContext('2d');
-              const minDim = Math.min(img.width, img.height);
-              const sx = (img.width - minDim) / 2;
-              const sy = (img.height - minDim) / 2;
-              ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, targetSize, targetSize);
-              resolve(canvas.toDataURL('image/jpeg', 0.8));
+              if (type === 'loginBg') {
+                // Keep landscape/portrait aspect ratio up to 900px for crisp full-screen Login BG
+                const maxW = 900;
+                const scale = Math.min(1, maxW / img.width);
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.78));
+              } else {
+                const size = 200;
+                canvas.width = size;
+                canvas.height = size;
+                const minDim = Math.min(img.width, img.height);
+                const sx = (img.width - minDim) / 2;
+                const sy = (img.height - minDim) / 2;
+                canvas.getContext('2d').drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+                resolve(canvas.toDataURL('image/jpeg', 0.8));
+              }
             };
             img.src = e.target.result;
           };
@@ -526,16 +570,21 @@
           reader.readAsDataURL(file);
         });
 
-        if (isAdmin) {
-          await setDoc(doc(db, "admin_profile", "main"), { photoURL: base64Photo }, { merge: true });
+        if (type === 'loginBg' && isAdmin) {
+          await setDoc(doc(db, "admin_profile", "main"), { loginBgURL: base64Photo }, { merge: true });
           document.getElementById('loginTeacherBg').style.backgroundImage = `url('${base64Photo}')`;
+          alert("Login පිටුවේ Background Photo එක සාර්ථකව Update කළා!");
+        } else if (isAdmin) {
+          await setDoc(doc(db, "admin_profile", "main"), { photoURL: base64Photo }, { merge: true });
+          document.getElementById('headerAvatar').src = base64Photo;
           document.getElementById('loginTeacherAvatar').src = base64Photo;
+          alert("Admin Profile Photo එක සාර්ථකව Update කළා!");
         } else {
           await setDoc(doc(db, "students", currentUser.uid), { photoURL: base64Photo }, { merge: true });
           currentStudentData.photoURL = base64Photo;
+          document.getElementById('headerAvatar').src = base64Photo;
+          alert("Profile Photo එක සාර්ථකව Update කළා!");
         }
-        document.getElementById('headerAvatar').src = base64Photo;
-        alert("Profile Photo එක සාර්ථකව Update කළා!");
       } catch (err) {
         console.error(err);
         alert("Photo එක upload කිරීමේදී දෝෂයක් ඇතිවිය.");
@@ -633,10 +682,8 @@
         document.getElementById('headerAvatar').src = currentStudentData.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentStudentData.name)}&background=ec4899&color=fff`;
         document.getElementById('studentSection').classList.remove('hidden');
 
-        // Trigger 3D AI Man Greeting + Voice with Student's Name!
         trigger3DAssistant(currentStudentData.name);
 
-        // Load Grade-specific Notifications
         const nQ = query(collection(db, "notifications"), where("grade", "==", String(currentStudentData.grade)));
         const nSnap = await getDocs(nQ);
         const notifs = nSnap.docs.map(d => d.data()).sort((a, b) => b.timestamp - a.timestamp).slice(0, 5);
@@ -683,11 +730,12 @@
       }
     };
 
-    // ADMIN: Upload PDF -> Extract 30 Qs -> Save ONLY Text Qs to Unused Pool + Today's 10 Qs
+    // ADMIN: Auto-Batch PDF Question Generator (e.g., 12 Batches x 25 = 300 Unique Questions!)
     window.generateQuizFromPDF = async () => {
       const fileInput = document.getElementById('pdfFile');
       const grade = document.getElementById('quizGrade').value;
       const lang = document.getElementById('quizLang').value;
+      const totalTarget = parseInt(document.getElementById('quizTotalCount').value, 10) || 300;
       const lessonTitle = document.getElementById('pdfLessonTitle').value.trim() || "අලුත් විද්‍යා පාඩම";
 
       if (!fileInput.files.length) return alert("කරුණාකර PDF ගොනුවක් තෝරන්න!");
@@ -698,7 +746,10 @@
         localStorage.setItem('smart_science_gemini_key', GEMINI_API_KEY);
       }
 
-      showLoading(true, `Grade ${grade} සඳහා අලුත් ප්‍රශ්න 30ක් සාදමින් පවතී...`);
+      const batchSize = 25;
+      const totalBatches = Math.ceil(totalTarget / batchSize);
+      showLoading(true, `PDF එක සූදානම් කරමින්... (0/${totalTarget})`, 2);
+
       try {
         const file = fileInput.files[0];
         const base64Pdf = await new Promise((resolve, reject) => {
@@ -708,60 +759,95 @@
           reader.readAsDataURL(file);
         });
 
-        const promptText = `You are a Sri Lankan Science teacher for Grade ${grade}. Read this PDF and generate 30 unique, diverse multiple-choice questions (MCQs) in ${lang}. Return ONLY a valid JSON array of objects. Each object must have: "question" (string), "options" (array of 4 strings), and "answerIndex" (integer 0 to 3).`;
+        let allGenerated = [];
+        const seenQuestions = new Set();
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: "application/pdf", data: base64Pdf } }] }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
+        for (let b = 1; b <= totalBatches; b++) {
+          const pct = Math.round(((b - 1) / totalBatches) * 100);
+          showLoading(true, `කොටස ${b} / ${totalBatches} සාදමින්... (දැනට ප්‍රශ්න ${allGenerated.length})`, Math.max(5, pct));
 
-        const data = await res.json();
-        let rawText = data.candidates[0].content.parts[0].text.trim().replace(/```json/g, '').replace(/```/g, '').trim();
-        const newQuestions = JSON.parse(rawText);
+          const promptText = `You are a Sri Lankan Science teacher for Grade ${grade}. This is Batch ${b} of ${totalBatches}. Read this PDF carefully and generate exactly ${batchSize} UNIQUE multiple-choice questions (MCQs) in ${lang}. Focus on section/part ${b} of ${totalBatches} of the content, covering different facts, definitions, applications, and reasoning so questions do NOT repeat previous batches. Return ONLY a valid JSON array of ${batchSize} objects. Each object must have: "question" (string), "options" (array of 4 strings), and "answerIndex" (integer 0 to 3).`;
 
-        // Today's 10 Qs + Remaining 20 Qs go into unusedQuestions pool (NO REPEATS!)
-        const todayTen = newQuestions.slice(0, 10);
-        const remainingForFuture = newQuestions.slice(10);
+          let batchSuccess = false;
+          for (let attempt = 1; attempt <= 2 && !batchSuccess; attempt++) {
+            try {
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: "application/pdf", data: base64Pdf } }] }],
+                  generationConfig: { responseMimeType: "application/json" }
+                })
+              });
+              const data = await res.json();
+              if (!data.candidates || !data.candidates[0]) throw new Error("Empty AI response");
+              let rawText = data.candidates[0].content.parts[0].text.trim().replace(/```json/g, '').replace(/```/g, '').trim();
+              const parsed = JSON.parse(rawText);
+
+              if (Array.isArray(parsed)) {
+                parsed.forEach(item => {
+                  if (item && item.question && Array.isArray(item.options) && item.options.length === 4) {
+                    const key = item.question.trim().toLowerCase();
+                    if (!seenQuestions.has(key)) {
+                      seenQuestions.add(key);
+                      allGenerated.push(item);
+                    }
+                  }
+                });
+                batchSuccess = true;
+              }
+            } catch (err) {
+              console.warn(`Batch ${b} attempt ${attempt} failed:`, err);
+              await new Promise(r => setTimeout(r, 1500));
+            }
+          }
+          // Brief pause between batches to avoid API rate limits
+          if (b < totalBatches) await new Promise(r => setTimeout(r, 900));
+        }
+
+        if (allGenerated.length < 10) {
+          throw new Error("ප්‍රමාණවත් ප්‍රශ්න ගණනක් සෑදීමට නොහැකි විය.");
+        }
+
+        showLoading(true, `ප්‍රශ්න ${allGenerated.length} Database එකේ Save වෙමින්...`, 96);
+
+        const todayTen = allGenerated.slice(0, 10);
+        const remainingForFuture = allGenerated.slice(10);
 
         const bankRef = doc(db, "question_banks", `grade_${grade}`);
         const bankSnap = await getDoc(bankRef);
         const prevUnused = bankSnap.exists() ? (bankSnap.data().unusedQuestions || []) : [];
         const prevUsed = bankSnap.exists() ? (bankSnap.data().usedQuestions || []) : [];
 
+        // Keep up to 400 unused questions in the bank (fits well under Firestore 1MB doc limit)
         await setDoc(bankRef, {
           grade,
-          unusedQuestions: [...remainingForFuture, ...prevUnused].slice(0, 150),
-          usedQuestions: [...todayTen, ...prevUsed].slice(0, 150),
+          unusedQuestions: [...remainingForFuture, ...prevUnused].slice(0, 400),
+          usedQuestions: [...todayTen, ...prevUsed].slice(0, 200),
           updatedAt: todayStr
         });
 
-        // Save ONE shared quiz for all students in this Grade today
         await setDoc(doc(db, "daily_quizzes", `${todayStr}_grade_${grade}`), {
           date: todayStr, grade, questions: todayTen, createdAt: new Date().toISOString()
         });
 
-        // Notify Grade's students
         await addDoc(collection(db, "notifications"), {
           grade: String(grade),
           title: `අලුත් පාඩමක්: ${lessonTitle}`,
-          message: `Grade ${grade} සඳහා අලුත් ප්‍රශ්න එකතු කළා! දැන්ම අද ප්‍රශ්න 10 කරලා ඔයාගේ දක්ෂතාවය පෙන්වන්න! 🌟`,
+          message: `Grade ${grade} සඳහා අලුත් ප්‍රශ්න ${allGenerated.length}ක් එකතු කළා! දැන්ම අද ප්‍රශ්න 10 කරලා ඔයාගේ දක්ෂතාවය පෙන්වන්න!`,
           date: todayStr, timestamp: Date.now()
         });
 
-        alert(`සාර්ථකයි! ප්‍රශ්න ${newQuestions.length}ක් සාදා, අද ප්‍රශ්න 10 දැම්මා සහ ඉතිරි ප්‍රශ්න ඉදිරි දින සඳහා Bank එකේ Save කළා.`);
+        alert(`සාර්ථකයි! කොටස් ${totalBatches}කින් අලුත් ප්‍රශ්න ${allGenerated.length}ක් හදලා Save කළා. අද ප්‍රශ්න 10 දැම්මා සහ ඉතිරි ප්‍රශ්න ඉදිරි දිනවලදී රෑ 12.00 ට Auto update වේ!`);
       } catch (err) {
         console.error(err);
-        alert("ප්‍රශ්න සෑදීමේදී දෝෂයක් ඇතිවිය. API key සහ PDF එක පරීක්ෂා කරන්න.");
+        alert("ප්‍රශ්න සෑදීමේදී දෝෂයක් ඇතිවිය: " + err.message);
       } finally {
         showLoading(false);
       }
     };
 
-    // STUDENT: Load Today's Shared Grade Quiz (Picks 10 FRESH unused questions every day after 12:00 AM!)
+    // STUDENT: Load Today's Shared Grade Quiz
     async function loadTodayQuiz() {
       const container = document.getElementById('quizContainer');
       const submitBtn = document.getElementById('submitQuizBtn');
@@ -780,7 +866,6 @@
           let unused = [...(bankSnap.data().unusedQuestions || [])];
           let used = [...(bankSnap.data().usedQuestions || [])];
 
-          // If fewer than 10 unused remain, recycle & shuffle used questions
           if (unused.length < 10 && used.length > 0) {
             for (let i = used.length - 1; i > 0; i--) {
               const j = Math.floor(Math.random() * (i + 1));
