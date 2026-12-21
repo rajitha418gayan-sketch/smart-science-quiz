@@ -47,7 +47,6 @@
     .loader-spin { border: 4px solid #e2e8f0; border-top: 4px solid #ec4899; border-radius: 50%; width: 38px; height: 38px; animation: spin 0.8s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
 
-    /* Anti-Cheat: Prevent Copy/Select on Quiz */
     .no-select {
       -webkit-user-select: none;
       -moz-user-select: none;
@@ -55,14 +54,12 @@
       user-select: none;
     }
 
-    /* 3D Flip Flashcard */
     .flip-card { perspective: 1000px; cursor: pointer; }
     .flip-inner { position: relative; width: 100%; min-height: 170px; transition: transform 0.6s; transform-style: preserve-3d; }
     .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
     .flip-front, .flip-back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 1.25rem; padding: 1.25rem; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
     .flip-back { transform: rotateY(180deg); }
 
-    /* 3D AI Assistant */
     #aiAssistantWrap { position: fixed; z-index: 60; transition: all 0.9s cubic-bezier(0.34, 1.56, 0.64, 1); }
     .ai-stage-hidden { right: -320px; bottom: 24px; transform: scale(0.5); opacity: 0; pointer-events: none; }
     .ai-stage-hero { right: 50%; bottom: 50%; transform: translate(50%, 50%) scale(1.15); opacity: 1; }
@@ -73,7 +70,6 @@
 </head>
 <body class="min-h-screen animated-bg flex flex-col items-center p-2.5 sm:p-5 relative">
 
-  <!-- Login Background Photo -->
   <div id="loginBgContainer" class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
     <div id="loginTeacherBg" class="w-full h-full opacity-45"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-indigo-950/50 to-purple-900/35"></div>
@@ -81,7 +77,6 @@
   <div class="blob w-72 h-72 bg-pink-500 top-10 left-5"></div>
   <div class="blob w-80 h-80 bg-cyan-400 bottom-10 right-5" style="animation-delay: 2s;"></div>
 
-  <!-- Hidden Inputs & Realistic Certificate Canvas -->
   <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'profile')" />
   <input type="file" id="loginBgPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'loginBg')" />
   <canvas id="certCanvas" width="1400" height="1000" class="hidden"></canvas>
@@ -225,7 +220,7 @@
       <button onclick="generateQuizFromPDF()" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white font-bold text-sm shadow-lg">✨ ප්‍රශ්න + Flashcards සාදා Notify කරන්න</button>
     </div>
 
-    <!-- Admin Tab 2: Add & Manage Students -->
+    <!-- Admin Tab 2: Add & Manage Students + Fast Queue WhatsApp -->
     <div id="adminTabStudents" class="hidden space-y-4">
       <div class="glass-card rounded-3xl p-5 space-y-3">
         <h2 class="text-base font-extrabold text-emerald-600">➕ අලුත් ළමයෙක් එකතු කරන්න</h2>
@@ -243,13 +238,33 @@
       </div>
 
       <div class="glass-card rounded-3xl p-5 space-y-3">
-        <div class="flex justify-between items-center">
+        <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="text-base font-extrabold text-indigo-700">👥 ළමයින් කළමනාකරණය</h2>
-          <select id="manageGradeFilter" onchange="loadManageStudents()" class="px-2.5 py-1 rounded-xl border text-xs font-bold">
-            <option value="all">All</option><option value="6">G6</option><option value="7">G7</option><option value="8">G8</option>
-            <option value="9">G9</option><option value="10">G10</option><option value="11">G11</option>
-          </select>
+          <div class="flex items-center gap-2">
+            <button onclick="startWhatsAppFastQueue()" class="bg-gradient-to-r from-green-600 to-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow hover:opacity-95">
+              🚀 සියලුම දෙනාට යවන්න (Fast Mode)
+            </button>
+            <select id="manageGradeFilter" onchange="loadManageStudents()" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold">
+              <option value="all">All</option><option value="6">G6</option><option value="7">G7</option><option value="8">G8</option>
+              <option value="9">G9</option><option value="10">G10</option><option value="11">G11</option>
+            </select>
+          </div>
         </div>
+
+        <!-- Fast Queue Box -->
+        <div id="waQueueBox" class="hidden p-4 rounded-2xl bg-emerald-50 dark-surface border-2 border-emerald-400 space-y-2.5 text-xs shadow-md">
+          <div class="flex justify-between items-center">
+            <span id="waQueueCounter" class="font-extrabold text-emerald-800 text-sm">1 / 1</span>
+            <button onclick="closeWhatsAppQueue()" class="text-slate-500 hover:text-slate-800 font-bold">✕ නවත්වන්න</button>
+          </div>
+          <p id="waQueueStudentInfo" class="font-bold"></p>
+          <pre id="waQueuePreview" class="whitespace-pre-wrap bg-white dark-surface p-2.5 rounded-xl border text-[11px] max-h-36 overflow-y-auto"></pre>
+          <div class="flex gap-2">
+            <button onclick="sendQueueCurrentAndNext()" class="flex-1 py-2.5 rounded-xl bg-green-600 text-white font-extrabold shadow">Send &amp; Next ▶</button>
+            <button onclick="skipQueueCurrent()" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold">Skip</button>
+          </div>
+        </div>
+
         <div id="manageStudentsList" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
       </div>
     </div>
@@ -293,7 +308,7 @@
     </div>
   </section>
 
-  <!-- 3. STUDENT PANEL (Clean 6-Tab Grid) -->
+  <!-- 3. STUDENT PANEL -->
   <section id="studentSection" class="hidden w-full max-w-2xl z-10 space-y-3.5">
     <div class="grid grid-cols-3 gap-1.5 glass-card p-1.5 rounded-2xl">
       <button onclick="switchStudentTab('quiz')" id="stuTabQuiz" class="py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white">📝 අද Quiz</button>
@@ -304,7 +319,6 @@
       <button onclick="switchStudentTab('progress')" id="stuTabProg" class="py-2 rounded-xl text-xs font-bold text-slate-600">📊 ප්‍රගතිය</button>
     </div>
 
-    <!-- Student Tab 1: Daily Quiz (Anti-Cheat Protected) -->
     <div id="studentQuizTab" class="glass-card rounded-3xl p-5 no-select" oncontextmenu="return false;" oncopy="return false;">
       <div class="flex justify-between items-center mb-3.5">
         <div>
@@ -322,27 +336,23 @@
       <button id="submitQuizBtn" onclick="submitQuiz(false)" class="hidden mt-5 w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold text-sm shadow-lg">✅ පිළිතුරු Submit කරන්න</button>
     </div>
 
-    <!-- Student Tab 2: Mistake Bank -->
     <div id="studentMistakesTab" class="hidden glass-card rounded-3xl p-5 space-y-3.5">
       <h2 class="text-base font-extrabold text-rose-600">❌ වැරදුණු ප්‍රශ්න පුනරීක්ෂණය (Mistake Bank)</h2>
       <p class="text-xs text-slate-500">කලින් වැරදුණු ප්‍රශ්න මෙතන save වේ. නිවැරදි පිළිතුර තේරූ විට එය ලැයිස්තුවෙන් ඉවත් වේ!</p>
       <div id="mistakeBankList" class="space-y-3"></div>
     </div>
 
-    <!-- Student Tab 3: AI Flashcards -->
     <div id="studentFlashcardsTab" class="hidden glass-card rounded-3xl p-5 space-y-3.5">
       <h2 class="text-base font-extrabold text-purple-700">🗂️ කෙටි සටහන් කාඩ්පත් (AI Flashcards)</h2>
       <p class="text-xs text-slate-500">පිළිතුර බලන්න කාඩ්පත උඩ Click කරන්න (Flip).</p>
       <div id="flashcardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </div>
 
-    <!-- Student Tab 4: Videos & Notices Hub -->
     <div id="studentVideosTab" class="hidden glass-card rounded-3xl p-5 space-y-3.5">
       <h2 class="text-base font-extrabold text-pink-600">🎬 පාඩම් වීඩියෝ සහ නිවේදන</h2>
       <div id="studentHubList" class="space-y-3"></div>
     </div>
 
-    <!-- Student Tab 5: Top 5 Leaderboard -->
     <div id="studentLeaderboardTab" class="hidden glass-card rounded-3xl p-5 space-y-3.5">
       <div class="text-center">
         <h2 class="text-base font-extrabold text-amber-600">🏆 ශ්‍රේණියේ දක්ෂතම 5 දෙනා (Top 5)</h2>
@@ -351,7 +361,6 @@
       <div id="leaderboardList" class="space-y-2.5"></div>
     </div>
 
-    <!-- Student Tab 6: Progress, Science Ranks & 12-Month Attendance/Fee Card -->
     <div id="studentProgressTab" class="hidden glass-card rounded-3xl p-5 space-y-4">
       <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white shadow-lg">
         <div class="flex justify-between items-center">
@@ -400,7 +409,6 @@
 
     const ADMIN_EMAIL = "rajitha418gayan@gmail.com";
     const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    // API Key is kept STRICTLY in Admin's local browser only (never uploaded to Firestore!)
     let GEMINI_API_KEY = localStorage.getItem('smart_science_gemini_key') || "";
 
     const app = initializeApp(firebaseConfig);
@@ -420,13 +428,14 @@
     let currentStudentData = { name: "Student", grade: "10", photoURL: "", feeStatus: {}, attendance: {} };
     let stuBarChartInstance = null, stuPieChartInstance = null, adminBarChartInstance = null, quizTimerInterval = null;
     let cachedAdminResults = [];
+    let waQueue = [], waQueueIndex = 0;
 
-    // Anti-Cheat: Tab-Switch Detection during Active Quiz
+    // Anti-Cheat: Tab-Switch Detection
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && quizActive && !todayAlreadySubmitted && !isAdmin) {
         tabSwitchCount++;
         if (tabSwitchCount >= 3) {
-          alert("⚠️ ඔබ 3 වතාවක් වෙනත් Tab එකකට මාරු වූ නිසා, ආරක්ෂක හේතූන් මත Quiz එක ස්වයංක්‍රීයව Submit වේ!");
+          alert("⚠️ ඔබ 3 වතාවක් වෙනත් Tab එකකට මාරු වූ නිසා, Quiz එක ස්වයංක්‍රීයව Submit වේ!");
           submitQuiz(true);
         } else {
           alert(`⚠️ අනතුරු ඇඟවීමයි (${tabSwitchCount}/3): Quiz එක කරන අතරතුර වෙනත් Tab හෝ App වෙත යාමෙන් වළකින්න!`);
@@ -442,7 +451,6 @@
       document.getElementById('darkModeBtn').innerText = d ? '☀️' : '🌙';
     };
 
-    // Load Login Media
     async function loadLoginMedia() {
       try {
         const snap = await getDoc(doc(db, "admin_profile", "main"));
@@ -455,7 +463,6 @@
     }
     loadLoginMedia();
 
-    // Victory Sound
     function playVictorySound() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -468,7 +475,6 @@
       } catch (e) {}
     }
 
-    // English AI Voice Greeting
     function speakEnglishGreeting(name) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -477,9 +483,7 @@
         const enVoice = voices.find(v => /google us english|natural|daniel|samantha/i.test(v.name)) || voices.find(v => v.lang?.startsWith('en'));
         const u = new SpeechSynthesisUtterance(`Hello ${name}! Welcome to Smart Science! Ready to score 10 out of 10 today? Let's get started!`);
         if (enVoice) u.voice = enVoice;
-        u.lang = 'en-US';
-        u.rate = 0.98;
-        u.pitch = 1.05;
+        u.lang = 'en-US'; u.rate = 0.98; u.pitch = 1.05;
         window.speechSynthesis.speak(u);
       };
       if (window.speechSynthesis.getVoices().length) go(); else window.speechSynthesis.onvoiceschanged = go;
@@ -502,7 +506,6 @@
     };
     window.toggleNotifPanel = () => { document.getElementById('notifPanel').classList.toggle('hidden'); document.getElementById('notifDot').classList.add('hidden'); };
 
-    // Photo Upload
     window.handlePhotoUpload = async (ev, type) => {
       const file = ev.target.files[0]; if (!file || !currentUser) return;
       showLoading(true, "Photo එක Upload වෙමින්...");
@@ -532,7 +535,6 @@
       } catch (e) { alert("Photo upload දෝෂයකි."); } finally { showLoading(false); ev.target.value = ""; }
     };
 
-    // Tab Switching
     window.switchAdminTab = (tab) => {
       ['adminTabPdf','adminTabStudents','adminTabVideos','adminTabProg'].forEach(id => document.getElementById(id).classList.add('hidden'));
       ['tabBtnPdf','tabBtnStu','tabBtnVid','tabBtnProg'].forEach(id => document.getElementById(id).className = "py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-600");
@@ -626,7 +628,6 @@
       }
     });
 
-    // ADMIN: Create Student
     window.createStudentAccount = async () => {
       const name = document.getElementById('newStudentName').value.trim(), grade = document.getElementById('newStudentGrade').value;
       const email = document.getElementById('newStudentEmail').value.trim(), pass = document.getElementById('newStudentPass').value.trim();
@@ -643,7 +644,10 @@
       } catch (e) { alert("දෝෂයකි: " + e.message); } finally { showLoading(false); }
     };
 
-    // ADMIN: Manage Students
+    function buildWhatsAppMsg(s) {
+      return `*Smart Science - ශිෂ්‍ය ප්‍රගති වාර්තාව* 🔬\n\n👨‍🎓 නම: ${s.name}\n📚 ශ්‍රේණිය: Grade ${s.grade}\n📝 සම්පූර්ණ කළ Quiz ගණන: ${s.count}\n⭐ සාමාන්‍ය ලකුණු: ${s.avg} / 10\n💰 මේ මස පන්ති ගාස්තු: ${s.fee}\n\n- Rajitha Gayan (Smart Science)`;
+    }
+
     window.loadManageStudents = async () => {
       const gFilter = document.getElementById('manageGradeFilter').value;
       const [sSnap, rSnap] = await Promise.all([getDocs(collection(db, "students")), getDocs(collection(db, "results"))]);
@@ -652,6 +656,22 @@
       if (gFilter !== 'all') students = students.filter(s => String(s.grade) === String(gFilter));
 
       const curMonth = MONTHS[new Date().getMonth()];
+      waQueue = students
+        .filter(s => (s.phone || '').replace(/[^0-9]/g, '').length >= 9)
+        .map(s => {
+          const sRes = results.filter(r => r.uid === s.id);
+          const avg = sRes.length ? (sRes.reduce((a,b) => a+b.score, 0) / sRes.length).toFixed(1) : "0";
+          const isPaid = s.feeStatus && s.feeStatus[curMonth];
+          return {
+            name: s.name,
+            grade: s.grade,
+            phone: s.phone.replace(/[^0-9]/g, ''),
+            count: sRes.length,
+            avg,
+            fee: isPaid ? 'ගෙවා ඇත' : 'ගෙවා නැත'
+          };
+        });
+
       const list = document.getElementById('manageStudentsList');
       list.innerHTML = !students.length ? `<p class="text-xs text-center text-slate-400">ළමයි නොමැත.</p>` : students.map(s => {
         const sRes = results.filter(r => r.uid === s.id);
@@ -680,16 +700,42 @@
       }).join('');
     };
 
+    // Fast Queue WhatsApp Controls
+    window.startWhatsAppFastQueue = () => {
+      if (!waQueue.length) return alert("WhatsApp අංක ඇතුළත් කර ඇති ළමයි හමු නොවීය!");
+      waQueueIndex = 0;
+      document.getElementById('waQueueBox').classList.remove('hidden');
+      renderQueueStep();
+    };
+    function renderQueueStep() {
+      if (waQueueIndex >= waQueue.length) {
+        alert("සියලුම ළමයින්ගේ WhatsApp Queue එක සම්පූර්ණයි! ✅");
+        closeWhatsAppQueue();
+        return;
+      }
+      const s = waQueue[waQueueIndex];
+      document.getElementById('waQueueCounter').innerText = `${waQueueIndex + 1} / ${waQueue.length}`;
+      document.getElementById('waQueueStudentInfo').innerText = `${s.name} (Grade ${s.grade}) • +${s.phone}`;
+      document.getElementById('waQueuePreview').innerText = buildWhatsAppMsg(s);
+    }
+    window.sendQueueCurrentAndNext = () => {
+      const s = waQueue[waQueueIndex];
+      window.open(`https://wa.me/${s.phone}?text=${encodeURIComponent(buildWhatsAppMsg(s))}`, '_blank');
+      waQueueIndex++;
+      renderQueueStep();
+    };
+    window.skipQueueCurrent = () => { waQueueIndex++; renderQueueStep(); };
+    window.closeWhatsAppQueue = () => { document.getElementById('waQueueBox').classList.add('hidden'); };
+
     window.updateStudentGrade = async (uid, grade) => { await setDoc(doc(db, "students", uid), { grade }, { merge: true }); alert("ශ්‍රේණිය Update කළා!"); };
     window.toggleStudentFee = async (uid, month, status) => { await setDoc(doc(db, "students", uid), { feeStatus: { [month]: status } }, { merge: true }); loadManageStudents(); };
     window.addStudentAttendance = async (uid, month, cur) => { await setDoc(doc(db, "students", uid), { attendance: { [month]: cur + 1 } }, { merge: true }); loadManageStudents(); };
     window.deleteStudent = async (uid, name) => { if (confirm(`${name} ඉවත් කරන්නද?`)) { await deleteDoc(doc(db, "students", uid)); loadManageStudents(); } };
     window.sendWhatsAppReport = (name, grade, avg, count, fee, phone) => {
-      const msg = `*Smart Science - ශිෂ්‍ය ප්‍රගති වාර්තාව* 🔬\n\n👨‍🎓 නම: ${name}\n📚 ශ්‍රේණිය: Grade ${grade}\n📝 සම්පූර්ණ කළ Quiz ගණන: ${count}\n⭐ සාමාන්‍ය ලකුණු: ${avg} / 10\n💰 මේ මස පන්ති ගාස්තු: ${fee}\n\n- Rajitha Gayan (Smart Science)`;
+      const msg = buildWhatsAppMsg({ name, grade, avg, count, fee });
       window.open(`https://wa.me/${phone.replace(/[^0-9]/g,'')}?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
-    // ADMIN: Add Video / Notice
     window.addVideoOrNotice = async () => {
       const grade = document.getElementById('hubGrade').value, type = document.getElementById('hubType').value;
       const title = document.getElementById('hubTitle').value.trim(), content = document.getElementById('hubUrlOrText').value.trim();
@@ -699,14 +745,13 @@
       document.getElementById('hubTitle').value = ""; document.getElementById('hubUrlOrText').value = "";
     };
 
-    // ADMIN: Auto-Batch PDF -> Questions + AI Flashcards (Uses Admin's Local Key Only)
     window.generateQuizFromPDF = async () => {
       const fileInput = document.getElementById('pdfFile'), grade = document.getElementById('quizGrade').value;
       const lang = document.getElementById('quizLang').value, totalTarget = parseInt(document.getElementById('quizTotalCount').value, 10) || 300;
       const lessonTitle = document.getElementById('pdfLessonTitle').value.trim() || "අලුත් විද්‍යා පාඩම";
       if (!fileInput.files.length) return alert("PDF ගොනුවක් තෝරන්න!");
       if (!GEMINI_API_KEY) {
-        const k = prompt("ඔබේ Gemini API Key එක ඇතුළත් කරන්න (මෙය ඔබේ browser එකේ පමණක් ආරක්ෂිතව save වේ):");
+        const k = prompt("ඔබේ Gemini API Key එක ඇතුළත් කරන්න:");
         if (!k) return;
         GEMINI_API_KEY = k.trim();
         localStorage.setItem('smart_science_gemini_key', GEMINI_API_KEY);
@@ -758,7 +803,6 @@
       } catch (e) { alert("දෝෂයකි: " + e.message); } finally { showLoading(false); }
     };
 
-    // STUDENT: Load Today's Quiz
     async function loadTodayQuiz() {
       const container = document.getElementById('quizContainer'), submitBtn = document.getElementById('submitQuizBtn');
       container.innerHTML = `<p class="text-xs text-center text-slate-400 py-6">ප්‍රශ්න පූරණය වෙමින්...</p>`;
@@ -840,7 +884,6 @@
       } catch (e) { todayAlreadySubmitted = false; quizActive = true; alert("Save දෝෂයකි."); } finally { showLoading(false); }
     };
 
-    // REALISTIC PRINT-QUALITY CERTIFICATE WITH STUDENT PROFILE PHOTO
     window.downloadRealisticCertificate = async () => {
       const c = document.getElementById('certCanvas'), ctx = c.getContext('2d');
       const bg = ctx.createRadialGradient(700, 500, 100, 700, 500, 850);
@@ -890,7 +933,6 @@
       img.onerror = drawRest; img.src = photoSrc;
     };
 
-    // STUDENT: Mistake Bank
     async function loadMistakeBank() {
       const list = document.getElementById('mistakeBankList');
       const snap = await getDoc(doc(db, "student_mistakes", currentUser.uid));
@@ -910,7 +952,6 @@
       await setDoc(ref, { items }); loadMistakeBank();
     };
 
-    // STUDENT: AI Flashcards
     async function loadFlashcards() {
       const c = document.getElementById('flashcardsContainer');
       const snap = await getDoc(doc(db, "flashcards", `grade_${currentStudentData.grade || 10}`));
@@ -924,7 +965,6 @@
         </div>`).join('');
     }
 
-    // STUDENT: Videos & Notices Hub
     async function loadStudentHub() {
       const list = document.getElementById('studentHubList');
       const snap = await getDocs(query(collection(db, "class_hub"), where("grade", "==", String(currentStudentData.grade || 10))));
@@ -935,7 +975,6 @@
         : `<div class="p-3.5 rounded-2xl bg-amber-50 dark-surface border border-amber-200 text-xs"><p class="font-extrabold text-amber-800">📢 ${it.title}</p><p class="mt-1">${it.content}</p></div>`).join('');
     }
 
-    // STUDENT: Leaderboard
     async function loadLeaderboard() {
       const g = String(currentStudentData.grade || "10");
       document.getElementById('leaderboardGradeLabel').innerText = `Grade ${g} මුළු ලකුණු අනුව`;
@@ -950,7 +989,6 @@
         </div>`).join('');
     }
 
-    // STUDENT: Progress + 12-Month Attendance/Fee Card
     async function loadStudentProgress() {
       const snap = await getDocs(query(collection(db, "results"), where("uid", "==", currentUser.uid)));
       const res = snap.docs.map(d => d.data()).sort((a,b) => a.timestamp - b.timestamp);
@@ -974,7 +1012,6 @@
         </div>`).join('');
     }
 
-    // ADMIN: Progress, Weak Topic Analytics & CSV Export
     window.loadAllStudentsProgress = async () => {
       const g = document.getElementById('filterAdminGrade').value;
       const [rS, sS] = await Promise.all([getDocs(collection(db, "results")), getDocs(collection(db, "students"))]);
