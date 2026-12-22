@@ -1003,8 +1003,9 @@
       showToast("Exam Countdown සාර්ථකව Save කළා.", "success");
     };
 
-    window.uploadClassBanner = async () => {
-      const file = document.getElementById('bannerImageFile').files[0], caption = document.getElementById('bannerCaption').value.trim();
+window.uploadClassBanner = async () => {
+      const file = document.getElementById('bannerImageFile').files[0];
+      const caption = document.getElementById('bannerCaption').value.trim();
       if (!file) return showToast("Banner Photo එකක් තෝරන්න.", "warning");
       showLoading(true, "Banner Upload වෙමින්...");
       try {
@@ -1014,19 +1015,33 @@
             const img = new Image();
             img.onload = () => {
               const c = document.createElement('canvas');
-              const s = Math.min(1, 900 / img.width); c.width = img.width * s; c.height = img.height * s;
+              const s = Math.min(1, 640 / img.width);
+              c.width = Math.round(img.width * s);
+              c.height = Math.round(img.height * s);
               c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-              res(c.toDataURL('image/jpeg', 0.8));
+              res(c.toDataURL('image/jpeg', 0.6));
             };
+            img.onerror = () => rej(new Error("Image load failed"));
             img.src = e.target.result;
           };
-          r.onerror = rej; r.readAsDataURL(file);
+          r.onerror = () => rej(new Error("File read failed"));
+          r.readAsDataURL(file);
         });
-        await addDoc(collection(db, "class_banners"), { imageURL: b64, caption, timestamp: Date.now() });
-        showToast("Banner එක Publish කළා.", "success");
-        document.getElementById('bannerCaption').value = ""; document.getElementById('bannerImageFile').value = "";
+        await addDoc(collection(db, "class_banners"), {
+          imageURL: b64,
+          caption: caption,
+          timestamp: Date.now()
+        });
+        showToast("Banner එක සාර්ථකව Publish කළා!", "success");
+        document.getElementById('bannerCaption').value = "";
+        document.getElementById('bannerImageFile').value = "";
         loadAdminBanners();
-      } catch (e) { showToast("Upload අසාර්ථකයි.", "error"); } finally { showLoading(false); }
+      } catch (e) {
+        console.error(e);
+        showToast("Upload දෝෂය: " + (e.message || e), "error");
+      } finally {
+        showLoading(false);
+      }
     };
 
     window.loadAdminBanners = async () => {
