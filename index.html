@@ -16,7 +16,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700;800&display=swap');
-    body { font-family: 'Inter', 'Noto Sans Sinhala', sans-serif; background: #0f172a; color: #1e293b; overflow-x: hidden; transition: background 0.4s ease, color 0.4s ease; }
+    body { font-family: 'Inter', 'Noto Sans Sinhala', sans-serif; line-height: 1.65; background: #0f172a; color: #1e293b; overflow-x: hidden; transition: background 0.4s ease, color 0.4s ease; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .animated-bg { background: linear-gradient(-45deg, #0b1120, #1e3a8a, #312e81, #0f766e); background-size: 400% 400%; animation: gradientBG 18s ease infinite; }
     body.dark-mode.animated-bg { background: linear-gradient(-45deg, #020617, #0b1120, #172554, #0f172a); }
@@ -24,7 +24,6 @@
     #loginTeacherBg { background-size: cover; background-position: center; animation: kenBurns 22s ease-in-out infinite alternate; }
     @keyframes kenBurns { 0%{transform:scale(1) translateY(0)} 100%{transform:scale(1.1) translateY(-10px)} }
 
-    /* Branded Splash Screen */
     #splashScreen { transition: opacity 0.45s ease, transform 0.45s ease; }
     .splash-hide { opacity: 0; transform: scale(1.06); pointer-events: none; }
     .splash-ring { animation: pulseRing 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
@@ -33,7 +32,7 @@
     .glass-card { background: rgba(255,255,255,0.96); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.65); border-top: 1px solid rgba(255,255,255,0.9); box-shadow: 0 20px 45px -12px rgba(0,0,0,0.35); }
     body.dark-mode .glass-card { background: rgba(15,23,42,0.93); border-color: rgba(148,163,184,0.18); border-top-color: rgba(255,255,255,0.12); color: #f1f5f9; }
     body.dark-mode .dark-surface { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
-    body.dark-mode input, body.dark-mode select { background: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+    body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
     body.dark-mode .text-slate-800, body.dark-mode .text-slate-700, body.dark-mode .text-slate-600 { color: #e2e8f0 !important; }
 
     .tab-panel { animation: tabEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -48,11 +47,13 @@
     @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
     .no-select { -webkit-user-select: none; -moz-user-select: none; user-select: none; }
 
+    /* Unified Premium 3D Nav */
     .nav-3d-grid { perspective: 1000px; }
-    .nav-3d-btn { transform-style: preserve-3d; transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease; box-shadow: 0 8px 18px -6px rgba(15,23,42,0.14), 0 3px 0 0 rgba(148,163,184,0.35); }
-    .nav-3d-btn:hover { transform: translateY(-5px) rotateX(5deg); border-color: #6366f1; box-shadow: 0 16px 26px -8px rgba(67,56,202,0.28), 0 5px 0 0 rgba(99,102,241,0.45); }
+    .nav-3d-btn { transform-style: preserve-3d; transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease; box-shadow: 0 6px 16px -6px rgba(15,23,42,0.12), 0 2px 0 0 rgba(148,163,184,0.3); }
+    .nav-3d-btn:hover { transform: translateY(-3px); border-color: #6366f1; box-shadow: 0 12px 22px -8px rgba(67,56,202,0.22), 0 4px 0 0 rgba(99,102,241,0.4); }
     .nav-3d-btn:active { transform: translateY(1px) scale(0.97); }
-    .nav-3d-active { background: linear-gradient(135deg, #1e3a8a, #4338ca) !important; color: #ffffff !important; border-color: #6366f1 !important; box-shadow: 0 14px 24px -6px rgba(67,56,202,0.45), 0 4px 0 0 #312e81; }
+    .nav-3d-active { background: linear-gradient(135deg, #1e3a8a, #4338ca) !important; color: #ffffff !important; border-color: #6366f1 !important; box-shadow: 0 12px 22px -6px rgba(67,56,202,0.45), 0 3px 0 0 #312e81; }
+    .nav-3d-active .nav-icon-badge { background: rgba(255,255,255,0.2) !important; color: #ffffff !important; }
 
     .quiz-opt { transition: all 0.22s ease; border: 1.5px solid #e2e8f0; }
     .quiz-opt:hover { border-color: #818cf8; background: #f5f3ff; }
@@ -67,11 +68,8 @@
 
     .banner-track { display: flex; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
     .banner-slide { min-width: 100%; position: relative; }
-
-    /* Circular SVG Ring Animation */
     .ring-circle { transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1); transform: rotate(-90deg); transform-origin: 50% 50%; }
 
-    /* Swipeable Flashcard Deck */
     .flip-card { perspective: 1000px; cursor: pointer; }
     .flip-inner { position: relative; width: 100%; min-height: 220px; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
     .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
@@ -88,19 +86,27 @@
     .ai-float-3d { animation: aiFloat 3s ease-in-out infinite; filter: drop-shadow(0 16px 20px rgba(15,23,42,0.45)); }
     @keyframes aiFloat { 0%,100%{transform:translateY(0) rotateY(-5deg)} 50%{transform:translateY(-8px) rotateY(5deg)} }
 
-    .bottom-nav-btn { transition: color 0.2s ease, transform 0.2s ease; }
+    /* Mobile Bottom Nav Sliding Indicator */
+    .bottom-nav-btn { transition: color 0.2s ease, transform 0.2s ease; flex: 1; }
     .bottom-nav-active { color: #4338ca !important; transform: translateY(-2px); }
     body.dark-mode .bottom-nav-active { color: #818cf8 !important; }
+    #bottomNavIndicator { position: absolute; top: 0; left: 0; width: 20%; height: 3px; background: linear-gradient(90deg, #2563eb, #6366f1); border-radius: 0 0 4px 4px; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
 </head>
-<body class="min-h-screen animated-bg flex flex-col items-center p-2.5 sm:p-5 pb-24 sm:pb-8 relative">
+<body class="min-h-screen animated-bg flex flex-col items-center p-3 sm:p-5 pb-24 sm:pb-8 relative">
+
+  <!-- Offline / Network Status Bar -->
+  <div id="offlineBar" class="hidden fixed top-0 left-0 right-0 z-[130] bg-rose-600 text-white text-center text-xs font-extrabold py-2 px-4 shadow-xl flex items-center justify-center gap-2">
+    <i data-lucide="wifi-off" class="w-4 h-4"></i>
+    <span>අන්තර්ජාල සම්බන්ධතාවය බිඳවැටී ඇත — නැවත සම්බන්ධ වන තෙක් රැඳී සිටින්න...</span>
+  </div>
 
   <!-- Branded 1.2s Animated Splash Screen -->
   <div id="splashScreen" class="fixed inset-0 z-[120] bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 flex flex-col items-center justify-center text-white">
     <div class="relative flex items-center justify-center mb-5">
       <div class="splash-ring absolute w-36 h-36 rounded-full border-2 border-cyan-400/70"></div>
       <div class="w-28 h-28 rounded-full p-1 bg-gradient-to-tr from-blue-500 via-indigo-400 to-teal-400 shadow-2xl">
-        <img src="icon.png" onerror="this.src='https://ui-avatars.com/api/?name=Smart+Science&background=1e3a8a&color=fff&size=256'" class="w-full h-full rounded-full object-cover border-2 border-slate-900" />
+        <img id="splashLogoImg" src="icon.png" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Smart+Science&background=1e3a8a&color=fff&size=256'" class="w-full h-full rounded-full object-cover border-2 border-slate-900" />
       </div>
     </div>
     <h1 class="text-2xl font-extrabold tracking-tight">Smart Science</h1>
@@ -108,6 +114,19 @@
   </div>
 
   <div id="toastContainer" class="fixed top-4 right-4 left-4 sm:left-auto z-[100] flex flex-col gap-2 max-w-sm ml-auto pointer-events-none"></div>
+
+  <!-- Urgent Broadcast Popup Modal (Student) -->
+  <div id="broadcastModal" class="hidden fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card tab-panel rounded-3xl p-6 max-w-sm w-full space-y-4 text-center border-2 border-amber-400">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 mx-auto flex items-center justify-center"><i data-lucide="megaphone" class="w-6 h-6"></i></div>
+      <div>
+        <span class="text-[10px] uppercase tracking-widest font-extrabold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">විශේෂ නිවේදනයයි</span>
+        <h3 id="broadcastModalTitle" class="text-base font-extrabold text-slate-900 mt-2"></h3>
+        <p id="broadcastModalMsg" class="text-xs text-slate-600 mt-2 whitespace-pre-wrap leading-relaxed"></p>
+      </div>
+      <button onclick="dismissBroadcast()" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs shadow">හරි, තේරුණා</button>
+    </div>
+  </div>
 
   <!-- Safe Delete Confirmation Modal -->
   <div id="deleteConfirmModal" class="hidden fixed inset-0 z-[90] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -124,6 +143,34 @@
     </div>
   </div>
 
+  <!-- Admin Edit Question Modal -->
+  <div id="editQuestionModal" class="hidden fixed inset-0 z-[92] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card tab-panel rounded-3xl p-5 max-w-md w-full space-y-3 text-left max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-extrabold text-indigo-800">ප්‍රශ්නය සංස්කරණය කරන්න (Edit Question)</h3>
+        <button onclick="closeEditQuestionModal()" class="text-xs font-bold text-slate-500">✕</button>
+      </div>
+      <textarea id="editQText" rows="2" placeholder="ප්‍රශ්නය" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea>
+      <div class="space-y-1.5">
+        <input id="editQOpt0" type="text" placeholder="පිළිතුර 1" class="w-full px-3 py-2 rounded-xl border text-xs" />
+        <input id="editQOpt1" type="text" placeholder="පිළිතුර 2" class="w-full px-3 py-2 rounded-xl border text-xs" />
+        <input id="editQOpt2" type="text" placeholder="පිළිතුර 3" class="w-full px-3 py-2 rounded-xl border text-xs" />
+        <input id="editQOpt3" type="text" placeholder="පිළිතුර 4" class="w-full px-3 py-2 rounded-xl border text-xs" />
+      </div>
+      <div class="grid grid-cols-2 gap-2 items-center">
+        <label class="text-xs font-bold text-slate-600">නිවැරදි පිළිතුර:</label>
+        <select id="editQAnsIdx" class="px-3 py-2 rounded-xl border text-xs font-bold bg-white">
+          <option value="0">පිළිතුර 1</option><option value="1">පිළිතුර 2</option><option value="2">පිළිතුර 3</option><option value="3">පිළිතුර 4</option>
+        </select>
+      </div>
+      <textarea id="editQExp" rows="2" placeholder="විවරණය (Explanation)" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeEditQuestionModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">අවලංගු කරන්න</button>
+        <button onclick="saveEditedQuestion()" class="flex-1 py-2.5 rounded-xl bg-indigo-700 text-white font-bold text-xs shadow">Save කරන්න</button>
+      </div>
+    </div>
+  </div>
+
   <div id="loginBgContainer" class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
     <div id="loginTeacherBg" class="w-full h-full opacity-40"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/55 to-indigo-950/40"></div>
@@ -132,6 +179,7 @@
   <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'profile')" />
   <input type="file" id="loginBgPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'loginBg')" />
   <canvas id="certCanvas" width="1400" height="1000" class="hidden"></canvas>
+  <canvas id="statusCanvas" width="1080" height="1920" class="hidden"></canvas>
 
   <!-- 3D AI Assistant -->
   <div id="aiAssistantWrap" class="ai-stage-hidden flex flex-col items-center" onclick="replayAssistantGreeting()">
@@ -158,9 +206,7 @@
     <div class="bg-white rounded-2xl p-6 flex flex-col items-center gap-3 shadow-2xl max-w-xs w-full text-center border border-slate-200">
       <div class="loader-spin"></div>
       <p id="loadingText" class="text-sm font-bold text-slate-700">කරුණාකර රැඳී සිටින්න...</p>
-      <div id="batchProgressWrap" class="hidden w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-        <div id="batchProgressBar" class="bg-blue-700 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-      </div>
+      <div id="batchProgressWrap" class="hidden w-full bg-slate-200 rounded-full h-2 overflow-hidden"><div id="batchProgressBar" class="bg-blue-700 h-2 rounded-full transition-all duration-300" style="width: 0%"></div></div>
     </div>
   </div>
 
@@ -177,41 +223,27 @@
       <p id="userBadge" class="text-[11px] font-semibold text-slate-500"></p>
     </div>
     <div class="flex items-center gap-1.5">
-      <button id="pwaInstallBtn" onclick="installPWAApp()" class="hidden flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold shadow">
-        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span>Install</span>
-      </button>
-      <button onclick="toggleSound()" id="soundToggleBtn" title="Sound On/Off" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark-surface text-xs font-bold text-slate-700 border border-slate-200">
-        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-      </button>
-      <button onclick="toggleDarkMode()" id="darkModeBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark-surface text-xs font-bold text-slate-700 border border-slate-200">
-        <i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Dark</span>
-      </button>
-      <button id="notifBellBtn" onclick="toggleNotifPanel()" class="hidden relative flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">
-        <i data-lucide="bell" class="w-3.5 h-3.5"></i>
-        <span id="notifDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-600 rounded-full"></span>
-      </button>
-      <button onclick="logoutUser()" class="flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-rose-200">
-        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-      </button>
+      <button id="pwaInstallBtn" onclick="installPWAApp()" class="hidden flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold shadow"><i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span>Install</span></button>
+      <button onclick="toggleSound()" id="soundToggleBtn" title="Sound On/Off" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark-surface text-xs font-bold text-slate-700 border border-slate-200"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+      <button onclick="toggleDarkMode()" id="darkModeBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark-surface text-xs font-bold text-slate-700 border border-slate-200"><i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Dark</span></button>
+      <button id="notifBellBtn" onclick="toggleNotifPanel()" class="hidden relative flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200"><i data-lucide="bell" class="w-3.5 h-3.5"></i><span id="notifDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-600 rounded-full"></span></button>
+      <button onclick="logoutUser()" class="flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-rose-200"><i data-lucide="log-out" class="w-3.5 h-3.5"></i></button>
     </div>
   </header>
 
   <!-- Notification Panel -->
   <div id="notifPanel" class="hidden w-full max-w-2xl glass-card tab-panel rounded-2xl p-4 mb-4 z-20 space-y-2 border-l-4 border-indigo-700">
-    <div class="flex justify-between items-center">
-      <h3 class="text-xs font-extrabold text-indigo-800 flex items-center gap-1.5"><i data-lucide="bell" class="w-4 h-4"></i>ඔබේ පණිවිඩ</h3>
-      <button onclick="toggleNotifPanel()" class="text-xs text-slate-500 font-bold">වසන්න</button>
-    </div>
+    <div class="flex justify-between items-center"><h3 class="text-xs font-extrabold text-indigo-800 flex items-center gap-1.5"><i data-lucide="bell" class="w-4 h-4"></i>ඔබේ පණිවිඩ</h3><button onclick="toggleNotifPanel()" class="text-xs text-slate-500 font-bold">වසන්න</button></div>
     <div id="notifList" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
   </div>
 
-  <!-- 1. LOGIN & REGISTRATION REQUEST SECTION -->
+  <!-- 1. LOGIN & REGISTRATION SECTION -->
   <section id="loginSection" class="w-full max-w-md my-auto z-10 py-4">
     <div class="glass-card tab-panel rounded-3xl p-6 sm:p-7 text-center relative overflow-hidden">
       <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-800 via-indigo-700 to-teal-600"></div>
       <div class="flex flex-col items-center mb-5">
         <div class="w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-blue-800 to-indigo-600 shadow-lg mb-3">
-          <img id="loginTeacherAvatar" src="icon.png" onerror="this.src='https://ui-avatars.com/api/?name=Rajitha+Gayan&background=1e3a8a&color=fff&size=200'" class="w-full h-full rounded-full object-cover border-2 border-white" />
+          <img id="loginTeacherAvatar" src="icon.png" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Rajitha+Gayan&background=1e3a8a&color=fff&size=200'" class="w-full h-full rounded-full object-cover border-2 border-white" />
         </div>
         <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Smart Science</h2>
         <p class="text-sm font-bold text-indigo-800 mt-0.5">Rajitha Gayan</p>
@@ -221,20 +253,26 @@
         </div>
       </div>
 
+      <!-- Continue with Google Button -->
+      <button onclick="loginWithGoogle()" class="w-full py-2.5 px-4 mb-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs border border-slate-300 shadow-sm flex items-center justify-center gap-2.5 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+        <span>Continue with Google (ඉක්මන් පිවිසුම)</span>
+      </button>
+
+      <div class="relative flex items-center justify-center mb-4">
+        <div class="border-t border-slate-200 w-full"></div>
+        <span class="bg-white dark:bg-slate-900 px-2.5 text-[10px] font-bold text-slate-400 uppercase shrink-0">හෝ Email මගින්</span>
+        <div class="border-t border-slate-200 w-full"></div>
+      </div>
+
       <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark-surface p-1 rounded-xl mb-4">
-        <button onclick="switchAuthMode('login')" id="authTabLogin" class="py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white transition">පිවිසෙන්න (Sign In)</button>
+        <button onclick="switchAuthMode('login')" id="authTabLogin" class="py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white transition">පිවිසෙන්න</button>
         <button onclick="switchAuthMode('register')" id="authTabRegister" class="py-2 rounded-lg text-xs font-bold text-slate-600 transition">ලියාපදිංචි වන්න</button>
       </div>
 
       <div id="loginFormWrap" class="space-y-3 text-left">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Email ලිපිනය</label>
-          <input id="loginEmail" type="email" placeholder="student@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
-          <input id="loginPassword" type="password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm" />
-        </div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">Email ලිපිනය</label><input id="loginEmail" type="email" placeholder="student@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">Password</label><input id="loginPassword" type="password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm" /></div>
         <button onclick="loginUser()" class="w-full py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow-md transition">පිවිසෙන්න</button>
       </div>
 
@@ -242,15 +280,44 @@
         <p class="text-[11px] text-slate-500">ඔබේ විස්තර ඇතුළත් කර ඉල්ලීම යවන්න. ගුරුවරයා අනුමත කළ පසු ඔබට ලොග් විය හැක.</p>
         <input id="reqName" type="text" placeholder="සම්පූර්ණ නම (Full Name)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
         <div class="grid grid-cols-2 gap-2">
-          <select id="reqGrade" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-            <option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option>
-            <option value="9">Grade 9</option><option value="10" selected>Grade 10</option><option value="11">Grade 11</option>
-          </select>
+          <select id="reqGrade" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10" selected>Grade 10</option><option value="11">Grade 11</option></select>
           <input id="reqPhone" type="text" placeholder="WhatsApp (947...)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
         </div>
         <input id="reqEmail" type="email" placeholder="Email ලිපිනය" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
         <input id="reqPass" type="text" placeholder="Password (අවම අකුරු 6)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
         <button onclick="submitRegistrationRequest()" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-md transition">ලියාපදිංචි ඉල්ලීම යවන්න</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1B. GOOGLE REGISTRATION & PENDING APPROVAL SECTION -->
+  <section id="googleSetupSection" class="hidden w-full max-w-md my-auto z-10 py-4">
+    <div class="glass-card tab-panel rounded-3xl p-6 text-center space-y-4">
+      <div id="googleProfileForm" class="space-y-3 text-left">
+        <div class="text-center">
+          <img id="gSetupAvatar" src="" class="w-16 h-16 rounded-full mx-auto border-2 border-indigo-500 object-cover mb-2" />
+          <h2 class="text-lg font-extrabold text-slate-900">ලියාපදිංචිය සම්පූර්ණ කරන්න</h2>
+          <p id="gSetupEmail" class="text-xs font-semibold text-indigo-700"></p>
+        </div>
+        <input id="gReqName" type="text" placeholder="සම්පූර්ණ නම (Full Name)" class="w-full px-3.5 py-2.5 rounded-xl border text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="gReqGrade" class="px-3 py-2.5 rounded-xl border text-xs font-bold bg-white"><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10" selected>Grade 10</option><option value="11">Grade 11</option></select>
+          <input id="gReqPhone" type="text" placeholder="WhatsApp (947...)" class="px-3.5 py-2.5 rounded-xl border text-xs" />
+        </div>
+        <button onclick="submitGoogleRegistration()" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-md">ලියාපදිංචි ඉල්ලීම යවන්න</button>
+        <button onclick="logoutUser()" class="w-full py-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">වෙනත් ගිණුමකින් පිවිසෙන්න</button>
+      </div>
+
+      <div id="googlePendingBox" class="hidden space-y-4 py-2">
+        <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-700 mx-auto flex items-center justify-center"><i data-lucide="clock" class="w-7 h-7"></i></div>
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">අනුමැතිය ලැබෙන තෙක් රැඳී සිටින්න</h2>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">ඔබේ ලියාපදිංචි ඉල්ලීම සාර්ථකව යොමු කර ඇත. ගුරුවරයා අනුමත කළ පසු ඔබට Password නැතුවම කෙලින්ම Dashboard එකට පිවිසිය හැක.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="location.reload()" class="flex-1 py-2.5 rounded-xl bg-indigo-700 text-white font-bold text-xs shadow">නැවත පරීක්ෂා කරන්න</button>
+          <button onclick="logoutUser()" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Logout</button>
+        </div>
       </div>
     </div>
   </section>
@@ -277,24 +344,24 @@
     <div id="adminTabPdf" class="glass-card tab-panel rounded-3xl p-5 space-y-3.5">
       <h2 class="text-base font-extrabold text-slate-800">Daily Quiz Bank &amp; Flashcards සාදන්න</h2>
       <div class="grid grid-cols-3 gap-2">
-        <select id="quizGrade" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10" selected>Grade 10</option><option value="11">Grade 11</option></select>
-        <select id="quizLang" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"><option value="Sinhala">Sinhala</option><option value="English">English</option></select>
+        <select id="quizGrade" class="px-2.5 py-2 rounded-xl border text-xs font-bold bg-white"><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10" selected>Grade 10</option><option value="11">Grade 11</option></select>
+        <select id="quizLang" class="px-2.5 py-2 rounded-xl border text-xs font-bold bg-white"><option value="Sinhala">Sinhala</option><option value="English">English</option></select>
         <select id="quizTotalCount" class="px-2.5 py-2 rounded-xl border border-indigo-300 text-xs font-bold text-indigo-800 bg-indigo-50"><option value="300" selected>300 (12 Batches)</option><option value="150">150 (6 Batches)</option><option value="50">50 (2 Batches)</option><option value="25">25 (1 Batch)</option></select>
       </div>
-      <input id="pdfLessonTitle" type="text" placeholder="පාඩමේ නම" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-      <input id="pdfFile" type="file" accept="application/pdf" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-white" />
+      <input id="pdfLessonTitle" type="text" placeholder="පාඩමේ නම" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+      <input id="pdfFile" type="file" accept="application/pdf" class="w-full text-xs border rounded-xl p-2 bg-white" />
       <button onclick="generateQuizFromPDF()" class="w-full py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow-md">Generate &amp; Publish</button>
     </div>
 
     <div id="adminTabMonthly" class="hidden glass-card tab-panel rounded-3xl p-5 space-y-3.5">
       <h2 class="text-base font-extrabold text-amber-700">මාසික පරීක්ෂණය (Monthly Test) සාදන්න</h2>
       <div class="grid grid-cols-3 gap-2">
-        <select id="monthlyGrade" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10" selected>Grade 10</option><option value="11">Grade 11</option></select>
-        <select id="monthlyLang" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"><option value="Sinhala">Sinhala</option><option value="English">English</option></select>
+        <select id="monthlyGrade" class="px-2.5 py-2 rounded-xl border text-xs font-bold bg-white"><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10" selected>Grade 10</option><option value="11">Grade 11</option></select>
+        <select id="monthlyLang" class="px-2.5 py-2 rounded-xl border text-xs font-bold bg-white"><option value="Sinhala">Sinhala</option><option value="English">English</option></select>
         <select id="monthlyCount" class="px-2.5 py-2 rounded-xl border border-amber-300 text-xs font-bold text-amber-800 bg-amber-50"><option value="20" selected>20 Questions</option><option value="25">25 Questions</option><option value="30">30 Questions</option></select>
       </div>
-      <input id="monthlyTitle" type="text" placeholder="මාසික පරීක්ෂණයේ නම" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-      <input id="monthlyPdfFile" type="file" accept="application/pdf" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-white" />
+      <input id="monthlyTitle" type="text" placeholder="මාසික පරීක්ෂණයේ නම" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+      <input id="monthlyPdfFile" type="file" accept="application/pdf" class="w-full text-xs border rounded-xl p-2 bg-white" />
       <button onclick="generateMonthlyTestFromPDF()" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-md">Monthly Test Publish කරන්න</button>
     </div>
 
@@ -336,6 +403,20 @@
     </div>
 
     <div id="adminTabVideos" class="hidden tab-panel space-y-4">
+      <!-- Urgent Broadcast Popup Setter -->
+      <div class="glass-card rounded-3xl p-5 space-y-3 border-l-4 border-amber-500">
+        <div class="flex justify-between items-center">
+          <h2 class="text-sm font-extrabold text-amber-800">හදිසි නිවේදන Popup (Urgent Broadcast)</h2>
+          <button onclick="clearUrgentBroadcast()" class="text-[11px] font-bold text-rose-600 underline">Clear Active</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="bcGrade" class="px-3 py-2 rounded-xl border text-xs font-bold bg-white"><option value="all">සියලුම ශ්‍රේණි (All)</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option></select>
+          <input id="bcTitle" type="text" placeholder="මාතෘකාව (උදා: පන්ති වෙලාව වෙනස් වීම)" class="px-3 py-2 rounded-xl border text-xs" />
+        </div>
+        <textarea id="bcMessage" rows="2" placeholder="හදිසි නිවේදනය මෙතන ලියන්න..." class="w-full px-3 py-2 rounded-xl border text-xs"></textarea>
+        <button onclick="publishUrgentBroadcast()" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs shadow">Broadcast Popup යවන්න</button>
+      </div>
+
       <div class="glass-card rounded-3xl p-5 space-y-3 border-l-4 border-indigo-600">
         <h2 class="text-sm font-extrabold text-indigo-800">Exam Countdown සකසන්න</h2>
         <div class="grid grid-cols-2 gap-2">
@@ -382,14 +463,15 @@
       </div>
     </div>
 
+    <!-- Admin Tab 5: Editable Content Bank -->
     <div id="adminTabBank" class="hidden glass-card tab-panel rounded-3xl p-5 space-y-4">
       <div class="flex flex-wrap justify-between items-center gap-2">
-        <div><h2 class="text-base font-extrabold text-slate-800">ප්‍රශ්න සහ කෙටි සටහන් ගබඩාව (Admin Only)</h2><p class="text-[11px] text-slate-500">මෙම කොටස පෙනෙන්නේ Admin ට පමණි.</p></div>
+        <div><h2 class="text-base font-extrabold text-slate-800">ප්‍රශ්න සහ කෙටි සටහන් ගබඩාව (Admin Only)</h2><p class="text-[11px] text-slate-500">ඕනෑම ප්‍රශ්නයක් Edit හෝ Delete කළ හැක.</p></div>
         <select id="adminBankGrade" onchange="loadAdminContentBank()" class="px-3 py-1.5 rounded-xl border text-xs font-bold bg-white"><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10" selected>Grade 10</option><option value="11">Grade 11</option></select>
       </div>
       <div id="adminBankSummary" class="grid grid-cols-3 gap-2 text-center text-xs tabular-nums"></div>
-      <div class="space-y-2"><h3 class="text-xs font-extrabold text-indigo-800">කෙටි සටහන් / Flashcards</h3><div id="adminBankFlashcards" class="space-y-1.5 max-h-56 overflow-y-auto text-xs"></div></div>
-      <div class="space-y-2"><h3 class="text-xs font-extrabold text-slate-800">සාදා ඇති ප්‍රශ්න ලැයිස්තුව</h3><div id="adminBankQuestions" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div></div>
+      <div class="space-y-2"><h3 class="text-xs font-extrabold text-indigo-800">කෙටි සටහන් / Flashcards</h3><div id="adminBankFlashcards" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div></div>
+      <div class="space-y-2"><h3 class="text-xs font-extrabold text-slate-800">සාදා ඇති ප්‍රශ්න ලැයිස්තුව (Edit / Delete)</h3><div id="adminBankQuestions" class="space-y-2 max-h-96 overflow-y-auto text-xs"></div></div>
     </div>
 
     <div id="adminTabProg" class="hidden glass-card tab-panel rounded-3xl p-5 space-y-4">
@@ -409,13 +491,12 @@
   <!-- 3. STUDENT PANEL -->
   <section id="studentSection" class="hidden w-full max-w-2xl z-10 space-y-4">
 
-    <!-- Auto-Moving Class Banners -->
     <div id="studentBannerWrap" class="hidden glass-card rounded-3xl overflow-hidden relative">
       <div id="bannerTrack" class="banner-track"></div>
       <div id="bannerDots" class="absolute bottom-2.5 left-0 right-0 flex justify-center gap-1.5 z-10"></div>
     </div>
 
-    <!-- Profile Hero + 3D Navigation -->
+    <!-- Profile Hero + 7-Day Streak Calendar + Unified Premium 3D Navigation -->
     <div class="glass-card rounded-3xl p-6 text-center relative overflow-hidden">
       <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-800 via-indigo-600 to-teal-500"></div>
       <div class="flex flex-col items-center">
@@ -428,33 +509,37 @@
         <h2 id="studentHeroName" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">ශිෂ්‍යයා</h2>
         <p id="studentHeroGrade" class="text-xs font-bold text-indigo-700 mt-0.5">10 ශ්‍රේණිය - විද්‍යාව</p>
 
-        <div id="profileMedalWrap" class="hidden mt-3 px-4 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"><i data-lucide="medal" class="w-4 h-4"></i><span id="profileMedalText"></span></div>
+        <div id="profileMedalWrap" class="hidden mt-3 flex flex-wrap justify-center items-center gap-2">
+          <div id="profileMedalPill" class="px-4 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"><i data-lucide="medal" class="w-4 h-4"></i><span id="profileMedalText"></span></div>
+          <button onclick="downloadStatusCard('medal')" class="px-3 py-1.5 rounded-full bg-slate-900 text-amber-300 text-[11px] font-bold inline-flex items-center gap-1 shadow"><i data-lucide="share-2" class="w-3.5 h-3.5"></i>Status Card</button>
+        </div>
 
         <div class="flex flex-wrap justify-center gap-2 mt-3 tabular-nums">
           <span id="streakBadge" class="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full border border-amber-200"><i data-lucide="flame" class="w-3.5 h-3.5"></i>දින 0 ක්</span>
           <span id="rankMiniBadge" class="inline-flex items-center gap-1 text-[11px] font-bold bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full border border-indigo-200"><i data-lucide="shield" class="w-3.5 h-3.5"></i>Lab Rookie</span>
         </div>
+
+        <!-- 7-Day Activity Streak Calendar (Mon-Sun) -->
+        <div id="weekStreakCalendar" class="mt-4 w-full max-w-sm bg-slate-50 dark-surface border border-slate-200/80 rounded-2xl p-3 flex justify-between items-center gap-1"></div>
       </div>
 
-      <div class="nav-3d-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-6">
-        <button onclick="switchStudentTab('quiz')" id="stuTabQuiz" class="nav-3d-btn nav-3d-active flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><i data-lucide="check-circle" class="w-4 h-4"></i><span>දිනපතා Quiz</span></button>
-        <button onclick="switchStudentTab('monthly')" id="stuTabMonthly" class="nav-3d-btn flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-xs font-extrabold border border-amber-300 bg-amber-50/70 dark-surface text-amber-900"><i data-lucide="trophy" class="w-4 h-4"></i><span>මාසික පරීක්ෂණය</span></button>
-        <button onclick="switchStudentTab('lab')" id="stuTabLab" class="nav-3d-btn flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-xs font-extrabold border border-purple-200 bg-purple-50/60 dark-surface text-purple-900"><i data-lucide="flask-conical" class="w-4 h-4"></i><span>ප්‍රායෝගික</span></button>
-        <button onclick="switchStudentTab('mistakes')" id="stuTabMistakes" class="nav-3d-btn flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><i data-lucide="alert-circle" class="w-4 h-4"></i><span>වැරදුණු ප්‍රශ්න</span></button>
-        <button onclick="switchStudentTab('flashcards')" id="stuTabFlash" class="nav-3d-btn flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><i data-lucide="layers" class="w-4 h-4"></i><span>කෙටි සටහන්</span></button>
-        <button onclick="switchStudentTab('videos')" id="stuTabVideos" class="nav-3d-btn flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><i data-lucide="play-circle" class="w-4 h-4"></i><span>වීඩියෝ</span></button>
-        <button onclick="switchStudentTab('leaderboard')" id="stuTabLead" class="nav-3d-btn flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><i data-lucide="award" class="w-4 h-4"></i><span>දක්ෂතම 5</span></button>
-        <button onclick="switchStudentTab('progress')" id="stuTabProg" class="nav-3d-btn flex items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><i data-lucide="bar-chart-2" class="w-4 h-4"></i><span>ප්‍රගතිය</span></button>
+      <!-- Unified Premium Color Palette 3D Navigation -->
+      <div class="nav-3d-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5">
+        <button onclick="switchStudentTab('quiz')" id="stuTabQuiz" class="nav-3d-btn nav-3d-active flex items-center gap-2 py-2.5 px-3 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><span class="nav-icon-badge w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0"><i data-lucide="check-circle" class="w-4 h-4"></i></span><span>දිනපතා Quiz</span></button>
+        <button onclick="switchStudentTab('monthly')" id="stuTabMonthly" class="nav-3d-btn flex items-center gap-2 py-2.5 px-3 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><span class="nav-icon-badge w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="trophy" class="w-4 h-4"></i></span><span>මාසික</span></button>
+        <button onclick="switchStudentTab('lab')" id="stuTabLab" class="nav-3d-btn flex items-center gap-2 py-2.5 px-3 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><span class="nav-icon-badge w-7 h-7 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center shrink-0"><i data-lucide="flask-conical" class="w-4 h-4"></i></span><span>ප්‍රායෝගික</span></button>
+        <button onclick="switchStudentTab('mistakes')" id="stuTabMistakes" class="nav-3d-btn flex items-center gap-2 py-2.5 px-3 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><span class="nav-icon-badge w-7 h-7 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0"><i data-lucide="alert-circle" class="w-4 h-4"></i></span><span>වැරදුණු</span></button>
+        <button onclick="switchStudentTab('flashcards')" id="stuTabFlash" class="nav-3d-btn flex items-center gap-2 py-2.5 px-3 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><span class="nav-icon-badge w-7 h-7 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center shrink-0"><i data-lucide="layers" class="w-4 h-4"></i></span><span>කෙටි සටහන්</span></button>
+        <button onclick="switchStudentTab('videos')" id="stuTabVideos" class="nav-3d-btn flex items-center gap-2 py-2.5 px-3 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><span class="nav-icon-badge w-7 h-7 rounded-full bg-red-100 text-red-700 flex items-center justify-center shrink-0"><i data-lucide="play-circle" class="w-4 h-4"></i></span><span>වීඩියෝ</span></button>
+        <button onclick="switchStudentTab('leaderboard')" id="stuTabLead" class="nav-3d-btn flex items-center gap-2 py-2.5 px-3 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><span class="nav-icon-badge w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="award" class="w-4 h-4"></i></span><span>දක්ෂතම 5</span></button>
+        <button onclick="switchStudentTab('progress')" id="stuTabProg" class="nav-3d-btn flex items-center gap-2 py-2.5 px-3 rounded-2xl text-xs font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><span class="nav-icon-badge w-7 h-7 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0"><i data-lucide="bar-chart-2" class="w-4 h-4"></i></span><span>ප්‍රගතිය</span></button>
       </div>
     </div>
 
-    <!-- Exam Countdown Card (Placed directly below Profile Hero) -->
+    <!-- Exam Countdown Card (Directly below Profile) -->
     <div id="examCountdownCard" class="hidden glass-card rounded-3xl p-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 text-white border border-indigo-400/40">
       <div class="flex flex-wrap justify-between items-center gap-2">
-        <div>
-          <p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold">Exam Countdown</p>
-          <h3 id="examCountdownTitle" class="text-sm font-extrabold">විභාගය</h3>
-        </div>
+        <div><p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold">Exam Countdown</p><h3 id="examCountdownTitle" class="text-sm font-extrabold">විභාගය</h3></div>
         <div class="flex gap-2 text-center tabular-nums">
           <div class="bg-white/15 px-2.5 py-1.5 rounded-xl min-w-[46px]"><p id="cdDays" class="text-base font-extrabold leading-none">00</p><p class="text-[9px] opacity-80">දින</p></div>
           <div class="bg-white/15 px-2.5 py-1.5 rounded-xl min-w-[46px]"><p id="cdHours" class="text-base font-extrabold leading-none">00</p><p class="text-[9px] opacity-80">පැය</p></div>
@@ -469,15 +554,18 @@
         <div><h3 class="text-base font-extrabold text-slate-800">අද දවසේ පරීක්ෂණය (ප්‍රශ්න 10)</h3><span id="todayDateLabel" class="text-[11px] font-semibold text-slate-500"></span></div>
         <div id="timerBox" class="hidden flex items-center gap-1.5 bg-rose-600 text-white px-3 py-1 rounded-lg font-extrabold text-xs tabular-nums"><i data-lucide="clock" class="w-3.5 h-3.5"></i><span id="timerDisplay">10:00</span></div>
       </div>
+      <!-- Quiz Question Navigator -->
+      <div id="quizNavRow" class="hidden flex flex-wrap gap-1.5 mb-3"></div>
       <div id="quizProgressWrap" class="hidden mb-4 p-3 rounded-2xl bg-slate-50 dark-surface border border-slate-200 space-y-1.5">
         <div class="flex justify-between text-[11px] font-bold text-slate-600 tabular-nums"><span>පිළිතුරු සැපයූ ප්‍රමාණය</span><span id="quizProgressText">0 / 10 සම්පූර්ණයි</span></div>
         <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div id="quizProgressBar" class="h-2 bg-gradient-to-r from-indigo-600 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
       </div>
-      <div id="quizResultBanner" class="hidden mb-4 p-4 rounded-2xl bg-indigo-900 text-white text-center space-y-1 shadow">
+      <div id="quizResultBanner" class="hidden mb-4 p-4 rounded-2xl bg-indigo-900 text-white text-center space-y-2 shadow">
         <p id="quizResultTitle" class="text-lg font-extrabold tabular-nums"></p>
         <p class="text-xs opacity-85">නිවැරදි පිළිතුරු සහ විවරණ පහළින් පරීක්ෂා කරන්න.</p>
+        <button id="shareQuizStatusBtn" onclick="downloadStatusCard('quiz')" class="hidden mx-auto px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5 shadow"><i data-lucide="share-2" class="w-4 h-4"></i>WhatsApp Status Card Download කරන්න</button>
       </div>
-      <div id="quizContainer" class="space-y-3.5"></div>
+      <div id="quizContainer" class="space-y-4"></div>
       <button id="submitQuizBtn" onclick="submitQuiz(false)" class="hidden mt-5 w-full py-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow-md transition">පිළිතුරු Submit කරන්න</button>
     </div>
 
@@ -494,59 +582,51 @@
       </div>
       <div class="glass-card rounded-3xl p-5 no-select" oncontextmenu="return false;" oncopy="return false;">
         <div class="mb-3"><h3 id="monthlyTestTitle" class="text-base font-extrabold text-slate-800">මාසික පරීක්ෂණය</h3><p class="text-[11px] font-semibold text-slate-500">මෙය මාසයකට එක් වරක් පමණක් පැවැත්වේ.</p></div>
+        <div id="monthlyNavRow" class="hidden flex flex-wrap gap-1.5 mb-3"></div>
         <div id="monthlyResultBanner" class="hidden mb-4 p-4 rounded-2xl bg-amber-700 text-white text-center space-y-1 shadow">
           <p id="monthlyResultTitle" class="text-lg font-extrabold tabular-nums"></p>
           <p class="text-xs opacity-90">මේ මාසයේ මාසික පරීක්ෂණය සම්පූර්ණ කර ඇත.</p>
         </div>
-        <div id="monthlyQuizContainer" class="space-y-3.5"></div>
+        <div id="monthlyQuizContainer" class="space-y-4"></div>
         <button id="submitMonthlyBtn" onclick="submitMonthlyTest()" class="hidden mt-5 w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-md transition">මාසික පරීක්ෂණය Submit කරන්න</button>
       </div>
     </div>
 
-    <!-- Student Tab 3: Interactive Simulations -->
     <div id="studentLabTab" class="hidden glass-card tab-panel rounded-3xl p-5 space-y-4">
       <h3 class="text-base font-extrabold text-purple-800 flex items-center gap-2"><i data-lucide="flask-conical" class="w-5 h-5"></i>ප්‍රායෝගික පරීක්ෂණ (Interactive Lab)</h3>
       <p class="text-xs text-slate-500">ඔබේ ශ්‍රේණියට අදාළ ප්‍රායෝගික පරීක්ෂණය තෝරා අත්හදා බලන්න.</p>
       <div id="studentSimsList" class="space-y-4"></div>
     </div>
 
-    <!-- Student Tab 4: Mistake Bank -->
     <div id="studentMistakesTab" class="hidden glass-card tab-panel rounded-3xl p-5 space-y-3.5">
       <h3 class="text-base font-extrabold text-rose-700 flex items-center gap-2"><i data-lucide="alert-circle" class="w-5 h-5"></i>වැරදුණු ප්‍රශ්න පුනරීක්ෂණය</h3>
       <p class="text-xs text-slate-500">නිවැරදි පිළිතුර තේරූ විට එම ප්‍රශ්නය මෙම ලැයිස්තුවෙන් ඉවත් වේ.</p>
       <div id="mistakeBankList" class="space-y-3"></div>
     </div>
 
-    <!-- Student Tab 5: Swipeable Flashcard Deck -->
     <div id="studentFlashcardsTab" class="hidden glass-card tab-panel rounded-3xl p-5 space-y-4">
       <div class="flex justify-between items-center">
-        <div>
-          <h3 class="text-base font-extrabold text-indigo-800 flex items-center gap-2"><i data-lucide="layers" class="w-5 h-5"></i>කෙටි සටහන් (Flashcards)</h3>
-          <p class="text-[11px] text-slate-500">වමට/දකුණට Swipe කරන්න • පිළිතුරට Tap කරන්න</p>
-        </div>
+        <div><h3 class="text-base font-extrabold text-indigo-800 flex items-center gap-2"><i data-lucide="layers" class="w-5 h-5"></i>කෙටි සටහන් (Flashcards)</h3><p class="text-[11px] text-slate-500">වමට/දකුණට Swipe කරන්න • පිළිතුරට Tap කරන්න</p></div>
         <span id="flashCounter" class="text-xs font-extrabold bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full tabular-nums">0 / 0</span>
       </div>
       <div id="flashDeckStage" class="w-full"></div>
       <div id="flashDeckControls" class="hidden flex justify-between items-center gap-3">
-        <button onclick="prevFlashcard()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark-surface border border-slate-200 text-xs font-extrabold text-slate-700 flex items-center justify-center gap-1"><i data-lucide="chevron-left" class="w-4 h-4"></i>පෙර</button>
+        <button onclick="prevFlashcard()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark-surface border text-xs font-extrabold text-slate-700 flex items-center justify-center gap-1"><i data-lucide="chevron-left" class="w-4 h-4"></i>පෙර</button>
         <button onclick="nextFlashcard()" class="flex-1 py-2.5 rounded-xl bg-indigo-700 text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow">ඊළඟ<i data-lucide="chevron-right" class="w-4 h-4"></i></button>
       </div>
     </div>
 
-    <!-- Student Tab 6: Videos & Notices -->
     <div id="studentVideosTab" class="hidden glass-card tab-panel rounded-3xl p-5 space-y-3.5">
       <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2"><i data-lucide="play-circle" class="w-5 h-5"></i>පාඩම් වීඩියෝ සහ නිවේදන</h3>
       <div id="studentHubList" class="space-y-3"></div>
     </div>
 
-    <!-- Student Tab 7: Daily Quiz Top 5 -->
     <div id="studentLeaderboardTab" class="hidden glass-card tab-panel rounded-3xl p-5 space-y-4">
       <div class="text-center"><h3 class="text-base font-extrabold text-slate-800">දිනපතා Quiz දක්ෂතම 5 දෙනා</h3><p id="leaderboardGradeLabel" class="text-xs text-slate-500"></p></div>
       <div id="leaderboardPodium" class="flex items-end justify-center gap-2 sm:gap-4 pt-4 pb-2"></div>
       <div id="leaderboardList" class="space-y-2"></div>
     </div>
 
-    <!-- Student Tab 8: Progress with Animated SVG Circular Progress Rings -->
     <div id="studentProgressTab" class="hidden glass-card tab-panel rounded-3xl p-5 space-y-4">
       <div class="gold-cert-preview rounded-3xl p-5 text-center space-y-3 text-slate-900">
         <div class="flex justify-between items-center text-[11px] font-bold">
@@ -557,53 +637,17 @@
           <p id="monthlyCertMonthLabel" class="text-xs font-bold text-amber-900 uppercase tracking-widest"></p>
           <p id="certPreviewStudentName" class="text-xl font-extrabold text-slate-900 mt-0.5" style="font-family: Georgia, serif;">STUDENT</p>
         </div>
-
-        <!-- Two Glowing Animated SVG Circular Progress Rings -->
         <div class="grid grid-cols-2 gap-3 py-1">
-          <div class="flex flex-col items-center">
-            <div class="relative w-24 h-24">
-              <svg class="w-full h-full" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="42" stroke="rgba(180,83,9,0.18)" stroke-width="8" fill="none" />
-                <circle id="ringQs" cx="50" cy="50" r="42" stroke="#d97706" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="ring-circle" />
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
-                <span id="ringQsText" class="text-sm font-extrabold text-slate-900">0/300</span>
-                <span class="text-[9px] font-bold text-amber-900">ප්‍රශ්න</span>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-col items-center">
-            <div class="relative w-24 h-24">
-              <svg class="w-full h-full" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="42" stroke="rgba(13,148,136,0.18)" stroke-width="8" fill="none" />
-                <circle id="ringAcc" cx="50" cy="50" r="42" stroke="#0d9488" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="ring-circle" />
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
-                <span id="ringAccText" class="text-sm font-extrabold text-slate-900">0%</span>
-                <span class="text-[9px] font-bold text-teal-800">අවශ්‍ය 80%+</span>
-              </div>
-            </div>
-          </div>
+          <div class="flex flex-col items-center"><div class="relative w-24 h-24"><svg class="w-full h-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="rgba(180,83,9,0.18)" stroke-width="8" fill="none" /><circle id="ringQs" cx="50" cy="50" r="42" stroke="#d97706" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="ring-circle" /></svg><div class="absolute inset-0 flex flex-col items-center justify-center tabular-nums"><span id="ringQsText" class="text-sm font-extrabold text-slate-900">0/300</span><span class="text-[9px] font-bold text-amber-900">ප්‍රශ්න</span></div></div></div>
+          <div class="flex flex-col items-center"><div class="relative w-24 h-24"><svg class="w-full h-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="rgba(13,148,136,0.18)" stroke-width="8" fill="none" /><circle id="ringAcc" cx="50" cy="50" r="42" stroke="#0d9488" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="ring-circle" /></svg><div class="absolute inset-0 flex flex-col items-center justify-center tabular-nums"><span id="ringAccText" class="text-sm font-extrabold text-slate-900">0%</span><span class="text-[9px] font-bold text-teal-800">අවශ්‍ය 80%+</span></div></div></div>
         </div>
-
         <div id="certReasonBox" class="p-2.5 rounded-xl bg-amber-950/10 text-amber-950 text-[11px] font-bold leading-relaxed"></div>
         <button id="downloadMonthlyCertBtn" onclick="downloadRealisticCertificate()" class="hidden w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs shadow-lg flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4"></i><span>මාසික සහතිකය Download කරන්න</span></button>
       </div>
 
-      <!-- Science Rank with Circular Progress Ring -->
       <div class="p-4 rounded-2xl bg-gradient-to-r from-blue-900 to-indigo-800 text-white shadow flex items-center justify-between gap-3">
-        <div>
-          <p class="text-[11px] opacity-80">ඔබේ විද්‍යාඥ මට්ටම</p>
-          <p id="rankTitle" class="text-lg font-extrabold">Lab Rookie</p>
-          <span id="rankPoints" class="inline-block mt-1 text-xs font-extrabold bg-white/15 px-2.5 py-0.5 rounded-lg tabular-nums">0 pts</span>
-        </div>
-        <div class="relative w-16 h-16 shrink-0">
-          <svg class="w-full h-full" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.2)" stroke-width="9" fill="none" />
-            <circle id="ringRank" cx="50" cy="50" r="40" stroke="#5eead4" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="251.32" stroke-dashoffset="251.32" class="ring-circle" />
-          </svg>
-          <div class="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold tabular-nums" id="ringRankPct">0%</div>
-        </div>
+        <div><p class="text-[11px] opacity-80">ඔබේ විද්‍යාඥ මට්ටම</p><p id="rankTitle" class="text-lg font-extrabold">Lab Rookie</p><span id="rankPoints" class="inline-block mt-1 text-xs font-extrabold bg-white/15 px-2.5 py-0.5 rounded-lg tabular-nums">0 pts</span></div>
+        <div class="relative w-16 h-16 shrink-0"><svg class="w-full h-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.2)" stroke-width="9" fill="none" /><circle id="ringRank" cx="50" cy="50" r="40" stroke="#5eead4" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="251.32" stroke-dashoffset="251.32" class="ring-circle" /></svg><div class="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold tabular-nums" id="ringRankPct">0%</div></div>
       </div>
 
       <div class="grid grid-cols-3 gap-2.5 text-center tabular-nums">
@@ -622,8 +666,9 @@
     </div>
   </section>
 
-  <!-- Fixed Mobile Bottom Navigation Bar -->
-  <nav id="mobileBottomNav" class="hidden sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-700 px-1 py-2 flex justify-around items-center shadow-2xl">
+  <!-- Fixed Mobile Bottom Navigation Bar with Sliding Indicator -->
+  <nav id="mobileBottomNav" class="hidden sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-700 pt-2.5 pb-2 flex justify-around items-center shadow-2xl">
+    <div id="bottomNavIndicator"></div>
     <button onclick="switchStudentTab('quiz')" id="bNavQuiz" class="bottom-nav-btn bottom-nav-active flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Quiz</span></button>
     <button onclick="switchStudentTab('monthly')" id="bNavMonthly" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500"><i data-lucide="trophy" class="w-5 h-5"></i><span>මාසික</span></button>
     <button onclick="switchStudentTab('lab')" id="bNavLab" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500"><i data-lucide="flask-conical" class="w-5 h-5"></i><span>Lab</span></button>
@@ -633,7 +678,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -650,8 +695,7 @@
     const QR_SYNC_URL = "https://script.google.com/macros/s/AKfycbyuUzbCL5fykhom-ukcEceU0QPAFIxMUkVFlqdNdypmKHZTlrtSJq_Mttrq07rnY5Ie/exec";
     const QR_SYNC_TOKEN = "CHANGE_THIS_SECRET_TOKEN";
     const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    const CERT_MIN_QUESTIONS = 300;
-    const CERT_MIN_ACCURACY = 80;
+    const CERT_MIN_QUESTIONS = 300, CERT_MIN_ACCURACY = 80;
     let GEMINI_API_KEY = localStorage.getItem('smart_science_gemini_key') || "";
 
     const app = initializeApp(firebaseConfig);
@@ -662,7 +706,8 @@
 
     const getSLDateObj = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }));
     const slNow = getSLDateObj();
-    const todayStr = `${slNow.getFullYear()}-${String(slNow.getMonth()+1).padStart(2,'0')}-${String(slNow.getDate()).padStart(2,'0')}`;
+    const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const todayStr = fmtDate(slNow);
     const currentMonthPrefix = `${slNow.getFullYear()}-${String(slNow.getMonth()+1).padStart(2,'0')}`;
     document.getElementById('todayDateLabel').innerText = `දිනය: ${todayStr}`;
     document.getElementById('monthlyCertMonthLabel').innerText = `${MONTHS[slNow.getMonth()]} ${slNow.getFullYear()}`;
@@ -670,7 +715,8 @@
     let currentQuestions = [], monthlyQuestions = [], flashDeck = [], flashIdx = 0, touchStartX = 0;
     let currentUser = null, isAdmin = false, todayAlreadySubmitted = false, monthlyAlreadySubmitted = false, quizActive = false, tabSwitchCount = 0;
     window.viewingStudentUid = null;
-    let adminStudentsCache = {}, pendingDeleteStudent = null, deferredPWA = null;
+    let adminStudentsCache = {}, pendingDeleteStudent = null, deferredPWA = null, lastTodayScore = 0, activeBroadcastId = null;
+    let bankEditState = { grade: "10", unused: [], used: [], listType: "unused", index: 0 };
     let currentStudentData = { name: "Student", grade: "10", photoURL: "", feeStatus: {}, attendance: {}, claimedMedal: null };
     let monthlyCertStats = { totalQ: 0, correct: 0, pct: 0, eligible: false };
     let pendingClaimRank = null, bannerInterval = null, countdownInterval = null;
@@ -681,40 +727,34 @@
     const getActiveUid = () => window.viewingStudentUid || (currentUser ? currentUser.uid : null);
     if (window.lucide) lucide.createIcons();
 
-    // 1.2s Branded Splash Screen Auto-Hide
-    setTimeout(() => {
-      const sp = document.getElementById('splashScreen');
-      if (sp) { sp.classList.add('splash-hide'); setTimeout(() => sp.remove(), 500); }
-    }, 1200);
+    // Splash Screen Image Sync (instant from cache, then hide after 1.2s)
+    const cachedAppIcon = localStorage.getItem('smart_science_app_icon');
+    if (cachedAppIcon) { document.getElementById('splashLogoImg').src = cachedAppIcon; document.getElementById('loginTeacherAvatar').src = cachedAppIcon; }
+    setTimeout(() => { const sp = document.getElementById('splashScreen'); if (sp) { sp.classList.add('splash-hide'); setTimeout(() => sp.remove(), 500); } }, 1200);
 
-    // Subtle Micro-Feedback: Haptics + Soft UI Chime
+    // Offline / Online Network Status
+    const updateOnlineStatus = () => {
+      const online = navigator.onLine;
+      document.getElementById('offlineBar').classList.toggle('hidden', online);
+      if (online && document.body.dataset.wasOffline === "1") { showToast("අන්තර්ජාල සම්බන්ධතාවය නැවත ස්ථාපිත විය.", "success"); document.body.dataset.wasOffline = "0"; }
+      if (!online) document.body.dataset.wasOffline = "1";
+    };
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
     window.triggerHaptic = (ms = 15) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
     window.playSoftChime = () => {
       if (!soundEnabled) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(660, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
-        g.gain.setValueAtTime(0.12, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
-        o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.22);
-      } catch (e) {}
+      try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(660, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14); g.gain.setValueAtTime(0.12, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.22); } catch (e) {}
     };
-    function updateSoundIcon() {
-      const btn = document.getElementById('soundToggleBtn');
-      if (btn) btn.innerHTML = soundEnabled ? '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i>' : '<i data-lucide="volume-x" class="w-3.5 h-3.5 text-rose-600"></i>';
-      if (window.lucide) lucide.createIcons();
-    }
+    function updateSoundIcon() { const btn = document.getElementById('soundToggleBtn'); if (btn) btn.innerHTML = soundEnabled ? '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i>' : '<i data-lucide="volume-x" class="w-3.5 h-3.5 text-rose-600"></i>'; if (window.lucide) lucide.createIcons(); }
     updateSoundIcon();
     window.toggleSound = () => { soundEnabled = !soundEnabled; localStorage.setItem('smart_science_sound', soundEnabled); updateSoundIcon(); showToast(soundEnabled ? "Sound On" : "Sound Muted", "info"); };
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPWA = e; document.getElementById('pwaInstallBtn').classList.remove('hidden'); });
-    window.installPWAApp = async () => {
-      if (!deferredPWA) return showToast("Browser menu එකෙන් 'Add to Home Screen' තෝරන්න.", "info");
-      deferredPWA.prompt(); const { outcome } = await deferredPWA.userChoice;
-      if (outcome === 'accepted') document.getElementById('pwaInstallBtn').classList.add('hidden');
-      deferredPWA = null;
-    };
+    window.installPWAApp = async () => { if (!deferredPWA) return showToast("Browser menu එකෙන් 'Add to Home Screen' තෝරන්න.", "info"); deferredPWA.prompt(); const { outcome } = await deferredPWA.userChoice; if (outcome === 'accepted') document.getElementById('pwaInstallBtn').classList.add('hidden'); deferredPWA = null; };
 
     window.showToast = (message, type = "info") => {
       const container = document.getElementById("toastContainer");
@@ -736,17 +776,8 @@
       }
     });
 
-    if (localStorage.getItem('smart_science_dark') === 'true') {
-      document.body.classList.add('dark-mode');
-      document.getElementById('darkModeBtn').innerHTML = '<i data-lucide="sun" class="w-3.5 h-3.5"></i><span>Light</span>';
-      if (window.lucide) lucide.createIcons();
-    }
-    window.toggleDarkMode = () => {
-      const d = document.body.classList.toggle('dark-mode');
-      localStorage.setItem('smart_science_dark', d);
-      document.getElementById('darkModeBtn').innerHTML = d ? '<i data-lucide="sun" class="w-3.5 h-3.5"></i><span>Light</span>' : '<i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Dark</span>';
-      if (window.lucide) lucide.createIcons();
-    };
+    if (localStorage.getItem('smart_science_dark') === 'true') { document.body.classList.add('dark-mode'); document.getElementById('darkModeBtn').innerHTML = '<i data-lucide="sun" class="w-3.5 h-3.5"></i><span>Light</span>'; if (window.lucide) lucide.createIcons(); }
+    window.toggleDarkMode = () => { const d = document.body.classList.toggle('dark-mode'); localStorage.setItem('smart_science_dark', d); document.getElementById('darkModeBtn').innerHTML = d ? '<i data-lucide="sun" class="w-3.5 h-3.5"></i><span>Light</span>' : '<i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Dark</span>'; if (window.lucide) lucide.createIcons(); };
 
     window.switchAuthMode = (mode) => {
       const isLog = mode === 'login';
@@ -756,16 +787,43 @@
       document.getElementById('authTabRegister').className = !isLog ? "py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white transition" : "py-2 rounded-lg text-xs font-bold text-slate-600 transition";
     };
 
+    // Continue with Google
+    window.loginWithGoogle = async () => {
+      showLoading(true, "Google ගිණුම සම්බන්ධ වෙමින්...");
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (e) { showToast("Google Sign-In අසාර්ථකයි: " + (e.message || ""), "error"); }
+      finally { showLoading(false); }
+    };
+
+    window.submitGoogleRegistration = async () => {
+      if (!currentUser) return;
+      const name = document.getElementById('gReqName').value.trim(), grade = document.getElementById('gReqGrade').value, phone = document.getElementById('gReqPhone').value.trim();
+      if (!name) return showToast("ඔබේ සම්පූර්ණ නම ඇතුළත් කරන්න.", "warning");
+      showLoading(true, "ඉල්ලීම යවමින්...");
+      try {
+        await setDoc(doc(db, "registration_requests", currentUser.uid), {
+          uid: currentUser.uid, isGoogle: true, name, grade, phone,
+          email: (currentUser.email || "").toLowerCase(), photoURL: currentUser.photoURL || "",
+          status: "pending", createdAt: Date.now()
+        });
+        document.getElementById('googleProfileForm').classList.add('hidden');
+        document.getElementById('googlePendingBox').classList.remove('hidden');
+        showToast("ලියාපදිංචි ඉල්ලීම සාර්ථකව යැව්වා!", "success");
+        if (window.lucide) lucide.createIcons();
+      } catch (e) { showToast("ඉල්ලීම යැවීම අසාර්ථකයි.", "error"); } finally { showLoading(false); }
+    };
+
     window.submitRegistrationRequest = async () => {
       const name = document.getElementById('reqName').value.trim(), grade = document.getElementById('reqGrade').value;
       const phone = document.getElementById('reqPhone').value.trim(), email = document.getElementById('reqEmail').value.trim().toLowerCase(), password = document.getElementById('reqPass').value.trim();
       if (!name || !email || password.length < 6) return showToast("නම, Email සහ අකුරු 6+ Password ඇතුළත් කරන්න.", "warning");
       showLoading(true, "ලියාපදිංචි ඉල්ලීම යවමින්...");
       try {
-        await addDoc(collection(db, "registration_requests"), { name, grade, phone, email, password, status: "pending", createdAt: Date.now() });
+        await addDoc(collection(db, "registration_requests"), { isGoogle: false, name, grade, phone, email, password, status: "pending", createdAt: Date.now() });
         showToast("ඉල්ලීම යැව්වා! ගුරුවරයා අනුමත කළ පසු ලොග් විය හැක.", "success");
-        ['reqName','reqPhone','reqEmail','reqPass'].forEach(id => document.getElementById(id).value = "");
-        switchAuthMode('login');
+        ['reqName','reqPhone','reqEmail','reqPass'].forEach(id => document.getElementById(id).value = ""); switchAuthMode('login');
       } catch (e) { showToast("ඉල්ලීම යැවීම අසාර්ථකයි.", "error"); } finally { showLoading(false); }
     };
 
@@ -775,7 +833,11 @@
         if (snap.exists()) {
           const d = snap.data();
           if (d.loginBgURL) document.getElementById('loginTeacherBg').style.backgroundImage = `url('${d.loginBgURL}')`;
-          if (d.photoURL) document.getElementById('loginTeacherAvatar').src = d.photoURL;
+          if (d.photoURL) {
+            localStorage.setItem('smart_science_app_icon', d.photoURL);
+            document.getElementById('loginTeacherAvatar').src = d.photoURL;
+            const spImg = document.getElementById('splashLogoImg'); if (spImg) spImg.src = d.photoURL;
+          }
         }
       } catch (e) {}
     }
@@ -783,85 +845,73 @@
 
     function playVictorySound() {
       if (!soundEnabled) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = 'triangle'; o.frequency.setValueAtTime(f, ctx.currentTime + i*0.12);
-          g.gain.setValueAtTime(0.18, ctx.currentTime + i*0.12); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.12 + 0.35);
-          o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i*0.12); o.stop(ctx.currentTime + i*0.12 + 0.35);
-        });
-      } catch (e) {}
+      try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, ctx.currentTime + i*0.12); g.gain.setValueAtTime(0.18, ctx.currentTime + i*0.12); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.12 + 0.35); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i*0.12); o.stop(ctx.currentTime + i*0.12 + 0.35); }); } catch (e) {}
     }
-
     function speakEnglishGreeting(name) {
-      if (!soundEnabled || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const go = () => {
-        const voices = window.speechSynthesis.getVoices();
-        const enVoice = voices.find(v => /google us english|natural|daniel|samantha/i.test(v.name)) || voices.find(v => v.lang?.startsWith('en'));
-        const u = new SpeechSynthesisUtterance(`Hello ${name}! Welcome to Smart Science! Let's do your best today.`);
-        if (enVoice) u.voice = enVoice;
-        u.lang = 'en-US'; u.rate = 0.98; u.pitch = 1.02;
-        window.speechSynthesis.speak(u);
-      };
+      if (!soundEnabled || !('speechSynthesis' in window)) return; window.speechSynthesis.cancel();
+      const go = () => { const voices = window.speechSynthesis.getVoices(), enVoice = voices.find(v => /google us english|natural|daniel|samantha/i.test(v.name)) || voices.find(v => v.lang?.startsWith('en')); const u = new SpeechSynthesisUtterance(`Hello ${name}! Welcome to Smart Science! Let's do your best today.`); if (enVoice) u.voice = enVoice; u.lang = 'en-US'; u.rate = 0.98; window.speechSynthesis.speak(u); };
       if (window.speechSynthesis.getVoices().length) go(); else window.speechSynthesis.onvoiceschanged = go;
     }
-
     function trigger3DAssistant(name) {
       const w = document.getElementById('aiAssistantWrap'), b = document.getElementById('aiSpeechBubble');
-      document.getElementById('aiSpeechText').innerText = `Hello, ${name}`;
-      w.classList.remove('ai-stage-hidden', 'ai-stage-docked'); w.classList.add('ai-stage-hero'); b.classList.remove('hidden');
-      speakEnglishGreeting(name);
+      document.getElementById('aiSpeechText').innerText = `Hello, ${name}`; w.classList.remove('ai-stage-hidden', 'ai-stage-docked'); w.classList.add('ai-stage-hero'); b.classList.remove('hidden'); speakEnglishGreeting(name);
       setTimeout(() => { w.classList.remove('ai-stage-hero'); w.classList.add('ai-stage-docked'); setTimeout(() => b.classList.add('hidden'), 1200); }, 3800);
     }
     window.replayAssistantGreeting = () => { if (!isAdmin && currentUser) trigger3DAssistant(currentStudentData.name); };
 
     window.showLoading = (show, text = "කරුණාකර රැඳී සිටින්න...", pct = null) => {
-      document.getElementById('loadingText').innerText = text;
-      document.getElementById('loading').classList.toggle('hidden', !show);
-      const w = document.getElementById('batchProgressWrap');
-      if (pct !== null && show) { w.classList.remove('hidden'); document.getElementById('batchProgressBar').style.width = `${pct}%`; } else w.classList.add('hidden');
+      document.getElementById('loadingText').innerText = text; document.getElementById('loading').classList.toggle('hidden', !show);
+      const w = document.getElementById('batchProgressWrap'); if (pct !== null && show) { w.classList.remove('hidden'); document.getElementById('batchProgressBar').style.width = `${pct}%`; } else w.classList.add('hidden');
     };
     window.toggleNotifPanel = () => { document.getElementById('notifPanel').classList.toggle('hidden'); document.getElementById('notifDot').classList.add('hidden'); };
+
+    // Urgent Broadcast Functions
+    window.publishUrgentBroadcast = async () => {
+      const grade = document.getElementById('bcGrade').value, title = document.getElementById('bcTitle').value.trim(), message = document.getElementById('bcMessage').value.trim();
+      if (!title || !message) return showToast("මාතෘකාව සහ නිවේදනය ඇතුළත් කරන්න.", "warning");
+      await setDoc(doc(db, "urgent_broadcasts", "active"), { id: String(Date.now()), grade, title, message, active: true, timestamp: Date.now() });
+      showToast("හදිසි නිවේදන Popup එක Publish කළා!", "success"); document.getElementById('bcTitle').value = ""; document.getElementById('bcMessage').value = "";
+    };
+    window.clearUrgentBroadcast = async () => { await setDoc(doc(db, "urgent_broadcasts", "active"), { active: false }, { merge: true }); showToast("Broadcast Popup ඉවත් කළා.", "info"); };
+    async function checkUrgentBroadcast(grade) {
+      try {
+        const snap = await getDoc(doc(db, "urgent_broadcasts", "active"));
+        if (!snap.exists()) return;
+        const b = snap.data();
+        if (!b.active || (b.grade !== 'all' && String(b.grade) !== String(grade))) return;
+        if (localStorage.getItem('smart_science_seen_bc') === String(b.id)) return;
+        activeBroadcastId = String(b.id);
+        document.getElementById('broadcastModalTitle').innerText = b.title;
+        document.getElementById('broadcastModalMsg').innerText = b.message;
+        document.getElementById('broadcastModal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      } catch (e) {}
+    }
+    window.dismissBroadcast = () => { if (activeBroadcastId) localStorage.setItem('smart_science_seen_bc', activeBroadcastId); document.getElementById('broadcastModal').classList.add('hidden'); };
 
     async function loadStudentBanners() {
       clearInterval(bannerInterval);
       const wrap = document.getElementById('studentBannerWrap'), track = document.getElementById('bannerTrack'), dots = document.getElementById('bannerDots');
       try {
-        const snap = await getDocs(collection(db, "class_banners"));
-        const banners = snap.docs.map(d => d.data()).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
+        const snap = await getDocs(collection(db, "class_banners")), banners = snap.docs.map(d => d.data()).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
         if (!banners.length) { wrap.classList.add('hidden'); return; }
         wrap.classList.remove('hidden');
         track.innerHTML = banners.map(b => `<div class="banner-slide"><img src="${b.imageURL}" class="w-full h-40 sm:h-52 object-cover" />${b.caption ? `<div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/85 to-transparent p-3 pt-8 text-white text-xs font-bold">${b.caption}</div>` : ''}</div>`).join('');
         dots.innerHTML = banners.map((_, i) => `<span class="w-2 h-2 rounded-full ${i===0?'bg-white':'bg-white/40'} transition-all"></span>`).join('');
-        let idx = 0;
-        if (banners.length > 1) {
-          bannerInterval = setInterval(() => {
-            idx = (idx + 1) % banners.length; track.style.transform = `translateX(-${idx * 100}%)`;
-            Array.from(dots.children).forEach((d, di) => d.className = `w-2 h-2 rounded-full ${di===idx?'bg-white scale-110':'bg-white/40'} transition-all`);
-          }, 4200);
-        }
+        let idx = 0; if (banners.length > 1) { bannerInterval = setInterval(() => { idx = (idx + 1) % banners.length; track.style.transform = `translateX(-${idx * 100}%)`; Array.from(dots.children).forEach((d, di) => d.className = `w-2 h-2 rounded-full ${di===idx?'bg-white scale-110':'bg-white/40'} transition-all`); }, 4200); }
       } catch (e) { wrap.classList.add('hidden'); }
     }
 
     async function loadExamCountdown(grade) {
-      clearInterval(countdownInterval);
-      const card = document.getElementById('examCountdownCard');
+      clearInterval(countdownInterval); const card = document.getElementById('examCountdownCard');
       try {
         let snap = await getDoc(doc(db, "exam_countdowns", `grade_${grade}`));
         if (!snap.exists()) snap = await getDoc(doc(db, "exam_countdowns", "grade_all"));
         if (!snap.exists() || !snap.data().date) { card.classList.add('hidden'); return; }
         const { title, date } = snap.data(), target = new Date(`${date}T08:30:00+05:30`).getTime();
         if (target <= Date.now()) { card.classList.add('hidden'); return; }
-        document.getElementById('examCountdownTitle').innerText = `${title} (${date})`;
-        card.classList.remove('hidden');
-        const tick = () => {
-          const diff = Math.max(0, target - Date.now());
-          document.getElementById('cdDays').innerText = String(Math.floor(diff / 86400000)).padStart(2,'0');
-          document.getElementById('cdHours').innerText = String(Math.floor((diff % 86400000) / 3600000)).padStart(2,'0');
-          document.getElementById('cdMins').innerText = String(Math.floor((diff % 3600000) / 60000)).padStart(2,'0');
-        };
+        document.getElementById('examCountdownTitle').innerText = `${title} (${date})`; card.classList.remove('hidden');
+        const tick = () => { const diff = Math.max(0, target - Date.now()); document.getElementById('cdDays').innerText = String(Math.floor(diff / 86400000)).padStart(2,'0'); document.getElementById('cdHours').innerText = String(Math.floor((diff % 86400000) / 3600000)).padStart(2,'0'); document.getElementById('cdMins').innerText = String(Math.floor((diff % 3600000) / 60000)).padStart(2,'0'); };
         tick(); countdownInterval = setInterval(tick, 30000);
       } catch (e) { card.classList.add('hidden'); }
     }
@@ -902,7 +952,7 @@
           }; r.onerror = rej; r.readAsDataURL(file);
         });
         if (type === 'loginBg' && isAdmin) { await setDoc(doc(db, "admin_profile", "main"), { loginBgURL: b64 }, { merge: true }); document.getElementById('loginTeacherBg').style.backgroundImage = `url('${b64}')`; }
-        else if (isAdmin) { await setDoc(doc(db, "admin_profile", "main"), { photoURL: b64 }, { merge: true }); document.getElementById('loginTeacherAvatar').src = b64; }
+        else if (isAdmin) { await setDoc(doc(db, "admin_profile", "main"), { photoURL: b64 }, { merge: true }); localStorage.setItem('smart_science_app_icon', b64); document.getElementById('loginTeacherAvatar').src = b64; }
         else { await setDoc(doc(db, "students", currentUser.uid), { photoURL: b64 }, { merge: true }); currentStudentData.photoURL = b64; document.getElementById('studentHeroAvatar').src = b64; }
         showToast("Photo එක සාර්ථකව Update කළා.", "success");
       } catch (e) { showToast("Photo upload අසාර්ථකයි.", "error"); } finally { showLoading(false); ev.target.value = ""; }
@@ -922,9 +972,12 @@
 
     window.switchStudentTab = (tab) => {
       triggerHaptic(10);
-      const map = { quiz:['studentQuizTab','stuTabQuiz','bNavQuiz'], monthly:['studentMonthlyTab','stuTabMonthly','bNavMonthly'], lab:['studentLabTab','stuTabLab','bNavLab'], mistakes:['studentMistakesTab','stuTabMistakes', null], flashcards:['studentFlashcardsTab','stuTabFlash', null], videos:['studentVideosTab','stuTabVideos', null], leaderboard:['studentLeaderboardTab','stuTabLead','bNavLead'], progress:['studentProgressTab','stuTabProg','bNavProg'] };
+      const map = { quiz:['studentQuizTab','stuTabQuiz','bNavQuiz', 0], monthly:['studentMonthlyTab','stuTabMonthly','bNavMonthly', 1], lab:['studentLabTab','stuTabLab','bNavLab', 2], mistakes:['studentMistakesTab','stuTabMistakes', null, null], flashcards:['studentFlashcardsTab','stuTabFlash', null, null], videos:['studentVideosTab','stuTabVideos', null, null], leaderboard:['studentLeaderboardTab','stuTabLead','bNavLead', 3], progress:['studentProgressTab','stuTabProg','bNavProg', 4] };
       Object.values(map).forEach(([sec, btn, bNav]) => { document.getElementById(sec).classList.add('hidden'); document.getElementById(btn).classList.remove('nav-3d-active'); if (bNav) document.getElementById(bNav).classList.remove('bottom-nav-active'); });
-      const [tSec, tBtn, tBNav] = map[tab]; document.getElementById(tSec).classList.remove('hidden'); document.getElementById(tBtn).classList.add('nav-3d-active'); if (tBNav) document.getElementById(tBNav).classList.add('bottom-nav-active');
+      const [tSec, tBtn, tBNav, slideIdx] = map[tab]; document.getElementById(tSec).classList.remove('hidden'); document.getElementById(tBtn).classList.add('nav-3d-active');
+      const ind = document.getElementById('bottomNavIndicator');
+      if (tBNav) { document.getElementById(tBNav).classList.add('bottom-nav-active'); if (ind && slideIdx !== null) { ind.style.opacity = "1"; ind.style.transform = `translateX(${slideIdx * 100}%)`; } }
+      else if (ind) { ind.style.opacity = "0"; }
       if (tab==='quiz') loadTodayQuiz(); if (tab==='monthly') loadMonthlyTestAndLeaderboard(); if (tab==='lab') loadStudentSims(); if (tab==='mistakes') loadMistakeBank(); if (tab==='flashcards') loadFlashcards(); if (tab==='videos') loadStudentHub(); if (tab==='leaderboard') loadLeaderboard(); if (tab==='progress') loadStudentProgress();
       if (window.lucide) lucide.createIcons();
     };
@@ -940,8 +993,7 @@
     window.saveExamCountdown = async () => {
       const g = document.getElementById('examGrade').value, date = document.getElementById('examDate').value, title = document.getElementById('examTitle').value.trim();
       if (!date || !title) return showToast("විභාගයේ නම සහ දිනය ඇතුළත් කරන්න.", "warning");
-      await setDoc(doc(db, "exam_countdowns", `grade_${g}`), { grade: g, title, date, updatedAt: Date.now() });
-      showToast("Exam Countdown සාර්ථකව Save කළා.", "success");
+      await setDoc(doc(db, "exam_countdowns", `grade_${g}`), { grade: g, title, date, updatedAt: Date.now() }); showToast("Exam Countdown සාර්ථකව Save කළා.", "success");
     };
 
     window.uploadClassBanner = async () => {
@@ -949,21 +1001,9 @@
       if (!file) return showToast("Banner Photo එකක් තෝරන්න.", "warning");
       showLoading(true, "Banner Upload වෙමින්...");
       try {
-        const b64 = await new Promise((res, rej) => {
-          const r = new FileReader();
-          r.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-              const c = document.createElement('canvas'), s = Math.min(1, 640 / img.width);
-              c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-              res(c.toDataURL('image/jpeg', 0.6));
-            }; img.onerror = () => rej(new Error("Image load failed")); img.src = e.target.result;
-          }; r.onerror = () => rej(new Error("File read failed")); r.readAsDataURL(file);
-        });
+        const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = (e) => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'), s = Math.min(1, 640 / img.width); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.6)); }; img.onerror = () => rej(new Error("Image load failed")); img.src = e.target.result; }; r.onerror = () => rej(new Error("File read failed")); r.readAsDataURL(file); });
         await addDoc(collection(db, "class_banners"), { imageURL: b64, caption, timestamp: Date.now() });
-        showToast("Banner එක සාර්ථකව Publish කළා!", "success");
-        document.getElementById('bannerCaption').value = ""; document.getElementById('bannerImageFile').value = ""; loadAdminBanners();
+        showToast("Banner එක සාර්ථකව Publish කළා!", "success"); document.getElementById('bannerCaption').value = ""; document.getElementById('bannerImageFile').value = ""; loadAdminBanners();
       } catch (e) { showToast("Upload දෝෂය: " + (e.message || e), "error"); } finally { showLoading(false); }
     };
 
@@ -977,8 +1017,7 @@
     window.addSimulation = async () => {
       const grade = document.getElementById('simGrade').value, title = document.getElementById('simTitle').value.trim(), url = document.getElementById('simUrl').value.trim();
       if (!title || !url) return showToast("Simulation නම සහ Embed URL ඇතුළත් කරන්න.", "warning");
-      await addDoc(collection(db, "simulations"), { grade: String(grade), title, url, timestamp: Date.now() });
-      showToast("Simulation එකතු කළා.", "success"); document.getElementById('simTitle').value = ""; document.getElementById('simUrl').value = ""; loadAdminSims();
+      await addDoc(collection(db, "simulations"), { grade: String(grade), title, url, timestamp: Date.now() }); showToast("Simulation එකතු කළා.", "success"); document.getElementById('simTitle').value = ""; document.getElementById('simUrl').value = ""; loadAdminSims();
     };
     window.loadAdminSims = async () => {
       const box = document.getElementById('adminSimsList'), snap = await getDocs(collection(db, "simulations"));
@@ -996,14 +1035,63 @@
       } catch (e) { list.innerHTML = `<p class="text-xs text-center text-rose-500">Simulations ලබාගැනීම අසාර්ථකයි.</p>`; }
     }
 
+    // ADMIN CONTENT BANK WITH EDIT & DELETE
     window.loadAdminContentBank = async () => {
       const g = document.getElementById('adminBankGrade').value, sum = document.getElementById('adminBankSummary'), fBox = document.getElementById('adminBankFlashcards'), qBox = document.getElementById('adminBankQuestions');
       qBox.innerHTML = skeletonCards(2); fBox.innerHTML = skeletonCards(1);
       const [bSnap, fSnap] = await Promise.all([getDoc(doc(db, "question_banks", `grade_${g}`)), getDoc(doc(db, "flashcards", `grade_${g}`))]);
-      const un = bSnap.exists() ? (bSnap.data().unusedQuestions || []) : [], us = bSnap.exists() ? (bSnap.data().usedQuestions || []) : [], cards = fSnap.exists() ? (fSnap.data().cards || []) : [], allQs = [...un, ...us];
-      sum.innerHTML = `<div class="chart-3d-card rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">මුළු ප්‍රශ්න</p><p class="text-lg font-extrabold text-indigo-700">${allQs.length}</p></div><div class="chart-3d-card rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">භාවිතා නොකළ</p><p class="text-lg font-extrabold text-teal-700">${un.length}</p></div><div class="chart-3d-card rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">කෙටි සටහන්</p><p class="text-lg font-extrabold text-amber-700">${cards.length}</p></div>`;
+      const un = bSnap.exists() ? (bSnap.data().unusedQuestions || []) : [], us = bSnap.exists() ? (bSnap.data().usedQuestions || []) : [], cards = fSnap.exists() ? (fSnap.data().cards || []) : [];
+      bankEditState = { grade: g, unused: un, used: us, listType: "unused", index: 0 };
+      const tagged = [...un.map((q, idx) => ({ q, t: 'unused', idx })), ...us.map((q, idx) => ({ q, t: 'used', idx }))];
+      sum.innerHTML = `<div class="chart-3d-card rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">මුළු ප්‍රශ්න</p><p class="text-lg font-extrabold text-indigo-700">${tagged.length}</p></div><div class="chart-3d-card rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">භාවිතා නොකළ</p><p class="text-lg font-extrabold text-teal-700">${un.length}</p></div><div class="chart-3d-card rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">කෙටි සටහන්</p><p class="text-lg font-extrabold text-amber-700">${cards.length}</p></div>`;
       fBox.innerHTML = !cards.length ? `<p class="text-slate-400">කෙටි සටහන් නැත.</p>` : cards.map((c, i) => `<div class="p-2.5 rounded-xl bg-indigo-50/70 dark-surface border border-indigo-200"><p class="font-bold text-indigo-900">${i+1}. ${c.front}</p><p class="text-slate-600 mt-0.5">${c.back}</p></div>`).join('');
-      qBox.innerHTML = !allQs.length ? `<p class="text-slate-400">ප්‍රශ්න නැත.</p>` : allQs.map((q, i) => `<div class="p-3 rounded-xl bg-white dark-surface border border-slate-200"><p class="font-bold">${i+1}. ${q.question}</p><p class="text-teal-700 font-semibold mt-1">නිවැරදි පිළිතුර: ${q.options?.[q.answerIndex] || '-'}</p></div>`).join('');
+      qBox.innerHTML = !tagged.length ? `<p class="text-slate-400">ප්‍රශ්න නැත.</p>` : tagged.map((item, i) => `
+        <div class="p-3 rounded-xl bg-white dark-surface border border-slate-200 space-y-1.5">
+          <div class="flex justify-between items-start gap-2">
+            <p class="font-bold flex-1">${i+1}. ${item.q.question}</p>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="openEditQuestionModal('${item.t}', ${item.idx})" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-[10px]">Edit</button>
+              <button onclick="deleteBankQuestion('${item.t}', ${item.idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button>
+            </div>
+          </div>
+          <p class="text-teal-700 font-semibold">නිවැරදි පිළිතුර: ${item.q.options?.[item.q.answerIndex] || '-'}</p>
+        </div>`).join('');
+    };
+
+    window.openEditQuestionModal = (listType, idx) => {
+      bankEditState.listType = listType; bankEditState.index = idx;
+      const q = (listType === 'unused' ? bankEditState.unused : bankEditState.used)[idx]; if (!q) return;
+      document.getElementById('editQText').value = q.question || "";
+      for (let i = 0; i < 4; i++) document.getElementById(`editQOpt${i}`).value = q.options?.[i] || "";
+      document.getElementById('editQAnsIdx').value = String(q.answerIndex ?? 0);
+      document.getElementById('editQExp').value = q.explanation || "";
+      document.getElementById('editQuestionModal').classList.remove('hidden');
+    };
+    window.closeEditQuestionModal = () => document.getElementById('editQuestionModal').classList.add('hidden');
+    window.saveEditedQuestion = async () => {
+      const updated = {
+        question: document.getElementById('editQText').value.trim(),
+        options: [0,1,2,3].map(i => document.getElementById(`editQOpt${i}`).value.trim()),
+        answerIndex: parseInt(document.getElementById('editQAnsIdx').value, 10) || 0,
+        explanation: document.getElementById('editQExp').value.trim()
+      };
+      if (!updated.question || updated.options.some(o => !o)) return showToast("ප්‍රශ්නය සහ පිළිතුරු 4ම පුරවන්න.", "warning");
+      if (bankEditState.listType === 'unused') bankEditState.unused[bankEditState.index] = updated; else bankEditState.used[bankEditState.index] = updated;
+      await setDoc(doc(db, "question_banks", `grade_${bankEditState.grade}`), { grade: bankEditState.grade, unusedQuestions: bankEditState.unused, usedQuestions: bankEditState.used, updatedAt: todayStr }, { merge: true });
+      closeEditQuestionModal(); showToast("ප්‍රශ්නය සාර්ථකව යාවත්කාලීන කළා!", "success"); loadAdminContentBank();
+    };
+    window.deleteBankQuestion = async (listType, idx) => {
+      if (!confirm("මෙම ප්‍රශ්නය ගබඩාවෙන් මකා දැමීමට අවශ්‍යද?")) return;
+      if (listType === 'unused') bankEditState.unused.splice(idx, 1); else bankEditState.used.splice(idx, 1);
+      await setDoc(doc(db, "question_banks", `grade_${bankEditState.grade}`), { grade: bankEditState.grade, unusedQuestions: bankEditState.unused, usedQuestions: bankEditState.used, updatedAt: todayStr }, { merge: true });
+      showToast("ප්‍රශ්නය ඉවත් කළා.", "info"); loadAdminContentBank();
+    };
+
+    window.editStudentName = async (uid, currentName) => {
+      const newName = prompt("ශිෂ්‍යයාගේ අලුත් නම ඇතුළත් කරන්න:", currentName);
+      if (!newName || !newName.trim() || newName.trim() === currentName) return;
+      await setDoc(doc(db, "students", uid), { name: newName.trim() }, { merge: true });
+      showToast("ශිෂ්‍යයාගේ නම වෙනස් කළා!", "success"); loadManageStudents();
     };
 
     window.openDeleteModal = (uid, name) => { pendingDeleteStudent = { uid, name }; document.getElementById('deleteModalText').innerText = `"${name}" ගේ දත්ත පද්ධතියෙන් ස්ථිරවම ඉවත් කිරීමට අවශ්‍ය බව තහවුරු කරන්න.`; document.getElementById('deleteConfirmModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); };
@@ -1012,11 +1100,11 @@
     window.sendResetEmail = async (email) => { if (!email) return showToast("Email ලිපිනයක් නොමැත.", "warning"); try { await sendPasswordResetEmail(auth, email); showToast(`Password Reset Email එක ${email} වෙත යැව්වා.`, "success"); } catch (e) { showToast("Reset Email යැවීම අසාර්ථකයි.", "error"); } };
 
     function renderProfileMedal() {
-      const m = currentStudentData.claimedMedal, wrap = document.getElementById('profileMedalWrap');
+      const m = currentStudentData.claimedMedal, wrap = document.getElementById('profileMedalWrap'), pill = document.getElementById('profileMedalPill');
       if (m && m.month === currentMonthPrefix) {
         const cls = m.rank === 1 ? 'medal-gold' : (m.rank === 2 ? 'medal-silver' : 'medal-bronze');
-        const txt = m.rank === 1 ? 'රන් පදක්කම (1st Place - මාසික පරීක්ෂණය)' : (m.rank === 2 ? 'රිදී පදක්කම (2nd Place - මාසික පරීක්ෂණය)' : 'ලෝකඩ පදක්කම (3rd Place - මාසික පරීක්ෂණය)');
-        wrap.className = `mt-3 px-4 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${cls}`;
+        const txt = m.rank === 1 ? 'රන් පදක්කම (1st Place)' : (m.rank === 2 ? 'රිදී පදක්කම (2nd Place)' : 'ලෝකඩ පදක්කම (3rd Place)');
+        pill.className = `px-4 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${cls}`;
         document.getElementById('profileMedalText').innerText = txt; wrap.classList.remove('hidden');
       } else wrap.classList.add('hidden');
       if (window.lucide) lucide.createIcons();
@@ -1029,50 +1117,56 @@
       return { title: "Lab Rookie", pct: Math.round((pts/50)*100) };
     }
 
+    function render7DayStreakCalendar(doneDatesSet) {
+      const labels = ["සඳු","අඟ","බදා","බ්‍රහ","සිකු","සෙන","ඉරි"];
+      const now = getSLDateObj(), day = now.getDay(), diffToMon = (day === 0 ? -6 : 1 - day);
+      const mon = new Date(now); mon.setDate(now.getDate() + diffToMon);
+      let html = "";
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mon); d.setDate(mon.getDate() + i);
+        const ds = fmtDate(d), isDone = doneDatesSet.has(ds), isToday = ds === todayStr;
+        html += `<div class="flex flex-col items-center gap-1">
+          <span class="text-[10px] font-bold ${isToday ? 'text-indigo-700' : 'text-slate-500'}">${labels[i]}</span>
+          <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold transition ${isDone ? 'bg-emerald-500 text-white shadow' : (isToday ? 'border-2 border-indigo-500 text-indigo-700 bg-indigo-50' : 'bg-slate-200/70 dark:bg-slate-700 text-slate-400')}">${isDone ? '✓' : d.getDate()}</div>
+        </div>`;
+      }
+      document.getElementById('weekStreakCalendar').innerHTML = html;
+    }
+
     async function loadStreakRankAndMonthly(uid) {
       try {
         const snap = await getDocs(query(collection(db, "results"), where("uid", "==", uid)));
         const docs = snap.docs.map(d => d.data());
-        const dates = [...new Set(docs.map(d => d.date))].sort().reverse();
+        const doneSet = new Set(docs.map(d => d.date));
+        render7DayStreakCalendar(doneSet);
+        const dates = [...doneSet].sort().reverse();
         let streak = 0, cd = getSLDateObj();
-        const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        if (!dates.includes(fmt(cd))) cd.setDate(cd.getDate()-1);
-        while (dates.includes(fmt(cd))) { streak++; cd.setDate(cd.getDate()-1); }
+        if (!dates.includes(fmtDate(cd))) cd.setDate(cd.getDate()-1);
+        while (dates.includes(fmtDate(cd))) { streak++; cd.setDate(cd.getDate()-1); }
         document.getElementById('streakBadge').innerHTML = `<i data-lucide="flame" class="w-3.5 h-3.5"></i>දින ${streak} ක්`;
 
         const totalPts = docs.reduce((a, b) => a + (b.score || 0), 0), rk = getScienceRank(totalPts);
         document.getElementById('rankMiniBadge').innerHTML = `<i data-lucide="shield" class="w-3.5 h-3.5"></i>${rk.title}`;
-        document.getElementById('rankTitle').innerText = rk.title;
-        document.getElementById('rankPoints').innerText = `${totalPts} pts`;
-        // Animate Rank Circular Ring (circumference = 251.32)
+        document.getElementById('rankTitle').innerText = rk.title; document.getElementById('rankPoints').innerText = `${totalPts} pts`;
         document.getElementById('ringRank').style.strokeDashoffset = 251.32 * (1 - rk.pct / 100);
         document.getElementById('ringRankPct').innerText = `${rk.pct}%`;
 
-        // Certificate Rings (circumference = 263.89)
         const monthDocs = docs.filter(d => String(d.date || '').startsWith(currentMonthPrefix));
-        const mCorrect = monthDocs.reduce((a, b) => a + (b.score || 0), 0);
-        const mTotal = monthDocs.reduce((a, b) => a + (b.total || 10), 0);
-        const mPct = mTotal > 0 ? Math.round((mCorrect / mTotal) * 100) : 0;
-        const eligible = mTotal >= CERT_MIN_QUESTIONS && mPct >= CERT_MIN_ACCURACY;
+        const mCorrect = monthDocs.reduce((a, b) => a + (b.score || 0), 0), mTotal = monthDocs.reduce((a, b) => a + (b.total || 10), 0);
+        const mPct = mTotal > 0 ? Math.round((mCorrect / mTotal) * 100) : 0, eligible = mTotal >= CERT_MIN_QUESTIONS && mPct >= CERT_MIN_ACCURACY;
         monthlyCertStats = { totalQ: mTotal, correct: mCorrect, pct: mPct, eligible };
 
         document.getElementById('certPreviewStudentName').innerText = (currentStudentData.name || 'STUDENT').toUpperCase();
-        document.getElementById('ringQsText').innerText = `${mTotal}/${CERT_MIN_QUESTIONS}`;
-        document.getElementById('ringAccText').innerText = `${mPct}%`;
+        document.getElementById('ringQsText').innerText = `${mTotal}/${CERT_MIN_QUESTIONS}`; document.getElementById('ringAccText').innerText = `${mPct}%`;
         document.getElementById('ringQs').style.strokeDashoffset = 263.89 * (1 - Math.min(1, mTotal / CERT_MIN_QUESTIONS));
         document.getElementById('ringAcc').style.strokeDashoffset = 263.89 * (1 - Math.min(1, mPct / 100));
 
         const badge = document.getElementById('monthlyCertStatusBadge'), reasonBox = document.getElementById('certReasonBox');
-        if (eligible) {
-          badge.innerText = "සුදුසුකම් සපුරා ඇත"; badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-700 text-white";
-          reasonBox.classList.add('hidden'); document.getElementById('downloadMonthlyCertBtn').classList.remove('hidden');
-        } else {
+        if (eligible) { badge.innerText = "සුදුසුකම් සපුරා ඇත"; badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-700 text-white"; reasonBox.classList.add('hidden'); document.getElementById('downloadMonthlyCertBtn').classList.remove('hidden'); }
+        else {
           badge.innerText = "තවම ලබාගත නොහැක"; badge.className = "px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300";
-          const reasons = [];
-          if (mTotal < CERT_MIN_QUESTIONS) reasons.push(`තව ප්‍රශ්න ${CERT_MIN_QUESTIONS - mTotal} ක් සම්පූර්ණ කළ යුතුයි (අවම ${CERT_MIN_QUESTIONS}).`);
-          if (mPct < CERT_MIN_ACCURACY) reasons.push(`නිරවද්‍යතාවය ${CERT_MIN_ACCURACY}%+ විය යුතුයි (දැනට ${mPct}%).`);
-          reasonBox.innerText = "සහතිකය ලබාගැනීමට: " + reasons.join(" ");
-          reasonBox.classList.remove('hidden'); document.getElementById('downloadMonthlyCertBtn').classList.add('hidden');
+          const reasons = []; if (mTotal < CERT_MIN_QUESTIONS) reasons.push(`තව ප්‍රශ්න ${CERT_MIN_QUESTIONS - mTotal} ක් සම්පූර්ණ කළ යුතුයි (අවම ${CERT_MIN_QUESTIONS}).`); if (mPct < CERT_MIN_ACCURACY) reasons.push(`නිරවද්‍යතාවය ${CERT_MIN_ACCURACY}%+ විය යුතුයි (දැනට ${mPct}%).`);
+          reasonBox.innerText = "සහතිකය ලබාගැනීමට: " + reasons.join(" "); reasonBox.classList.remove('hidden'); document.getElementById('downloadMonthlyCertBtn').classList.add('hidden');
         }
         if (window.lucide) lucide.createIcons();
       } catch (e) {}
@@ -1080,27 +1174,44 @@
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
+      document.getElementById('googleSetupSection').classList.add('hidden');
       if (!user) {
         document.getElementById('loginSection').classList.remove('hidden'); document.getElementById('loginBgContainer').classList.remove('hidden');
         document.getElementById('appHeader').classList.add('hidden'); document.getElementById('adminSection').classList.add('hidden');
         document.getElementById('studentSection').classList.add('hidden'); document.getElementById('mobileBottomNav').classList.add('hidden');
         document.getElementById('adminPreviewBanner').classList.add('hidden'); return;
       }
-      document.getElementById('loginSection').classList.add('hidden'); document.getElementById('loginBgContainer').classList.add('hidden'); document.getElementById('appHeader').classList.remove('hidden');
+      document.getElementById('loginSection').classList.add('hidden'); document.getElementById('loginBgContainer').classList.add('hidden');
 
-      if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-        isAdmin = true; document.getElementById('userBadge').innerText = "Admin • Rajitha Gayan"; document.getElementById('adminSection').classList.remove('hidden'); document.getElementById('mobileBottomNav').classList.add('hidden');
+      if ((user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        isAdmin = true; document.getElementById('appHeader').classList.remove('hidden'); document.getElementById('userBadge').innerText = "Admin • Rajitha Gayan";
+        document.getElementById('adminSection').classList.remove('hidden'); document.getElementById('mobileBottomNav').classList.add('hidden');
       } else {
-        isAdmin = false; document.getElementById('notifBellBtn').classList.remove('hidden'); document.getElementById('mobileBottomNav').classList.remove('hidden');
-        try { const sSnap = await getDoc(doc(db, "students", user.uid)); currentStudentData = sSnap.exists() ? sSnap.data() : { name: "ශිෂ්‍යයා", grade: "10", photoURL: "", feeStatus: {}, attendance: {}, claimedMedal: null }; }
-        catch (e) { currentStudentData = { name: "ශිෂ්‍යයා", grade: "10", photoURL: "", feeStatus: {}, attendance: {}, claimedMedal: null }; }
+        isAdmin = false;
+        const sSnap = await getDoc(doc(db, "students", user.uid));
+        if (!sSnap.exists()) {
+          // New Google User -> Check Pending Request
+          document.getElementById('appHeader').classList.add('hidden'); document.getElementById('studentSection').classList.add('hidden'); document.getElementById('mobileBottomNav').classList.add('hidden');
+          document.getElementById('googleSetupSection').classList.remove('hidden');
+          const reqSnap = await getDoc(doc(db, "registration_requests", user.uid));
+          if (reqSnap.exists()) { document.getElementById('googleProfileForm').classList.add('hidden'); document.getElementById('googlePendingBox').classList.remove('hidden'); }
+          else {
+            document.getElementById('googleProfileForm').classList.remove('hidden'); document.getElementById('googlePendingBox').classList.add('hidden');
+            document.getElementById('gSetupAvatar').src = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName||'S')}&background=1e3a8a&color=fff`;
+            document.getElementById('gSetupEmail').innerText = user.email || "";
+            document.getElementById('gReqName').value = user.displayName || "";
+          }
+          if (window.lucide) lucide.createIcons(); return;
+        }
+        currentStudentData = sSnap.data();
+        document.getElementById('appHeader').classList.remove('hidden'); document.getElementById('notifBellBtn').classList.remove('hidden'); document.getElementById('mobileBottomNav').classList.remove('hidden');
         const displayName = currentStudentData.name || "ශිෂ්‍යයා";
         document.getElementById('userBadge').innerText = `${displayName} • ${currentStudentData.grade} ශ්‍රේණිය`;
         document.getElementById('studentHeroName').innerText = displayName; document.getElementById('studentHeroGrade').innerText = `${currentStudentData.grade} ශ්‍රේණිය - විද්‍යාව`;
         document.getElementById('studentHeroAvatar').src = currentStudentData.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=1e3a8a&color=fff&size=256`;
         document.getElementById('studentSection').classList.remove('hidden');
 
-        renderProfileMedal(); loadStudentBanners(); loadExamCountdown(currentStudentData.grade); trigger3DAssistant(displayName); loadStreakRankAndMonthly(user.uid); loadTodayQuiz();
+        renderProfileMedal(); loadStudentBanners(); loadExamCountdown(currentStudentData.grade); checkUrgentBroadcast(currentStudentData.grade); trigger3DAssistant(displayName); loadStreakRankAndMonthly(user.uid); loadTodayQuiz();
         try {
           const nSnap = await getDocs(query(collection(db, "notifications"), where("grade", "==", String(currentStudentData.grade))));
           const notifs = nSnap.docs.map(d => d.data()).sort((a,b) => b.timestamp - a.timestamp).slice(0,5);
@@ -1111,53 +1222,82 @@
       if (window.lucide) lucide.createIcons();
     });
 
+    // Quiz & Monthly Question Navigator
+    window.scrollToQuestion = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     window.updateQuizProgress = () => {
-      triggerHaptic(15);
-      const total = currentQuestions.length || 10; let answered = 0;
-      for (let i = 0; i < total; i++) { if (document.querySelector(`input[name="q_${i}"]:checked`)) answered++; }
+      triggerHaptic(15); const total = currentQuestions.length || 10; let answered = 0;
+      for (let i = 0; i < total; i++) {
+        const checked = !!document.querySelector(`input[name="q_${i}"]:checked`);
+        if (checked) answered++;
+        const navBtn = document.getElementById(`qNav_${i}`);
+        if (navBtn) navBtn.className = `w-8 h-8 rounded-lg text-xs font-extrabold tabular-nums transition ${checked ? 'bg-indigo-700 text-white shadow' : 'bg-slate-100 dark-surface text-slate-600 border border-slate-200'}`;
+      }
       document.getElementById('quizProgressText').innerText = `${answered} / ${total} සම්පූර්ණයි`;
       document.getElementById('quizProgressBar').style.width = `${Math.round((answered / total) * 100)}%`;
     };
+    window.updateMonthlyNav = () => {
+      triggerHaptic(15);
+      for (let i = 0; i < monthlyQuestions.length; i++) {
+        const checked = !!document.querySelector(`input[name="mq_${i}"]:checked`);
+        const navBtn = document.getElementById(`mqNav_${i}`);
+        if (navBtn) navBtn.className = `w-8 h-8 rounded-lg text-xs font-extrabold tabular-nums transition ${checked ? 'bg-amber-600 text-white shadow' : 'bg-slate-100 dark-surface text-slate-600 border border-slate-200'}`;
+      }
+    };
 
-    // Swipeable Flashcard Deck Logic
+    // Shareable WhatsApp Status Card (1080x1920 Vertical)
+    window.downloadStatusCard = (type) => {
+      const c = document.getElementById('statusCanvas'), ctx = c.getContext('2d');
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
+      bg.addColorStop(0, '#0b1120'); bg.addColorStop(0.5, '#1e3a8a'); bg.addColorStop(1, '#0f766e');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.strokeStyle = 'rgba(251,191,36,0.65)'; ctx.lineWidth = 10; ctx.strokeRect(48, 48, 984, 1824);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 42px sans-serif'; ctx.fillText('SMART SCIENCE ACADEMY', 540, 190);
+      ctx.fillStyle = '#99f6e4'; ctx.font = 'bold 28px sans-serif'; ctx.fillText('කටපාඩම ඉවතට  •  තර්කය මොළයට', 540, 250);
+
+      const finish = () => {
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText((currentStudentData.name || 'Student').toUpperCase(), 540, 820);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 36px sans-serif'; ctx.fillText(`Grade ${currentStudentData.grade} Science`, 540, 885);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.roundRect(140, 980, 800, 440, 44); ctx.fill();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 5; ctx.stroke();
+
+        if (type === 'medal' && currentStudentData.claimedMedal) {
+          const r = currentStudentData.claimedMedal.rank;
+          const mTitle = r === 1 ? 'GOLD MEDALIST' : (r === 2 ? 'SILVER MEDALIST' : 'BRONZE MEDALIST');
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 64px sans-serif'; ctx.fillText(mTitle, 540, 1170);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px sans-serif'; ctx.fillText(`Monthly Exam • ${MONTHS[slNow.getMonth()]} ${slNow.getFullYear()}`, 540, 1260);
+        } else {
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 130px sans-serif'; ctx.fillText(`${lastTodayScore} / 10`, 540, 1210);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px sans-serif'; ctx.fillText('DAILY QUIZ TOP SCORER', 540, 1315);
+        }
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(`Date: ${todayStr}`, 540, 1600);
+        ctx.fillStyle = '#fde68a'; ctx.font = 'italic bold 42px Georgia, serif'; ctx.fillText('Rajitha Gayan', 540, 1720);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '24px sans-serif'; ctx.fillText('B.Sc. (Hons) MLS | USJP', 540, 1775);
+
+        const a = document.createElement('a'); a.download = `SmartScience_Status_${currentStudentData.name}_${todayStr}.png`; a.href = c.toDataURL('image/png'); a.click();
+        showToast("WhatsApp Status Card එක Download විය!", "success");
+      };
+      const img = new Image(); img.crossOrigin = "anonymous";
+      img.onload = () => { ctx.save(); ctx.beginPath(); ctx.arc(540, 520, 178, 0, Math.PI*2); ctx.fillStyle = '#fbbf24'; ctx.fill(); ctx.beginPath(); ctx.arc(540, 520, 166, 0, Math.PI*2); ctx.clip(); ctx.drawImage(img, 374, 354, 332, 332); ctx.restore(); finish(); };
+      img.onerror = finish; img.src = currentStudentData.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentStudentData.name)}&background=1e3a8a&color=fff&size=512`;
+    };
+
+    // Swipeable Flashcard Deck
     function renderFlashcard() {
       const stage = document.getElementById('flashDeckStage'), ctr = document.getElementById('flashCounter'), ctrl = document.getElementById('flashDeckControls');
       if (!flashDeck.length) { ctr.innerText = "0 / 0"; ctrl.classList.add('hidden'); stage.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">තවම කෙටි සටහන් කාඩ්පත් එකතු කර නොමැත.</p>`; return; }
-      ctr.innerText = `${flashIdx + 1} / ${flashDeck.length}`;
-      ctrl.classList.remove('hidden');
-      const card = flashDeck[flashIdx];
-      stage.innerHTML = `
-        <div id="activeFlashCard" class="flip-card" onclick="triggerHaptic(12); this.classList.toggle('flipped')">
-          <div class="flip-inner">
-            <div class="flip-front bg-gradient-to-br from-blue-900 via-indigo-800 to-indigo-900 text-white shadow-xl border border-indigo-400/40">
-              <span class="text-[10px] uppercase tracking-widest text-cyan-300 font-bold mb-2">ප්‍රශ්නය / පදය</span>
-              <p class="text-sm sm:text-base font-extrabold leading-relaxed">${card.front}</p>
-              <span class="text-[10px] opacity-70 mt-4">පිළිතුර බැලීමට Tap කරන්න</span>
-            </div>
-            <div class="flip-back bg-white dark-surface border-2 border-indigo-500 shadow-xl">
-              <span class="text-[10px] uppercase tracking-widest text-teal-600 font-bold mb-2">පිළිතුර / නිර්වචනය</span>
-              <p class="text-sm font-bold leading-relaxed">${card.back}</p>
-            </div>
-          </div>
-        </div>`;
+      ctr.innerText = `${flashIdx + 1} / ${flashDeck.length}`; ctrl.classList.remove('hidden'); const card = flashDeck[flashIdx];
+      stage.innerHTML = `<div id="activeFlashCard" class="flip-card" onclick="triggerHaptic(12); this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-front bg-gradient-to-br from-blue-900 via-indigo-800 to-indigo-900 text-white shadow-xl border border-indigo-400/40"><span class="text-[10px] uppercase tracking-widest text-cyan-300 font-bold mb-2">ප්‍රශ්නය / පදය</span><p class="text-sm sm:text-base font-extrabold leading-relaxed">${card.front}</p><span class="text-[10px] opacity-70 mt-4">පිළිතුර බැලීමට Tap කරන්න</span></div><div class="flip-back bg-white dark-surface border-2 border-indigo-500 shadow-xl"><span class="text-[10px] uppercase tracking-widest text-teal-600 font-bold mb-2">පිළිතුර / නිර්වචනය</span><p class="text-sm font-bold leading-relaxed">${card.back}</p></div></div></div>`;
       const el = document.getElementById('activeFlashCard');
       el.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-      el.addEventListener('touchend', e => {
-        const diff = e.changedTouches[0].screenX - touchStartX;
-        if (diff < -45) nextFlashcard();
-        else if (diff > 45) prevFlashcard();
-      }, { passive: true });
+      el.addEventListener('touchend', e => { const diff = e.changedTouches[0].screenX - touchStartX; if (diff < -45) nextFlashcard(); else if (diff > 45) prevFlashcard(); }, { passive: true });
     }
     window.nextFlashcard = () => { if (!flashDeck.length) return; triggerHaptic(10); flashIdx = (flashIdx + 1) % flashDeck.length; renderFlashcard(); };
     window.prevFlashcard = () => { if (!flashDeck.length) return; triggerHaptic(10); flashIdx = (flashIdx - 1 + flashDeck.length) % flashDeck.length; renderFlashcard(); };
-
     async function loadFlashcards() {
       document.getElementById('flashDeckStage').innerHTML = skeletonCards(1);
-      try {
-        const snap = await getDoc(doc(db, "flashcards", `grade_${currentStudentData.grade || 10}`));
-        flashDeck = snap.exists() ? (snap.data().cards || []) : [];
-        flashIdx = 0; renderFlashcard();
-      } catch (e) { flashDeck = []; renderFlashcard(); }
+      try { const snap = await getDoc(doc(db, "flashcards", `grade_${currentStudentData.grade || 10}`)); flashDeck = snap.exists() ? (snap.data().cards || []) : []; flashIdx = 0; renderFlashcard(); } catch (e) { flashDeck = []; renderFlashcard(); }
     }
 
     window.generateMonthlyTestFromPDF = async () => {
@@ -1181,8 +1321,8 @@
     async function loadMonthlyTestAndLeaderboard() {
       const uid = getActiveUid(), grade = String(currentStudentData.grade || "10");
       document.getElementById('monthlyTop5Subtitle').innerText = `${grade} ශ්‍රේණිය • ${MONTHS[slNow.getMonth()]} ${slNow.getFullYear()}`;
-      const qContainer = document.getElementById('monthlyQuizContainer'), podium = document.getElementById('monthlyPodium'), list = document.getElementById('monthlyTopList'), claimBanner = document.getElementById('monthlyClaimBanner');
-      qContainer.innerHTML = skeletonCards(2); podium.innerHTML = ''; list.innerHTML = skeletonCards(1); claimBanner.classList.add('hidden'); pendingClaimRank = null;
+      const qContainer = document.getElementById('monthlyQuizContainer'), podium = document.getElementById('monthlyPodium'), list = document.getElementById('monthlyTopList'), claimBanner = document.getElementById('monthlyClaimBanner'), mNav = document.getElementById('monthlyNavRow');
+      qContainer.innerHTML = skeletonCards(2); podium.innerHTML = ''; list.innerHTML = skeletonCards(1); claimBanner.classList.add('hidden'); mNav.classList.add('hidden'); pendingClaimRank = null;
       try {
         const mResSnap = await getDocs(query(collection(db, "monthly_results"), where("grade", "==", grade), where("month", "==", currentMonthPrefix)));
         const top5 = mResSnap.docs.map(d => d.data()).sort((a,b) => b.score - a.score || a.timestamp - b.timestamp).slice(0, 5);
@@ -1204,11 +1344,13 @@
         if (mySub) {
           monthlyAlreadySubmitted = true; const r = mySub.data(); document.getElementById('monthlyResultTitle').innerText = `මාසික පරීක්ෂණ ලකුණු: ${r.score} / ${r.total}`;
           document.getElementById('monthlyResultBanner').classList.remove('hidden'); document.getElementById('submitMonthlyBtn').classList.add('hidden');
-          qContainer.innerHTML = monthlyQuestions.map((q, i) => `<div class="bg-white dark-surface border-2 ${r.selectedAnswers[i]===q.answerIndex?'border-emerald-500':'border-rose-400'} rounded-2xl p-3.5 text-xs"><p class="font-bold mb-2">${i+1}. ${q.question}</p><div class="space-y-1">${q.options.map((o, oi) => `<div class="p-2 rounded-xl border ${oi===q.answerIndex?'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold':(oi===r.selectedAnswers[i]?'bg-rose-50 border-rose-500 text-rose-900 font-bold':'opacity-70')}">${o}${oi===q.answerIndex?' (නිවැරදියි)':(oi===r.selectedAnswers[i]?' (ඔබේ පිළිතුර)':'')}</div>`).join('')}</div>${q.explanation?`<p class="mt-2 bg-slate-50 dark-surface text-indigo-900 p-2.5 rounded-xl border"><b>විවරණය:</b> ${q.explanation}</p>`:''}</div>`).join('');
+          qContainer.innerHTML = monthlyQuestions.map((q, i) => `<div class="bg-white dark-surface border-2 ${r.selectedAnswers[i]===q.answerIndex?'border-emerald-500':'border-rose-400'} rounded-2xl p-4 text-xs"><p class="font-bold mb-2">${i+1}. ${q.question}</p><div class="space-y-1.5">${q.options.map((o, oi) => `<div class="p-2 rounded-xl border ${oi===q.answerIndex?'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold':(oi===r.selectedAnswers[i]?'bg-rose-50 border-rose-500 text-rose-900 font-bold':'opacity-70')}">${o}${oi===q.answerIndex?' (නිවැරදියි)':(oi===r.selectedAnswers[i]?' (ඔබේ පිළිතුර)':'')}</div>`).join('')}</div>${q.explanation?`<p class="mt-2 bg-slate-50 dark-surface text-indigo-900 p-2.5 rounded-xl border"><b>විවරණය:</b> ${q.explanation}</p>`:''}</div>`).join('');
           return;
         }
         monthlyAlreadySubmitted = false; document.getElementById('monthlyResultBanner').classList.add('hidden');
-        qContainer.innerHTML = monthlyQuestions.map((q, i) => `<div class="bg-white dark-surface border border-slate-200 rounded-2xl p-4 shadow-sm"><p class="font-bold text-xs sm:text-sm mb-3"><span class="bg-amber-600 text-white text-[11px] px-2 py-0.5 rounded mr-1.5 tabular-nums">${i+1}</span>${q.question}</p><div class="space-y-2">${q.options.map((o, oi) => `<label class="quiz-opt flex items-center gap-2.5 p-2.5 rounded-xl cursor-pointer text-xs font-medium"><input type="radio" name="mq_${i}" value="${oi}" onchange="triggerHaptic(15)" class="accent-amber-600" /><span>${o}</span></label>`).join('')}</div></div>`).join('');
+        mNav.classList.remove('hidden');
+        mNav.innerHTML = monthlyQuestions.map((_, i) => `<button id="mqNav_${i}" onclick="scrollToQuestion('mqCard_${i}')" class="w-8 h-8 rounded-lg text-xs font-extrabold tabular-nums bg-slate-100 dark-surface text-slate-600 border border-slate-200">${i+1}</button>`).join('');
+        qContainer.innerHTML = monthlyQuestions.map((q, i) => `<div id="mqCard_${i}" class="bg-white dark-surface border border-slate-200 rounded-2xl p-4 shadow-sm"><p class="font-bold text-xs sm:text-sm mb-3"><span class="bg-amber-600 text-white text-[11px] px-2 py-0.5 rounded mr-1.5 tabular-nums">${i+1}</span>${q.question}</p><div class="space-y-2">${q.options.map((o, oi) => `<label class="quiz-opt flex items-center gap-2.5 p-2.5 rounded-xl cursor-pointer text-xs font-medium"><input type="radio" name="mq_${i}" value="${oi}" onchange="updateMonthlyNav()" class="accent-amber-600" /><span>${o}</span></label>`).join('')}</div></div>`).join('');
         document.getElementById('submitMonthlyBtn').classList.toggle('hidden', !!window.viewingStudentUid);
       } catch (e) { qContainer.innerHTML = `<p class="text-xs text-center text-rose-600 py-4">දත්ත ලබාගැනීමේ දෝෂයකි.</p>`; }
     }
@@ -1216,7 +1358,7 @@
     window.submitMonthlyTest = async () => {
       if (window.viewingStudentUid || monthlyAlreadySubmitted) return;
       let score = 0, sel = [];
-      for (let i = 0; i < monthlyQuestions.length; i++) { const s = document.querySelector(`input[name="mq_${i}"]:checked`); if (!s) return showToast(`ප්‍රශ්න අංක ${i+1} ට පිළිතුරක් තෝරන්න.`, "warning"); const v = parseInt(s.value, 10); sel.push(v); if (v === monthlyQuestions[i].answerIndex) score++; }
+      for (let i = 0; i < monthlyQuestions.length; i++) { const s = document.querySelector(`input[name="mq_${i}"]:checked`); if (!s) { scrollToQuestion(`mqCard_${i}`); return showToast(`ප්‍රශ්න අංක ${i+1} ට පිළිතුරක් තෝරන්න.`, "warning"); } const v = parseInt(s.value, 10); sel.push(v); if (v === monthlyQuestions[i].answerIndex) score++; }
       monthlyAlreadySubmitted = true; showLoading(true, "ලකුණු Save වෙමින්...");
       try {
         await addDoc(collection(db, "monthly_results"), { uid: currentUser.uid, studentName: currentStudentData.name, photoURL: currentStudentData.photoURL || "", grade: String(currentStudentData.grade), month: currentMonthPrefix, score, total: monthlyQuestions.length, selectedAnswers: sel, timestamp: Date.now() });
@@ -1245,14 +1387,19 @@
     window.loadPendingRequests = async () => {
       const list = document.getElementById('pendingRequestsList'); list.innerHTML = skeletonCards(1);
       const snap = await getDocs(collection(db, "registration_requests")), reqs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
-      list.innerHTML = !reqs.length ? `<p class="text-slate-400 text-center py-2">No pending requests.</p>` : reqs.map(r => `<div class="p-3 rounded-xl bg-amber-50 dark-surface border border-amber-200 flex flex-wrap justify-between items-center gap-2"><div><p class="font-extrabold">${r.name} (G${r.grade})</p><p class="text-[11px] text-slate-600">${r.email} • Pass: ${r.password}</p></div><div class="flex gap-1.5"><button onclick="approveRequest('${r.id}')" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white font-bold text-[11px]">Approve</button><button onclick="rejectRequest('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">Reject</button></div></div>`).join('');
+      list.innerHTML = !reqs.length ? `<p class="text-slate-400 text-center py-2">No pending requests.</p>` : reqs.map(r => `<div class="p-3 rounded-xl bg-amber-50 dark-surface border border-amber-200 flex flex-wrap justify-between items-center gap-2"><div><p class="font-extrabold">${r.name} (G${r.grade}) ${r.isGoogle ? '<span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded ml-1">Google</span>' : ''}</p><p class="text-[11px] text-slate-600">${r.email} ${r.isGoogle ? '' : '• Pass: ' + r.password}</p></div><div class="flex gap-1.5"><button onclick="approveRequest('${r.id}')" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white font-bold text-[11px]">Approve</button><button onclick="rejectRequest('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">Reject</button></div></div>`).join('');
     };
     window.approveRequest = async (reqId) => {
       showLoading(true, "Approving...");
       try {
         const rSnap = await getDoc(doc(db, "registration_requests", reqId)); if (!rSnap.exists()) return;
-        const r = rSnap.data(), cred = await createUserWithEmailAndPassword(secondaryAuth, r.email, r.password); await signOut(secondaryAuth);
-        await setDoc(doc(db, "students", cred.user.uid), { name: r.name, grade: r.grade, email: r.email, password: r.password, phone: r.phone || "", photoURL: "", feeStatus: {}, attendance: {}, createdAt: new Date().toISOString() });
+        const r = rSnap.data();
+        if (r.isGoogle && r.uid) {
+          await setDoc(doc(db, "students", r.uid), { name: r.name, grade: r.grade, email: r.email, password: "Google Sign-In", phone: r.phone || "", photoURL: r.photoURL || "", feeStatus: {}, attendance: {}, createdAt: new Date().toISOString() });
+        } else {
+          const cred = await createUserWithEmailAndPassword(secondaryAuth, r.email, r.password); await signOut(secondaryAuth);
+          await setDoc(doc(db, "students", cred.user.uid), { name: r.name, grade: r.grade, email: r.email, password: r.password, phone: r.phone || "", photoURL: "", feeStatus: {}, attendance: {}, createdAt: new Date().toISOString() });
+        }
         await deleteDoc(doc(db, "registration_requests", reqId)); showToast(`Approved: ${r.name}`, "success"); loadPendingRequests(); loadManageStudents();
       } catch (e) { showToast("Error: " + e.message, "error"); } finally { showLoading(false); }
     };
@@ -1282,7 +1429,8 @@
       list.innerHTML = !students.length ? `<p class="text-xs text-center text-slate-400">No students found.</p>` : students.map(s => {
         const sRes = results.filter(r => r.uid === s.id), avg = sRes.length ? (sRes.reduce((a,b) => a+b.score, 0) / sRes.length).toFixed(1) : "0";
         const isPaid = s.feeStatus && s.feeStatus[curMonth], att = (s.attendance && s.attendance[curMonth]) || 0, avatar = s.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=1e3a8a&color=fff`;
-        return `<div class="p-3 rounded-2xl bg-white dark-surface border border-slate-200 hover:border-indigo-400 transition space-y-2 text-xs"><div class="flex justify-between items-center gap-2"><div onclick="previewStudentPortal('${s.id}')" class="flex items-center gap-2.5 cursor-pointer group flex-1"><img src="${avatar}" class="w-10 h-10 rounded-full object-cover border" /><div><p class="font-extrabold text-slate-900 group-hover:text-indigo-700 underline decoration-dotted">${s.name}</p><p class="text-[10px] font-mono text-indigo-700">${s.email || '-'} | Pass: ${s.password || 'N/A'}</p><p class="text-[10px] opacity-75">Avg: ${avg}/10 • ${curMonth}: ${isPaid ? 'Paid' : 'Unpaid'} (Att: ${att})</p></div></div><select onchange="updateStudentGrade('${s.id}', this.value)" class="px-2 py-1 rounded-lg border text-[11px] font-bold">${[6,7,8,9,10,11].map(g => `<option value="${g}" ${String(s.grade)===String(g)?'selected':''}>G${g}</option>`).join('')}</select></div><div class="flex flex-wrap gap-1.5"><button onclick="previewStudentPortal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-700 text-white font-bold text-[10px]">View Portal</button><button onclick="sendResetEmail('${s.email || ''}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-[10px]">Reset Pass</button><button onclick="toggleStudentFee('${s.id}', '${curMonth}', ${!isPaid})" class="px-2.5 py-1 rounded-lg font-bold text-[10px] ${isPaid ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'}">${curMonth} Fee</button><button onclick="addStudentAttendance('${s.id}', '${curMonth}', ${att})" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold text-[10px]">Att +1</button><button onclick="sendWhatsAppReport('${s.name}', '${s.grade}', '${avg}', '${sRes.length}', '${isPaid ? 'ගෙවා ඇත' : 'ගෙවා නැත'}', '${s.phone || ''}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-[10px]">WhatsApp</button><button onclick="openDeleteModal('${s.id}', '${s.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px] ml-auto">Remove</button></div></div>`;
+        const safeName = (s.name || '').replace(/'/g, "\\'");
+        return `<div class="p-3 rounded-2xl bg-white dark-surface border border-slate-200 hover:border-indigo-400 transition space-y-2 text-xs"><div class="flex justify-between items-center gap-2"><div onclick="previewStudentPortal('${s.id}')" class="flex items-center gap-2.5 cursor-pointer group flex-1"><img src="${avatar}" class="w-10 h-10 rounded-full object-cover border" /><div><p class="font-extrabold text-slate-900 group-hover:text-indigo-700 underline decoration-dotted">${s.name}</p><p class="text-[10px] font-mono text-indigo-700">${s.email || '-'} | ${s.password || 'N/A'}</p><p class="text-[10px] opacity-75">Avg: ${avg}/10 • ${curMonth}: ${isPaid ? 'Paid' : 'Unpaid'} (Att: ${att})</p></div></div><select onchange="updateStudentGrade('${s.id}', this.value)" class="px-2 py-1 rounded-lg border text-[11px] font-bold">${[6,7,8,9,10,11].map(g => `<option value="${g}" ${String(s.grade)===String(g)?'selected':''}>G${g}</option>`).join('')}</select></div><div class="flex flex-wrap gap-1.5"><button onclick="previewStudentPortal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-700 text-white font-bold text-[10px]">View Portal</button><button onclick="editStudentName('${s.id}', '${safeName}')" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 font-bold text-[10px]">Edit Name</button><button onclick="sendResetEmail('${s.email || ''}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-[10px]">Reset Pass</button><button onclick="toggleStudentFee('${s.id}', '${curMonth}', ${!isPaid})" class="px-2.5 py-1 rounded-lg font-bold text-[10px] ${isPaid ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'}">${curMonth} Fee</button><button onclick="addStudentAttendance('${s.id}', '${curMonth}', ${att})" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold text-[10px]">Att +1</button><button onclick="sendWhatsAppReport('${safeName}', '${s.grade}', '${avg}', '${sRes.length}', '${isPaid ? 'ගෙවා ඇත' : 'ගෙවා නැත'}', '${s.phone || ''}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-[10px]">WhatsApp</button><button onclick="openDeleteModal('${s.id}', '${safeName}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px] ml-auto">Remove</button></div></div>`;
       }).join('');
     };
 
@@ -1357,9 +1505,10 @@
       } catch (e) { showToast("Error: " + e.message, "error"); } finally { showLoading(false); }
     };
 
+    // Grade 11 Quiz Fix + Question Navigator
     async function loadTodayQuiz() {
-      const uid = getActiveUid(), container = document.getElementById('quizContainer'), submitBtn = document.getElementById('submitQuizBtn');
-      container.innerHTML = skeletonCards(3); document.getElementById('quizResultBanner').classList.add('hidden'); document.getElementById('quizProgressWrap').classList.add('hidden'); submitBtn.classList.add('hidden');
+      const uid = getActiveUid(), container = document.getElementById('quizContainer'), submitBtn = document.getElementById('submitQuizBtn'), navRow = document.getElementById('quizNavRow');
+      container.innerHTML = skeletonCards(3); document.getElementById('quizResultBanner').classList.add('hidden'); document.getElementById('quizProgressWrap').classList.add('hidden'); navRow.classList.add('hidden'); submitBtn.classList.add('hidden');
       try {
         const grade = String(currentStudentData.grade || "10"), qRef = doc(db, "daily_quizzes", `${todayStr}_grade_${grade}`);
         let snap = await getDoc(qRef);
@@ -1368,35 +1517,44 @@
           if (bSnap.exists()) {
             let un = [...(bSnap.data().unusedQuestions || [])], us = [...(bSnap.data().usedQuestions || [])];
             if (un.length < 10 && us.length) { un = [...un, ...us.sort(() => Math.random()-0.5)]; us = []; }
-            if (un.length >= 10) { const fresh = un.splice(0, 10); us = [...fresh, ...us]; await setDoc(bRef, { grade, unusedQuestions: un, usedQuestions: us, updatedAt: todayStr }); await setDoc(qRef, { date: todayStr, grade, questions: fresh, autoGenerated: true }); currentQuestions = fresh; }
-            else { container.innerHTML = `<p class="text-xs text-center py-6 text-slate-500">අද දවසේ ප්‍රශ්න තවම එකතු කර නොමැත.</p>`; return; }
-          } else { container.innerHTML = `<p class="text-xs text-center py-6 text-slate-500">අද දවසේ ප්‍රශ්න තවම එකතු කර නොමැත.</p>`; return; }
-        } else currentQuestions = snap.data().questions;
+            if (un.length >= 10) {
+              const fresh = un.splice(0, 10); us = [...fresh, ...us];
+              currentQuestions = fresh;
+              try { await setDoc(bRef, { grade, unusedQuestions: un, usedQuestions: us, updatedAt: todayStr }); await setDoc(qRef, { date: todayStr, grade, questions: fresh, autoGenerated: true }); } catch (writeErr) { console.warn("Daily quiz auto-cache skipped:", writeErr); }
+            } else { container.innerHTML = `<p class="text-xs text-center py-6 text-slate-500">Grade ${grade} සඳහා අද දවසේ ප්‍රශ්න තවම එකතු කර නොමැත.</p>`; return; }
+          } else { container.innerHTML = `<p class="text-xs text-center py-6 text-slate-500">Grade ${grade} සඳහා අද දවසේ ප්‍රශ්න තවම එකතු කර නොමැත.</p>`; return; }
+        } else currentQuestions = snap.data().questions || [];
+
         const cSnap = await getDocs(query(collection(db, "results"), where("uid", "==", uid), where("date", "==", todayStr)));
         if (!cSnap.empty) { todayAlreadySubmitted = true; quizActive = false; const pr = cSnap.docs[0].data(); renderQuizReview(pr.selectedAnswers || [], pr.score, currentQuestions.length); return; }
+
         todayAlreadySubmitted = false; quizActive = true; tabSwitchCount = 0;
+        navRow.classList.remove('hidden');
+        navRow.innerHTML = currentQuestions.map((_, i) => `<button id="qNav_${i}" onclick="scrollToQuestion('qCard_${i}')" class="w-8 h-8 rounded-lg text-xs font-extrabold tabular-nums bg-slate-100 dark-surface text-slate-600 border border-slate-200">${i+1}</button>`).join('');
         document.getElementById('quizProgressWrap').classList.remove('hidden'); document.getElementById('quizProgressText').innerText = `0 / ${currentQuestions.length} සම්පූර්ණයි`; document.getElementById('quizProgressBar').style.width = '0%';
-        container.innerHTML = currentQuestions.map((q, i) => `<div class="bg-white dark-surface border border-slate-200 rounded-2xl p-4 shadow-sm"><p class="font-bold text-xs sm:text-sm mb-3"><span class="bg-indigo-700 text-white text-[11px] px-2 py-0.5 rounded mr-1.5 tabular-nums">${i+1}</span>${q.question}</p><div class="space-y-2">${q.options.map((o, oi) => `<label class="quiz-opt flex items-center gap-2.5 p-2.5 rounded-xl cursor-pointer text-xs font-medium"><input type="radio" name="q_${i}" value="${oi}" onchange="updateQuizProgress()" class="accent-indigo-700" /><span>${o}</span></label>`).join('')}</div></div>`).join('');
+        container.innerHTML = currentQuestions.map((q, i) => `<div id="qCard_${i}" class="bg-white dark-surface border border-slate-200 rounded-2xl p-4 shadow-sm"><p class="font-bold text-xs sm:text-sm mb-3"><span class="bg-indigo-700 text-white text-[11px] px-2 py-0.5 rounded mr-1.5 tabular-nums">${i+1}</span>${q.question}</p><div class="space-y-2">${(q.options || []).map((o, oi) => `<label class="quiz-opt flex items-center gap-2.5 p-2.5 rounded-xl cursor-pointer text-xs font-medium"><input type="radio" name="q_${i}" value="${oi}" onchange="updateQuizProgress()" class="accent-indigo-700" /><span>${o}</span></label>`).join('')}</div></div>`).join('');
         submitBtn.classList.toggle('hidden', !!window.viewingStudentUid);
         clearInterval(quizTimerInterval);
         if (!window.viewingStudentUid) {
           let secs = 600; document.getElementById('timerBox').classList.remove('hidden');
           quizTimerInterval = setInterval(() => { secs--; document.getElementById('timerDisplay').innerText = `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`; if (secs <= 0) { clearInterval(quizTimerInterval); submitQuiz(true); } }, 1000);
         }
-      } catch (e) { container.innerHTML = `<p class="text-xs text-center text-rose-600 py-6">Quiz ලබාගැනීමේ දෝෂයකි.</p>`; }
+      } catch (e) { console.error(e); container.innerHTML = `<p class="text-xs text-center text-rose-600 py-6">Quiz ලබාගැනීමේ දෝෂයකි. කරුණාකර නැවත උත්සාහ කරන්න.</p>`; }
     }
 
     function renderQuizReview(sel, score, total) {
-      clearInterval(quizTimerInterval); quizActive = false;
-      document.getElementById('timerBox').classList.add('hidden'); document.getElementById('quizProgressWrap').classList.add('hidden'); document.getElementById('submitQuizBtn').classList.add('hidden');
+      clearInterval(quizTimerInterval); quizActive = false; lastTodayScore = score;
+      document.getElementById('timerBox').classList.add('hidden'); document.getElementById('quizProgressWrap').classList.add('hidden'); document.getElementById('quizNavRow').classList.add('hidden'); document.getElementById('submitQuizBtn').classList.add('hidden');
       document.getElementById('quizResultTitle').innerText = `අද ලකුණු: ${score} / ${total}`; document.getElementById('quizResultBanner').classList.remove('hidden');
-      document.getElementById('quizContainer').innerHTML = currentQuestions.map((q, i) => `<div class="bg-white dark-surface border-2 ${sel[i]===q.answerIndex?'border-emerald-500':'border-rose-400'} rounded-2xl p-3.5 text-xs"><p class="font-bold mb-2">${i+1}. ${q.question}</p><div class="space-y-1">${q.options.map((o, oi) => `<div class="p-2 rounded-xl border ${oi===q.answerIndex?'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold':(oi===sel[i]?'bg-rose-50 border-rose-500 text-rose-900 font-bold':'opacity-70')}">${o}${oi===q.answerIndex?' (නිවැරදියි)':(oi===sel[i]?' (ඔබේ පිළිතුර)':'')}</div>`).join('')}</div>${q.explanation?`<p class="mt-2 bg-slate-50 dark-surface text-indigo-900 p-2.5 rounded-xl border"><b>විවරණය:</b> ${q.explanation}</p>`:''}</div>`).join('');
+      document.getElementById('shareQuizStatusBtn').classList.toggle('hidden', score < 9);
+      document.getElementById('quizContainer').innerHTML = currentQuestions.map((q, i) => `<div class="bg-white dark-surface border-2 ${sel[i]===q.answerIndex?'border-emerald-500':'border-rose-400'} rounded-2xl p-4 text-xs"><p class="font-bold mb-2">${i+1}. ${q.question}</p><div class="space-y-1.5">${(q.options || []).map((o, oi) => `<div class="p-2 rounded-xl border ${oi===q.answerIndex?'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold':(oi===sel[i]?'bg-rose-50 border-rose-500 text-rose-900 font-bold':'opacity-70')}">${o}${oi===q.answerIndex?' (නිවැරදියි)':(oi===sel[i]?' (ඔබේ පිළිතුර)':'')}</div>`).join('')}</div>${q.explanation?`<p class="mt-2 bg-slate-50 dark-surface text-indigo-900 p-2.5 rounded-xl border"><b>විවරණය:</b> ${q.explanation}</p>`:''}</div>`).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     window.submitQuiz = async (auto = false) => {
       if (window.viewingStudentUid || todayAlreadySubmitted) return;
       let score = 0, sel = [], wrongQs = [];
-      for (let i = 0; i < currentQuestions.length; i++) { const s = document.querySelector(`input[name="q_${i}"]:checked`); if (!s && !auto) return showToast(`ප්‍රශ්න අංක ${i+1} ට පිළිතුරක් තෝරන්න.`, "warning"); const v = s ? parseInt(s.value, 10) : -1; sel.push(v); if (v === currentQuestions[i].answerIndex) score++; else wrongQs.push(currentQuestions[i]); }
+      for (let i = 0; i < currentQuestions.length; i++) { const s = document.querySelector(`input[name="q_${i}"]:checked`); if (!s && !auto) { scrollToQuestion(`qCard_${i}`); return showToast(`ප්‍රශ්න අංක ${i+1} ට පිළිතුරක් තෝරන්න.`, "warning"); } const v = s ? parseInt(s.value, 10) : -1; sel.push(v); if (v === currentQuestions[i].answerIndex) score++; else wrongQs.push(currentQuestions[i]); }
       clearInterval(quizTimerInterval); todayAlreadySubmitted = true; quizActive = false; showLoading(true, "ලකුණු Save වෙමින්...");
       try {
         await addDoc(collection(db, "results"), { uid: currentUser.uid, studentName: currentStudentData.name, photoURL: currentStudentData.photoURL || "", grade: String(currentStudentData.grade), date: todayStr, score, total: currentQuestions.length, selectedAnswers: sel, wrongQuestions: wrongQs.map(w => w.question), timestamp: Date.now() });
@@ -1441,8 +1599,7 @@
       } catch (e) { list.innerHTML = `<p class="text-xs text-center text-slate-400 py-6">දත්ත ලබාගත නොහැක.</p>`; }
     }
     window.practiceMistake = async (idx, chosen, correct) => {
-      if (window.viewingStudentUid) return;
-      triggerHaptic(18);
+      if (window.viewingStudentUid) return; triggerHaptic(18);
       if (chosen !== correct) return showToast("වැරදියි! නැවත උත්සාහ කරන්න.", "error");
       playSoftChime(); showToast("නිවැරදියි! ඉවත් කළා.", "success");
       const ref = doc(db, "student_mistakes", currentUser.uid), snap = await getDoc(ref), items = snap.data().items || [];
@@ -1476,9 +1633,7 @@
       const uid = getActiveUid(), snap = await getDocs(query(collection(db, "results"), where("uid", "==", uid)));
       const res = snap.docs.map(d => d.data()).sort((a,b) => a.timestamp - b.timestamp);
       let tc = 0, tq = 0, best = 0; res.forEach(r => { tc += r.score; tq += (r.total||10); if (r.score > best) best = r.score; });
-      document.getElementById('statTotalQuizzes').innerText = res.length;
-      document.getElementById('statAvgScore').innerText = (tq ? Math.round((tc/tq)*100) : 0) + "%";
-      document.getElementById('statBestScore').innerText = `${best}/10`;
+      document.getElementById('statTotalQuizzes').innerText = res.length; document.getElementById('statAvgScore').innerText = (tq ? Math.round((tc/tq)*100) : 0) + "%"; document.getElementById('statBestScore').innerText = `${best}/10`;
       const aCtx = document.getElementById('studentAreaChart').getContext('2d'); if (stuAreaChartInstance) stuAreaChartInstance.destroy();
       const grad = aCtx.createLinearGradient(0, 0, 0, 200); grad.addColorStop(0, 'rgba(67,56,202,0.45)'); grad.addColorStop(1, 'rgba(67,56,202,0.02)');
       stuAreaChartInstance = new Chart(aCtx, { type: 'line', data: { labels: res.length ? res.map(r => r.date) : ['දත්ත නැත'], datasets: [{ label: 'ලකුණු ප්‍රගතිය', data: res.length ? res.map(r => r.score) : [0], borderColor: '#4338ca', backgroundColor: grad, borderWidth: 2.5, fill: true, tension: 0.4, pointRadius: 4 }] }, options: { responsive: true, scales: { y: { beginAtZero: true, max: 10 } } } });
