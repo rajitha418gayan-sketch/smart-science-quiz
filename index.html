@@ -1160,12 +1160,31 @@ let sessionWatchUnsub = null;
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPWA = e; document.getElementById('pwaInstallBtn').classList.remove('hidden'); });
     window.installPWAApp = async () => { if (!deferredPWA) return showToast("Browser menu එකෙන් 'Add to Home Screen' තෝරන්න.", "info"); deferredPWA.prompt(); const { outcome } = await deferredPWA.userChoice; if (outcome === 'accepted') document.getElementById('pwaInstallBtn').classList.add('hidden'); deferredPWA = null; };
 
+    // XSS ආරක්ෂාව: ළමයින් ඇතුළත් කරන අකුරු සහ Profile Photo URLs පිරිසිදු කිරීම
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[m]);
+    }
+
+    function safeImageUrl(url, fallbackName = 'S') {
+      const u = String(url || "").trim();
+      if (/^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(u)) {
+        return escapeHtml(u);
+      }
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(fallbackName || 'S')}&background=1e3a8a&color=fff`;
+    }
+
     window.showToast = (message, type = "info") => {
       const container = document.getElementById("toastContainer");
       const colors = { success: "bg-emerald-700 text-white border-emerald-500", error: "bg-rose-700 text-white border-rose-500", warning: "bg-amber-600 text-white border-amber-400", info: "bg-slate-900 text-white border-slate-700" };
       const el = document.createElement("div");
       el.className = `toast-item pointer-events-auto px-4 py-3 rounded-xl shadow-2xl border text-xs font-bold flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
-      el.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-extrabold">✕</button>`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-extrabold">✕</button>`;
       container.appendChild(el);
       setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.3s"; setTimeout(() => el.remove(), 320); }, 3600);
     };
