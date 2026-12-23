@@ -850,6 +850,74 @@
     let presenceHeartbeat = null, presenceUnsub = null, onlineUsersMap = {};
 
     const getActiveUid = () => window.viewingStudentUid || (currentUser ? currentUser.uid : null);
+    // Redirect result check (for mobile Google Sign-In fallback)
+    getRedirectResult(auth).catch((e) => {
+      if (e && e.code) showToast("Google Sign-In දෝෂය: " + e.code, "error");
+    });
+
+    // Unique Device ID (Browser/Phone එකට ස්ථිරව Save වේ)
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem('smart_science_device_id');
+      if (!id) {
+        id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('smart_science_device_id', id);
+      }
+      return id;
+    }
+
+    // Device Switch Check & Auto-Lock Logic (අවස්ථා 2ක සීමාව)
+    async function verifyAndLockDevice(uid, sData) {
+      if (sData.isLocked) return false; // දැනටමත් Lock නම් ඇතුළට නොයවයි
+
+      const myDeviceId = getOrCreateDeviceId();
+      const lastDeviceId = sData.lastDeviceId || "";
+      let switchCount = Number(sData.deviceSwitchCount || 0);
+      const mySessionId = 'ses_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+
+      // පළමු වරට ලොග් වීම (Device 1)
+      if (!lastDeviceId) {
+        await setDoc(doc(db, "students", uid), {
+          lastDeviceId: myDeviceId, deviceSwitchCount: 0, isLocked: false, activeSessionId: mySessionId
+        }, { merge: true });
+        return true;
+      }
+
+      // එකම Device එකෙන් නැවත ලොග් වීම (කිසිදු ප්‍රශ්නයක් නැත)
+      if (lastDeviceId === myDeviceId) {
+        await setDoc(doc(db, "students", uid), { activeSessionId: mySessionId }, { merge: true });
+        return true;
+      }
+
+      // වෙනත් අලුත් Device එකකින් ලොග් වීම
+      switchCount += 1;
+      if (switchCount >= 2) {
+        // සීමාව පැන්නා -> Account එක Lock කරන්න
+        await setDoc(doc(db, "students", uid), {
+          deviceSwitchCount: switchCount, isLocked: true
+        }, { merge: true });
+        return false;
+      } else {
+        // පළමු Device මාරුව (Device 2) -> අවසර දී අවවාද කරන්න
+        await setDoc(doc(db, "students", uid), {
+          lastDeviceId: myDeviceId, deviceSwitchCount: switchCount, isLocked: false, activeSessionId: mySessionId
+        }, { merge: true });
+        showToast("අවවාදයයි: ඔබ අලුත් උපාංගයකින් ලොග් වී ඇත (1/1). නැවත වෙනත් උපාංගයකින් ලොග් වුවහොත් ගිණුම Lock වේ!", "warning");
+        return true;
+      }
+    }
+
+    // Admin ට ශිෂ්‍ය ගිණුම Unlock කිරීමට
+    window.unlockStudentAccount = async (uid, name) => {
+      showLoading(true, "ගිණුම Unlock වෙමින්...");
+      try {
+        await setDoc(doc(db, "students", uid), {
+          isLocked: false, deviceSwitchCount: 0, lastDeviceId: ""
+        }, { merge: true });
+        showToast(`${name} ගේ ගිණුම සාර්ථකව Unlock කළා!`, "success");
+        loadManageStudents();
+      } catch (e) { showToast("Unlock කිරීම අසාර්ථකයි.", "error"); }
+      finally { showLoading(false); }
+    };
     const isUserOnline = (uid) => { const u = onlineUsersMap[uid]; return !!(u && (Date.now() - (u.lastActive || 0)) < 120000); };
     const getYouTubeId = (url) => {
       if (!url) return null;
