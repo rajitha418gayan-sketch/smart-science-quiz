@@ -326,6 +326,26 @@
     </div>
   </section>
 
+  <!-- 1C. ACCOUNT LOCKED SECTION (DEVICE LIMIT EXCEEDED) -->
+  <section id="accountLockedSection" class="hidden w-full max-w-md my-auto z-10 py-4">
+    <div class="glass-card tab-panel rounded-3xl p-6 text-center space-y-4 border-2 border-rose-500">
+      <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-700 mx-auto flex items-center justify-center">
+        <i data-lucide="lock" class="w-8 h-8"></i>
+      </div>
+      <div>
+        <h2 class="text-lg font-extrabold text-rose-700">ඔබේ ගිණුම Lock වී ඇත!</h2>
+        <p class="text-xs text-slate-600 mt-2 leading-relaxed font-semibold">
+          අනවසර උපාංග මාරු කිරීම නිසා ඔබේ ගිණුම Lock වී ඇත. නැවත සක්‍රිය කරගැනීමට ගුරුවරයා අමතන්න.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2 pt-1">
+        <a href="https://wa.me/94784820190?text=Sir%2C%20mage%20Smart%20Science%20account%20eka%20device%20lock%20wela%20tiyenne.%20Karunakara%20unlock%20karala%20denna." target="_blank" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow flex items-center justify-center gap-2">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>ගුරුවරයාට WhatsApp පණිවිඩයක් යවන්න
+        </a>
+        <button onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Logout වන්න</button>
+      </div>
+    </div>
+  </section>
   <!-- 2. ADMIN PANEL -->
   <section id="adminSection" class="hidden w-full max-w-2xl z-10 space-y-4">
     <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap justify-between items-center gap-2">
