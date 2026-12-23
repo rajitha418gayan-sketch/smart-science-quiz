@@ -1388,6 +1388,31 @@ let sessionWatchUnsub = null;
         }
       } finally { showLoading(false); }
     };
+    // Password Reset (Email Inbox එකට ආරක්ෂිත Reset Link එකක් යැවීම)
+    window.resetStudentPassword = async () => {
+      const emailInput = document.getElementById('loginEmail');
+      const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
+      if (!email) {
+        return showToast("කරුණාකර පළමුව ඔබේ Email ලිපිනය ඉහත කොටුවේ ඇතුළත් කරන්න.", "warning");
+      }
+      showLoading(true, "Password Reset Link එක යවමින්...");
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast("Password Reset Link එක ඔබේ Email එකට යැව්වා! (Inbox නැත්නම් Spam folder එකත් බලන්න)", "success");
+      } catch (err) {
+        if (err.code === 'auth/invalid-email') {
+          showToast("වලංගු Email ලිපිනයක් ඇතුළත් කරන්න.", "error");
+        } else if (err.code === 'auth/user-not-found') {
+          showToast("මෙම Email ලිපිනයෙන් ගිණුමක් සොයාගත නොහැක.", "error");
+        } else if (err.code === 'auth/too-many-requests') {
+          showToast("කරුණාකර මිනිත්තු කිහිපයකින් නැවත උත්සාහ කරන්න.", "warning");
+        } else {
+          showToast("Reset කිරීමේ දෝෂය: " + (err.code || err.message), "error");
+        }
+      } finally {
+        showLoading(false);
+      }
+    };
     window.logoutUser = async () => {
       if (currentUser) await setDoc(doc(db, "presence", currentUser.uid), { lastActive: 0 }, { merge: true }).catch(() => {});
       await signOut(auth); location.reload();
