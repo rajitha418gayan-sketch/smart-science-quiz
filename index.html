@@ -2097,13 +2097,13 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    window.submitQuiz = async (auto = false) => {
+window.submitQuiz = async (auto = false) => {
       if (window.viewingStudentUid || todayAlreadySubmitted) return;
       let score = 0, sel = [], wrongQs = [];
       for (let i = 0; i < currentQuestions.length; i++) { const s = document.querySelector(`input[name="q_${i}"]:checked`); if (!s && !auto) { scrollToQuestion(`qCard_${i}`); return showToast(`ප්‍රශ්න අංක ${i+1} ට පිළිතුරක් තෝරන්න.`, "warning"); } const v = s ? parseInt(s.value, 10) : -1; sel.push(v); if (v === currentQuestions[i].answerIndex) score++; else wrongQs.push(currentQuestions[i]); }
       clearInterval(quizTimerInterval); todayAlreadySubmitted = true; quizActive = false; showLoading(true, "ලකුණු Save වෙමින්...");
       try {
-        await addDoc(collection(db, "results"), { uid: currentUser.uid, studentName: currentStudentData.name, photoURL: currentStudentData.photoURL || "", grade: String(currentStudentData.grade), date: todayStr, score, total: currentQuestions.length, selectedAnswers: sel, wrongQuestions: wrongQs.map(w => w.question), timestamp: Date.now() });
+        await setDoc(doc(db, "results", `${todayStr}_${currentUser.uid}`), { uid: currentUser.uid, studentName: currentStudentData.name, photoURL: currentStudentData.photoURL || "", grade: String(currentStudentData.grade), date: todayStr, score, total: currentQuestions.length, selectedAnswers: sel, wrongQuestions: wrongQs.map(w => w.question), timestamp: Date.now() });
         if (wrongQs.length) { const mRef = doc(db, "student_mistakes", currentUser.uid), mSnap = await getDoc(mRef), prev = mSnap.exists() ? (mSnap.data().items || []) : []; await setDoc(mRef, { items: [...wrongQs, ...prev.filter(p => !wrongQs.some(w => w.question === p.question))].slice(0, 50) }); }
         renderQuizReview(sel, score, currentQuestions.length); loadStreakRankAndMonthly(currentUser.uid);
         showToast(`සාර්ථකයි! ලකුණු: ${score}/${currentQuestions.length}`, "success"); playSoftChime();
