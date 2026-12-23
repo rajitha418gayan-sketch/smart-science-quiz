@@ -833,7 +833,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, getDocs, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
     const firebaseConfig = {
       apiKey: "AIzaSyB8ZFISz7cvtHKHuHfSFkkATsJHzc-fyso",
       authDomain: "smart-science-ai-tutor.firebaseapp.com",
@@ -852,6 +852,12 @@
     let GEMINI_API_KEY = localStorage.getItem('smart_science_gemini_key') || "";
 
     const app = initializeApp(firebaseConfig);
+  const app = initializeApp(firebaseConfig);
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider('6LcBjk4uAAAAAJjyfkAip2Z8gHa-uAg0YaqzXl20'),
+      isTokenAutoRefreshEnabled: true
+    });
+    const auth = getAuth(app);
     const auth = getAuth(app);
     const secondaryApp = initializeApp(firebaseConfig, "Secondary");
     const secondaryAuth = getAuth(secondaryApp);
