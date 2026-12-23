@@ -873,6 +873,7 @@
       const lastDeviceId = sData.lastDeviceId || "";
       let switchCount = Number(sData.deviceSwitchCount || 0);
       const mySessionId = 'ses_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      sessionStorage.setItem('smart_science_session_id', mySessionId);
 
       // පළමු වරට ලොග් වීම (Device 1)
       if (!lastDeviceId) {
