@@ -1866,7 +1866,8 @@
       for (let i = 0; i < monthlyQuestions.length; i++) { const s = document.querySelector(`input[name="mq_${i}"]:checked`); if (!s) { scrollToQuestion(`mqCard_${i}`); return showToast(`ප්‍රශ්න අංක ${i+1} ට පිළිතුරක් තෝරන්න.`, "warning"); } const v = parseInt(s.value, 10); sel.push(v); if (v === monthlyQuestions[i].answerIndex) score++; }
       monthlyAlreadySubmitted = true; showLoading(true, "ලකුණු Save වෙමින්...");
       try {
-        await addDoc(collection(db, "monthly_results"), { uid: currentUser.uid, studentName: currentStudentData.name, photoURL: currentStudentData.photoURL || "", grade: String(currentStudentData.grade), month: currentMonthPrefix, score, total: monthlyQuestions.length, selectedAnswers: sel, timestamp: Date.now() });
+        const gradeStr = String(currentStudentData.grade);
+        await setDoc(doc(db, "monthly_results", `${currentMonthPrefix}_grade_${gradeStr}_${currentUser.uid}`), { uid: currentUser.uid, studentName: currentStudentData.name, photoURL: currentStudentData.photoURL || "", grade: gradeStr, month: currentMonthPrefix, score, total: monthlyQuestions.length, selectedAnswers: sel, timestamp: Date.now() });
         showToast(`සාර්ථකයි! ලකුණු: ${score}/${monthlyQuestions.length}`, "success"); playVictorySound(); confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 } }); loadMonthlyTestAndLeaderboard();
       } catch (e) { monthlyAlreadySubmitted = false; showToast("Save කිරීම අසාර්ථකයි.", "error"); } finally { showLoading(false); }
     };
