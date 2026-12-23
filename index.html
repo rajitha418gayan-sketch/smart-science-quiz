@@ -829,7 +829,7 @@
     <button onclick="switchStudentTab('teacher')" id="bNavTeacher" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500"><i data-lucide="user-check" class="w-5 h-5"></i><span>ගුරුවරයා</span></button>
   </nav>
 
-  <script type="module">
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, getDocs, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -857,6 +857,27 @@
     const secondaryAuth = getAuth(secondaryApp);
     const db = getFirestore(app);
 
+    // Security Helpers: XSS, Image URL, External Link & CSV Injection Protection
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+    function safeImageUrl(url, fallbackName = 'S') {
+      const u = String(url || "").trim();
+      if (/^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(u)) return escapeHtml(u);
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(fallbackName || 'S')}&background=1e3a8a&color=fff`;
+    }
+    function safeHttpUrl(url) {
+      const u = String(url || "").trim();
+      return /^https?:\/\//i.test(u) ? escapeHtml(u) : "#";
+    }
+    function safeCsvCell(val) {
+      let s = String(val ?? "").replace(/"/g, '""');
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return `"${s}"`;
+    }
+
     const getSLDateObj = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }));
     const slNow = getSLDateObj();
     const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -879,12 +900,11 @@
     let presenceHeartbeat = null, presenceUnsub = null, onlineUsersMap = {};
 
     const getActiveUid = () => window.viewingStudentUid || (currentUser ? currentUser.uid : null);
-    // Redirect result check (for mobile Google Sign-In fallback)
     getRedirectResult(auth).catch((e) => {
       if (e && e.code) showToast("Google Sign-In දෝෂය: " + e.code, "error");
     });
 
-    // Unique Device ID (Browser/Phone එකට ස්ථිරව Save වේ)
+    // Unique Device ID
     function getOrCreateDeviceId() {
       let id = localStorage.getItem('smart_science_device_id');
       if (!id) {
@@ -894,48 +914,35 @@
       return id;
     }
 
-    // Device Switch Check & Auto-Lock Logic (අවස්ථා 2ක සීමාව)
+    // Device Switch Check & Auto-Lock Logic
     async function verifyAndLockDevice(uid, sData) {
-      if (sData.isLocked) return false; // දැනටමත් Lock නම් ඇතුළට නොයවයි
-
+      if (sData.isLocked) return false;
       const myDeviceId = getOrCreateDeviceId();
       const lastDeviceId = sData.lastDeviceId || "";
       let switchCount = Number(sData.deviceSwitchCount || 0);
       const mySessionId = 'ses_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
       sessionStorage.setItem('smart_science_session_id', mySessionId);
 
-      // පළමු වරට ලොග් වීම (Device 1)
       if (!lastDeviceId) {
-        await setDoc(doc(db, "students", uid), {
-          lastDeviceId: myDeviceId, deviceSwitchCount: 0, isLocked: false, activeSessionId: mySessionId
-        }, { merge: true });
+        await setDoc(doc(db, "students", uid), { lastDeviceId: myDeviceId, deviceSwitchCount: 0, isLocked: false, activeSessionId: mySessionId }, { merge: true });
         return true;
       }
-
-      // එකම Device එකෙන් නැවත ලොග් වීම (කිසිදු ප්‍රශ්නයක් නැත)
       if (lastDeviceId === myDeviceId) {
         await setDoc(doc(db, "students", uid), { activeSessionId: mySessionId }, { merge: true });
         return true;
       }
-
-      // වෙනත් අලුත් Device එකකින් ලොග් වීම
       switchCount += 1;
       if (switchCount >= 2) {
-        // සීමාව පැන්නා -> Account එක Lock කරන්න
-        await setDoc(doc(db, "students", uid), {
-          deviceSwitchCount: switchCount, isLocked: true
-        }, { merge: true });
+        await setDoc(doc(db, "students", uid), { deviceSwitchCount: switchCount, isLocked: true }, { merge: true });
         return false;
       } else {
-        // පළමු Device මාරුව (Device 2) -> අවසර දී අවවාද කරන්න
-        await setDoc(doc(db, "students", uid), {
-          lastDeviceId: myDeviceId, deviceSwitchCount: switchCount, isLocked: false, activeSessionId: mySessionId
-        }, { merge: true });
+        await setDoc(doc(db, "students", uid), { lastDeviceId: myDeviceId, deviceSwitchCount: switchCount, isLocked: false, activeSessionId: mySessionId }, { merge: true });
         showToast("අවවාදයයි: ඔබ අලුත් උපාංගයකින් ලොග් වී ඇත (1/1). නැවත වෙනත් උපාංගයකින් ලොග් වුවහොත් ගිණුම Lock වේ!", "warning");
         return true;
       }
     }
-let sessionWatchUnsub = null;
+
+    let sessionWatchUnsub = null;
     function startSessionWatcher(uid) {
       if (sessionWatchUnsub) sessionWatchUnsub();
       sessionWatchUnsub = onSnapshot(doc(db, "students", uid), (snap) => {
@@ -952,23 +959,14 @@ let sessionWatchUnsub = null;
       });
     }
 
-    // Daily Quiz සඳහා පමණක් Haptic Vibration + Star Burst Animation
+    // Daily Quiz Haptic Vibration + Star Burst Animation Helper
     window.triggerDailyFeedback = (targetEl, isCorrect) => {
-      if (navigator.vibrate) {
-        navigator.vibrate(isCorrect ? [25, 30, 45] : [60, 40, 60]);
-      }
-
+      if (navigator.vibrate) navigator.vibrate(isCorrect ? [25, 30, 45] : [60, 40, 60]);
       if (!isCorrect) return;
-      const rect = targetEl && targetEl.getBoundingClientRect
-        ? targetEl.getBoundingClientRect()
-        : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
-      const originX = rect.left + rect.width / 2;
-      const originY = rect.top + rect.height / 2;
-      const symbols = ['★', '✨', '⭐', '✦'];
-      const colors = ['#f59e0b', '#fbbf24', '#facc15', '#38bdf8', '#fb7185', '#34d399'];
-      const count = 18;
-
-      for (let i = 0; i < count; i++) {
+      const rect = targetEl && targetEl.getBoundingClientRect ? targetEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+      const originX = rect.left + rect.width / 2, originY = rect.top + rect.height / 2;
+      const symbols = ['★', '✨', '⭐', '✦'], colors = ['#f59e0b', '#fbbf24', '#facc15', '#38bdf8', '#fb7185', '#34d399'];
+      for (let i = 0; i < 18; i++) {
         const star = document.createElement('span');
         star.className = 'star-particle';
         star.textContent = symbols[i % symbols.length];
@@ -976,38 +974,26 @@ let sessionWatchUnsub = null;
         star.style.left = originX + 'px';
         star.style.top = originY + 'px';
         star.style.fontSize = (14 + Math.random() * 14) + 'px';
-
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
         const distance = 70 + Math.random() * 110;
-        const tx = Math.cos(angle) * distance;
-        const ty = Math.sin(angle) * distance - 35;
-        const rot = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 200);
-
-        star.style.setProperty('--tx', tx + 'px');
-        star.style.setProperty('--ty', ty + 'px');
-        star.style.setProperty('--rot', rot + 'deg');
-
+        star.style.setProperty('--tx', (Math.cos(angle) * distance) + 'px');
+        star.style.setProperty('--ty', (Math.sin(angle) * distance - 35) + 'px');
+        star.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 200)) + 'deg');
         document.body.appendChild(star);
         setTimeout(() => star.remove(), 950);
       }
     };
 
-    // Daily Quiz පිළිතුරක් තේරූ පසු වෙනස් කළ නොහැකි ලෙස Lock කිරීම (Daily Quiz පමණයි)
     window.lockDailyQuestionButtons = (optionButtons, selectedIndex, correctIndex) => {
       optionButtons.forEach((btn, idx) => {
         btn.disabled = true;
         btn.style.pointerEvents = 'none';
-        if (idx === correctIndex) {
-          btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
-        } else if (idx === selectedIndex && selectedIndex !== correctIndex) {
-          btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
-        } else {
-          btn.classList.add('opacity-60');
-        }
+        if (idx === correctIndex) btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+        else if (idx === selectedIndex && selectedIndex !== correctIndex) btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+        else btn.classList.add('opacity-60');
       });
     };
 
-    // Unit-wise කෙටිසටහන් වර්ගීකරණය කිරීමේ Helper Functions
     window.groupNotesByUnit = (notesList) => {
       const grouped = {};
       notesList.forEach((note) => {
@@ -1019,52 +1005,33 @@ let sessionWatchUnsub = null;
     };
 
     window.filterNotesByUnit = (selectedUnit, allNotes, renderSingleNoteFn) => {
-      const filtered = (!selectedUnit || selectedUnit === "ALL")
-        ? allNotes
-        : allNotes.filter((n) => {
-            const u = (n.unit && String(n.unit).trim()) ? String(n.unit).trim() : "වෙනත් (General)";
-            return u === selectedUnit;
-          });
+      const filtered = (!selectedUnit || selectedUnit === "ALL") ? allNotes : allNotes.filter((n) => ((n.unit && String(n.unit).trim()) ? String(n.unit).trim() : "වෙනත් (General)") === selectedUnit);
       return filtered.map(renderSingleNoteFn).join('');
     };
 
-    // Admin Panel: Monthly Quiz ප්‍රතිඵල සහ Top 05 Unlock / Lock කිරීම
     window.toggleMonthlyResults = async (testId, currentlyPublished) => {
       const nextState = !currentlyPublished;
       showLoading(true, nextState ? "ප්‍රතිඵල නිකුත් (Unlock) කරමින්..." : "ප්‍රතිඵල Lock කරමින්...");
       try {
-        await setDoc(doc(db, "monthly_tests", testId), {
-          resultsPublished: nextState
-        }, { merge: true });
-        showToast(
-          nextState
-            ? "ප්‍රතිඵල සහ Top 05 සිසුන්ට දැන් දිස්වේ!"
-            : "ප්‍රතිඵල සහ Top 05 නැවත Lock කළා!",
-          "success"
-        );
-      } catch (e) {
-        showToast("Update කිරීම අසාර්ථකයි: " + (e.code || e.message), "error");
-      } finally {
-        showLoading(false);
-      }
+        await setDoc(doc(db, "monthly_tests", testId), { resultsPublished: nextState }, { merge: true });
+        showToast(nextState ? "ප්‍රතිඵල සහ Top 05 සිසුන්ට දැන් දිස්වේ!" : "ප්‍රතිඵල සහ Top 05 නැවත Lock කළා!", "success");
+      } catch (e) { showToast("Update කිරීම අසාර්ථකයි: " + (e.code || e.message), "error"); }
+      finally { showLoading(false); }
     };
 
-    // Student View: ප්‍රතිඵල Unlock වී ඇත්දැයි පරීක්ෂා කිරීම
-    window.canShowMonthlyResults = (testData) => {
-      return Boolean(isAdmin || (testData && testData.resultsPublished === true));
-    };
-    // Admin ට ශිෂ්‍ය ගිණුම Unlock කිරීමට
+    window.canShowMonthlyResults = (testData) => Boolean(isAdmin || (testData && testData.resultsPublished === true));
+
     window.unlockStudentAccount = async (uid, name) => {
+      const displayName = name || adminStudentsCache[uid]?.name || "ශිෂ්‍යයා";
       showLoading(true, "ගිණුම Unlock වෙමින්...");
       try {
-        await setDoc(doc(db, "students", uid), {
-          isLocked: false, deviceSwitchCount: 0, lastDeviceId: ""
-        }, { merge: true });
-        showToast(`${name} ගේ ගිණුම සාර්ථකව Unlock කළා!`, "success");
+        await setDoc(doc(db, "students", uid), { isLocked: false, deviceSwitchCount: 0, lastDeviceId: "" }, { merge: true });
+        showToast(`${displayName} ගේ ගිණුම සාර්ථකව Unlock කළා!`, "success");
         loadManageStudents();
       } catch (e) { showToast("Unlock කිරීම අසාර්ථකයි.", "error"); }
       finally { showLoading(false); }
     };
+
     const isUserOnline = (uid) => { const u = onlineUsersMap[uid]; return !!(u && (Date.now() - (u.lastActive || 0)) < 120000); };
     const getYouTubeId = (url) => {
       if (!url) return null;
@@ -1073,12 +1040,10 @@ let sessionWatchUnsub = null;
     };
     if (window.lucide) lucide.createIcons();
 
-    // Splash Screen
     const cachedAppIcon = localStorage.getItem('smart_science_app_icon');
     if (cachedAppIcon) { document.getElementById('splashLogoImg').src = cachedAppIcon; document.getElementById('loginTeacherAvatar').src = cachedAppIcon; document.getElementById('aboutTeacherAvatar').src = cachedAppIcon; }
     setTimeout(() => { const sp = document.getElementById('splashScreen'); if (sp) { sp.classList.add('splash-hide'); setTimeout(() => sp.remove(), 500); } }, 1200);
 
-    // Offline Status
     const updateOnlineStatus = () => {
       const online = navigator.onLine;
       document.getElementById('offlineBar').classList.toggle('hidden', online);
@@ -1089,7 +1054,6 @@ let sessionWatchUnsub = null;
     window.addEventListener('offline', updateOnlineStatus);
     updateOnlineStatus();
 
-    // Real-time Active Presence System
     function startPresenceSystem(profile) {
       if (!currentUser) return;
       const sendBeat = () => {
@@ -1105,7 +1069,6 @@ let sessionWatchUnsub = null;
       window.addEventListener('beforeunload', () => {
         if (currentUser) setDoc(doc(db, "presence", currentUser.uid), { lastActive: 0 }, { merge: true }).catch(() => {});
       });
-
       if (presenceUnsub) presenceUnsub();
       presenceUnsub = onSnapshot(collection(db, "presence"), (snap) => {
         onlineUsersMap = {};
@@ -1123,23 +1086,16 @@ let sessionWatchUnsub = null;
       if (stuCount) stuCount.innerText = `${activeList.length} Online`;
 
       const stripHTML = activeList.map(u => {
-        const av = u.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || 'U')}&background=1e3a8a&color=fff`;
-        return `<div class="flex flex-col items-center shrink-0 w-14">
-          <div class="relative">
-            <img src="${av}" class="w-11 h-11 rounded-full object-cover border-2 ${u.isAdmin ? 'border-amber-400' : 'border-indigo-400'}" />
-            <span class="online-dot absolute -bottom-0.5 right-0"></span>
-          </div>
-          <p class="text-[10px] font-bold truncate w-full text-center mt-1">${u.isAdmin ? 'Sir' : (u.name || '').split(' ')[0]}</p>
-        </div>`;
+        const av = safeImageUrl(u.photoURL, u.name || 'U');
+        const label = u.isAdmin ? 'Sir' : escapeHtml((u.name || '').split(' ')[0]);
+        return `<div class="flex flex-col items-center shrink-0 w-14"><div class="relative"><img src="${av}" class="w-11 h-11 rounded-full object-cover border-2 ${u.isAdmin ? 'border-amber-400' : 'border-indigo-400'}" /><span class="online-dot absolute -bottom-0.5 right-0"></span></div><p class="text-[10px] font-bold truncate w-full text-center mt-1">${label}</p></div>`;
       }).join('');
 
       const aWrap = document.getElementById('adminActiveStripWrap'), aStrip = document.getElementById('adminActiveStrip');
       if (aWrap && aStrip) { aWrap.classList.toggle('hidden', !activeList.length); aStrip.innerHTML = stripHTML; }
-
       const sWrap = document.getElementById('studentActiveStripWrap'), sStrip = document.getElementById('studentActiveStrip');
       if (sWrap && sStrip) { sWrap.classList.toggle('hidden', !activeList.length); sStrip.innerHTML = stripHTML; }
 
-      // Update green dots in Manage Students list if visible
       document.querySelectorAll('[data-presence-dot]').forEach(el => {
         const uid = el.getAttribute('data-presence-dot');
         el.classList.toggle('hidden', !isUserOnline(uid));
@@ -1159,25 +1115,6 @@ let sessionWatchUnsub = null;
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPWA = e; document.getElementById('pwaInstallBtn').classList.remove('hidden'); });
     window.installPWAApp = async () => { if (!deferredPWA) return showToast("Browser menu එකෙන් 'Add to Home Screen' තෝරන්න.", "info"); deferredPWA.prompt(); const { outcome } = await deferredPWA.userChoice; if (outcome === 'accepted') document.getElementById('pwaInstallBtn').classList.add('hidden'); deferredPWA = null; };
-
-    // XSS ආරක්ෂාව: ළමයින් ඇතුළත් කරන අකුරු සහ Profile Photo URLs පිරිසිදු කිරීම
-    function escapeHtml(str) {
-      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      })[m]);
-    }
-
-    function safeImageUrl(url, fallbackName = 'S') {
-      const u = String(url || "").trim();
-      if (/^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(u)) {
-        return escapeHtml(u);
-      }
-      return `https://ui-avatars.com/api/?name=${encodeURIComponent(fallbackName || 'S')}&background=1e3a8a&color=fff`;
-    }
 
     window.showToast = (message, type = "info") => {
       const container = document.getElementById("toastContainer");
@@ -1210,26 +1147,21 @@ let sessionWatchUnsub = null;
       document.getElementById('authTabRegister').className = !isLog ? "py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white transition" : "py-2 rounded-lg text-xs font-bold text-slate-600 transition";
     };
 
-    // Continue with Google (Mobile / Popup Block Fallback සහිතව)
     window.loginWithGoogle = async () => {
       const ua = navigator.userAgent || "";
-      if (/FBAN|FBAV|Instagram|WhatsApp/i.test(ua)) {
-        return showToast("Google Sign-In සඳහා කරුණාකර මෙම Link එක Google Chrome හරහා විවෘත කරන්න.", "warning");
-      }
+      if (/FBAN|FBAV|Instagram|WhatsApp/i.test(ua)) return showToast("Google Sign-In සඳහා කරුණාකර මෙම Link එක Google Chrome හරහා විවෘත කරන්න.", "warning");
       showLoading(true, "Google ගිණුම සම්බන්ධ වෙමින්...");
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (e) {
+      try { await signInWithPopup(auth, provider); }
+      catch (e) {
         if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/internal-error'].includes(e.code)) {
           showToast("Google පිටුව වෙත යොමු වෙමින්...", "info");
           await signInWithRedirect(auth, provider);
-        } else if (e.code !== 'auth/popup-closed-by-user') {
-          showToast("Google Sign-In දෝෂය: " + (e.code || e.message), "error");
-        }
+        } else if (e.code !== 'auth/popup-closed-by-user') showToast("Google Sign-In දෝෂය: " + (e.code || e.message), "error");
       } finally { showLoading(false); }
     };
+
     window.submitGoogleRegistration = async () => {
       if (!currentUser) return;
       const name = document.getElementById('gReqName').value.trim(), grade = document.getElementById('gReqGrade').value, phone = document.getElementById('gReqPhone').value.trim();
@@ -1297,7 +1229,7 @@ let sessionWatchUnsub = null;
     };
     window.toggleNotifPanel = () => { document.getElementById('notifPanel').classList.toggle('hidden'); document.getElementById('notifDot').classList.add('hidden'); };
 
-    // SHORT VIDEOS (Admin & Student)
+    // SHORT VIDEOS
     window.addShortVideo = async () => {
       const grade = document.getElementById('shortGrade').value, title = document.getElementById('shortTitle').value.trim(), url = document.getElementById('shortUrl').value.trim();
       if (!title || !getYouTubeId(url)) return showToast("නිවැරදි YouTube Shorts link එකක් සහ මාතෘකාවක් ඇතුළත් කරන්න.", "warning");
@@ -1307,7 +1239,7 @@ let sessionWatchUnsub = null;
     window.loadAdminShorts = async () => {
       const box = document.getElementById('adminShortsList'), snap = await getDocs(collection(db, "short_videos"));
       const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
-      box.innerHTML = !items.length ? `<p class="text-slate-400">තවම Short Videos නැත.</p>` : items.map(s => `<div class="p-2.5 rounded-xl bg-white dark-surface border flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-bold">[${s.grade==='all'?'All':'G'+s.grade}] ${s.title}</p><p class="text-[10px] text-pink-700 truncate">${s.url}</p></div><button onclick="deleteShortVideo('${s.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button></div>`).join('');
+      box.innerHTML = !items.length ? `<p class="text-slate-400">තවම Short Videos නැත.</p>` : items.map(s => `<div class="p-2.5 rounded-xl bg-white dark-surface border flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-bold">[${s.grade==='all'?'All':'G'+escapeHtml(s.grade)}] ${escapeHtml(s.title)}</p><p class="text-[10px] text-pink-700 truncate">${escapeHtml(s.url)}</p></div><button onclick="deleteShortVideo('${escapeHtml(s.id)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button></div>`).join('');
     };
     window.deleteShortVideo = async (id) => { await deleteDoc(doc(db, "short_videos", id)); showToast("Short Video ඉවත් කළා.", "info"); loadAdminShorts(); };
 
@@ -1318,18 +1250,13 @@ let sessionWatchUnsub = null;
         const snap = await getDocs(collection(db, "short_videos"));
         const items = snap.docs.map(d => d.data()).filter(s => s.grade === 'all' || String(s.grade) === g).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
         list.innerHTML = !items.length ? `<p class="text-xs text-center text-slate-400 py-8 col-span-2">තවම Short Videos එකතු කර නොමැත.</p>` : items.map(s => {
-          const vid = s.videoId || getYouTubeId(s.url);
-          return `<div class="rounded-2xl overflow-hidden border border-pink-200 bg-slate-950 shadow-lg flex flex-col">
-            <div class="relative w-full" style="padding-top: 177.77%;">
-              <iframe src="https://www.youtube.com/embed/${vid}" class="absolute inset-0 w-full h-full border-0" loading="lazy" allowfullscreen></iframe>
-            </div>
-            <div class="p-3 bg-white dark-surface"><p class="text-xs font-extrabold">${s.title}</p></div>
-          </div>`;
+          const vid = encodeURIComponent(s.videoId || getYouTubeId(s.url) || "");
+          return `<div class="rounded-2xl overflow-hidden border border-pink-200 bg-slate-950 shadow-lg flex flex-col"><div class="relative w-full" style="padding-top: 177.77%;"><iframe src="https://www.youtube.com/embed/${vid}" class="absolute inset-0 w-full h-full border-0" loading="lazy" allowfullscreen></iframe></div><div class="p-3 bg-white dark-surface"><p class="text-xs font-extrabold">${escapeHtml(s.title)}</p></div></div>`;
         }).join('');
       } catch (e) { list.innerHTML = `<p class="text-xs text-center text-rose-500 col-span-2">Short Videos ලබාගැනීම අසාර්ථකයි.</p>`; }
     }
 
-    // ABOUT TEACHER (Admin & Student)
+    // ABOUT TEACHER
     window.saveTeacherBio = async () => {
       const bio = document.getElementById('teacherBioInput').value.trim();
       await setDoc(doc(db, "admin_profile", "main"), { bio }, { merge: true });
@@ -1355,8 +1282,8 @@ let sessionWatchUnsub = null;
       const box = document.getElementById('adminTeacherMediaList'), snap = await getDocs(collection(db, "teacher_media"));
       const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
       box.innerHTML = !items.length ? `<p class="text-slate-400 col-span-2">තවම Photos හෝ Videos නැත.</p>` : items.map(m => m.type === 'photo'
-        ? `<div class="relative rounded-xl overflow-hidden border"><img src="${m.imageURL}" class="w-full h-24 object-cover" /><button onclick="deleteTeacherMedia('${m.id}')" class="absolute top-1 right-1 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg">Delete</button></div>`
-        : `<div class="p-2.5 rounded-xl bg-indigo-50 dark-surface border flex flex-col justify-between"><p class="font-bold text-[11px] truncate">🎬 ${m.title}</p><button onclick="deleteTeacherMedia('${m.id}')" class="self-end mt-2 bg-rose-100 text-rose-700 text-[10px] font-bold px-2 py-0.5 rounded-lg">Delete</button></div>`).join('');
+        ? `<div class="relative rounded-xl overflow-hidden border"><img src="${safeImageUrl(m.imageURL)}" class="w-full h-24 object-cover" /><button onclick="deleteTeacherMedia('${escapeHtml(m.id)}')" class="absolute top-1 right-1 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg">Delete</button></div>`
+        : `<div class="p-2.5 rounded-xl bg-indigo-50 dark-surface border flex flex-col justify-between"><p class="font-bold text-[11px] truncate">🎬 ${escapeHtml(m.title)}</p><button onclick="deleteTeacherMedia('${escapeHtml(m.id)}')" class="self-end mt-2 bg-rose-100 text-rose-700 text-[10px] font-bold px-2 py-0.5 rounded-lg">Delete</button></div>`).join('');
     };
     window.deleteTeacherMedia = async (id) => { await deleteDoc(doc(db, "teacher_media", id)); showToast("ඉවත් කළා.", "info"); loadAdminTeacherMedia(); };
 
@@ -1372,8 +1299,8 @@ let sessionWatchUnsub = null;
         }
         const items = medSnap.docs.map(d => d.data()).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
         const photos = items.filter(x => x.type === 'photo'), videos = items.filter(x => x.type === 'video');
-        pBox.innerHTML = !photos.length ? `<p class="text-xs text-slate-400 col-span-2">ඡායාරූප තවම එකතු කර නැත.</p>` : photos.map(ph => `<div class="rounded-2xl overflow-hidden border bg-white dark-surface shadow-sm"><img src="${ph.imageURL}" class="w-full h-36 object-cover" />${ph.caption ? `<p class="p-2 text-[11px] font-bold text-center">${ph.caption}</p>` : ''}</div>`).join('');
-        vBox.innerHTML = !videos.length ? `<p class="text-xs text-slate-400">වීඩියෝ තවම එකතු කර නැත.</p>` : videos.map(v => `<div class="rounded-2xl overflow-hidden border bg-white dark-surface shadow-sm"><div class="relative w-full" style="padding-top: 56.25%;"><iframe src="https://www.youtube.com/embed/${v.videoId || getYouTubeId(v.url)}" class="absolute inset-0 w-full h-full border-0" loading="lazy" allowfullscreen></iframe></div><p class="p-3 text-xs font-extrabold">${v.title}</p></div>`).join('');
+        pBox.innerHTML = !photos.length ? `<p class="text-xs text-slate-400 col-span-2">ඡායාරූප තවම එකතු කර නැත.</p>` : photos.map(ph => `<div class="rounded-2xl overflow-hidden border bg-white dark-surface shadow-sm"><img src="${safeImageUrl(ph.imageURL)}" class="w-full h-36 object-cover" />${ph.caption ? `<p class="p-2 text-[11px] font-bold text-center">${escapeHtml(ph.caption)}</p>` : ''}</div>`).join('');
+        vBox.innerHTML = !videos.length ? `<p class="text-xs text-slate-400">වීඩියෝ තවම එකතු කර නැත.</p>` : videos.map(v => `<div class="rounded-2xl overflow-hidden border bg-white dark-surface shadow-sm"><div class="relative w-full" style="padding-top: 56.25%;"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(v.videoId || getYouTubeId(v.url) || '')}" class="absolute inset-0 w-full h-full border-0" loading="lazy" allowfullscreen></iframe></div><p class="p-3 text-xs font-extrabold">${escapeHtml(v.title)}</p></div>`).join('');
       } catch (e) {}
     }
 
@@ -1402,7 +1329,7 @@ let sessionWatchUnsub = null;
         const snap = await getDocs(collection(db, "class_banners")), banners = snap.docs.map(d => d.data()).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
         if (!banners.length) { wrap.classList.add('hidden'); return; }
         wrap.classList.remove('hidden');
-        track.innerHTML = banners.map(b => `<div class="banner-slide"><img src="${b.imageURL}" class="w-full h-40 sm:h-52 object-cover" />${b.caption ? `<div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/85 to-transparent p-3 pt-8 text-white text-xs font-bold">${b.caption}</div>` : ''}</div>`).join('');
+        track.innerHTML = banners.map(b => `<div class="banner-slide"><img src="${safeImageUrl(b.imageURL)}" class="w-full h-40 sm:h-52 object-cover" />${b.caption ? `<div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/85 to-transparent p-3 pt-8 text-white text-xs font-bold">${escapeHtml(b.caption)}</div>` : ''}</div>`).join('');
         dots.innerHTML = banners.map((_, i) => `<span class="w-2 h-2 rounded-full ${i===0?'bg-white':'bg-white/40'} transition-all"></span>`).join('');
         let idx = 0; if (banners.length > 1) { bannerInterval = setInterval(() => { idx = (idx + 1) % banners.length; track.style.transform = `translateX(-${idx * 100}%)`; Array.from(dots.children).forEach((d, di) => d.className = `w-2 h-2 rounded-full ${di===idx?'bg-white scale-110':'bg-white/40'} transition-all`); }, 4200); }
       } catch (e) { wrap.classList.add('hidden'); }
@@ -1489,49 +1416,34 @@ let sessionWatchUnsub = null;
       if (window.lucide) lucide.createIcons();
     };
 
-   // Email & Password Login (පැහැදිලි දෝෂ පණිවිඩ සහිතව)
     window.loginUser = async () => {
-      const e = document.getElementById('loginEmail').value.trim().toLowerCase();
-      const p = document.getElementById('loginPassword').value.trim();
+      const e = document.getElementById('loginEmail').value.trim().toLowerCase(), p = document.getElementById('loginPassword').value.trim();
       if (!e || !p) return showToast("Email සහ Password ඇතුළත් කරන්න.", "warning");
       showLoading(true, "පිවිසෙමින්...");
-      try {
-        await signInWithEmailAndPassword(auth, e, p);
-      } catch (err) {
-        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
-          showToast("Email ලිපිනය හෝ Password වැරදියි.", "error");
-        } else if (err.code === 'auth/too-many-requests') {
-          showToast("කිහිප වරක් වැරදියට උත්සාහ කළ නිසා මොහොතකින් නැවත උත්සාහ කරන්න.", "warning");
-        } else {
-          showToast("පිවිසීමේ දෝෂය: " + (err.code || err.message), "error");
-        }
+      try { await signInWithEmailAndPassword(auth, e, p); }
+      catch (err) {
+        if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(err.code)) showToast("Email ලිපිනය හෝ Password වැරදියි.", "error");
+        else if (err.code === 'auth/too-many-requests') showToast("කිහිප වරක් වැරදියට උත්සාහ කළ නිසා මොහොතකින් නැවත උත්සාහ කරන්න.", "warning");
+        else showToast("පිවිසීමේ දෝෂය: " + (err.code || err.message), "error");
       } finally { showLoading(false); }
     };
-    // Password Reset (Email Inbox එකට ආරක්ෂිත Reset Link එකක් යැවීම)
+
     window.resetStudentPassword = async () => {
       const emailInput = document.getElementById('loginEmail');
       const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
-      if (!email) {
-        return showToast("කරුණාකර පළමුව ඔබේ Email ලිපිනය ඉහත කොටුවේ ඇතුළත් කරන්න.", "warning");
-      }
+      if (!email) return showToast("කරුණාකර පළමුව ඔබේ Email ලිපිනය ඉහත කොටුවේ ඇතුළත් කරන්න.", "warning");
       showLoading(true, "Password Reset Link එක යවමින්...");
       try {
         await sendPasswordResetEmail(auth, email);
         showToast("Password Reset Link එක ඔබේ Email එකට යැව්වා! (Inbox නැත්නම් Spam folder එකත් බලන්න)", "success");
       } catch (err) {
-        if (err.code === 'auth/invalid-email') {
-          showToast("වලංගු Email ලිපිනයක් ඇතුළත් කරන්න.", "error");
-        } else if (err.code === 'auth/user-not-found') {
-          showToast("මෙම Email ලිපිනයෙන් ගිණුමක් සොයාගත නොහැක.", "error");
-        } else if (err.code === 'auth/too-many-requests') {
-          showToast("කරුණාකර මිනිත්තු කිහිපයකින් නැවත උත්සාහ කරන්න.", "warning");
-        } else {
-          showToast("Reset කිරීමේ දෝෂය: " + (err.code || err.message), "error");
-        }
-      } finally {
-        showLoading(false);
-      }
+        if (err.code === 'auth/invalid-email') showToast("වලංගු Email ලිපිනයක් ඇතුළත් කරන්න.", "error");
+        else if (err.code === 'auth/user-not-found') showToast("මෙම Email ලිපිනයෙන් ගිණුමක් සොයාගත නොහැක.", "error");
+        else if (err.code === 'auth/too-many-requests') showToast("කරුණාකර මිනිත්තු කිහිපයකින් නැවත උත්සාහ කරන්න.", "warning");
+        else showToast("Reset කිරීමේ දෝෂය: " + (err.code || err.message), "error");
+      } finally { showLoading(false); }
     };
+
     window.logoutUser = async () => {
       if (currentUser) await setDoc(doc(db, "presence", currentUser.uid), { lastActive: 0 }, { merge: true }).catch(() => {});
       await signOut(auth); location.reload();
@@ -1557,19 +1469,19 @@ let sessionWatchUnsub = null;
     window.loadAdminBanners = async () => {
       const box = document.getElementById('adminBannersList'), snap = await getDocs(collection(db, "class_banners"));
       const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
-      box.innerHTML = !items.length ? `<p class="text-xs text-slate-400 col-span-2">තවම Banners නැත.</p>` : items.map(b => `<div class="relative rounded-xl overflow-hidden border"><img src="${b.imageURL}" class="w-full h-24 object-cover" /><button onclick="deleteBanner('${b.id}')" class="absolute top-1 right-1 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow">Delete</button></div>`).join('');
+      box.innerHTML = !items.length ? `<p class="text-xs text-slate-400 col-span-2">තවම Banners නැත.</p>` : items.map(b => `<div class="relative rounded-xl overflow-hidden border"><img src="${safeImageUrl(b.imageURL)}" class="w-full h-24 object-cover" /><button onclick="deleteBanner('${escapeHtml(b.id)}')" class="absolute top-1 right-1 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow">Delete</button></div>`).join('');
     };
     window.deleteBanner = async (id) => { await deleteDoc(doc(db, "class_banners", id)); showToast("Banner ඉවත් කළා.", "info"); loadAdminBanners(); };
 
     window.addSimulation = async () => {
       const grade = document.getElementById('simGrade').value, title = document.getElementById('simTitle').value.trim(), url = document.getElementById('simUrl').value.trim();
-      if (!title || !url) return showToast("Simulation නම සහ Embed URL ඇතුළත් කරන්න.", "warning");
+      if (!title || !/^https?:\/\//i.test(url)) return showToast("Simulation නම සහ නිවැරදි https:// Embed URL ඇතුළත් කරන්න.", "warning");
       await addDoc(collection(db, "simulations"), { grade: String(grade), title, url, timestamp: Date.now() }); showToast("Simulation එකතු කළා.", "success"); document.getElementById('simTitle').value = ""; document.getElementById('simUrl').value = ""; loadAdminSims();
     };
     window.loadAdminSims = async () => {
       const box = document.getElementById('adminSimsList'), snap = await getDocs(collection(db, "simulations"));
       const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
-      box.innerHTML = !items.length ? `<p class="text-slate-400">තවම Simulations නැත.</p>` : items.map(s => `<div class="p-2.5 rounded-xl bg-white dark-surface border flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-bold">[G${s.grade}] ${s.title}</p><p class="text-[10px] text-purple-700 truncate">${s.url}</p></div><button onclick="deleteSim('${s.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button></div>`).join('');
+      box.innerHTML = !items.length ? `<p class="text-slate-400">තවම Simulations නැත.</p>` : items.map(s => `<div class="p-2.5 rounded-xl bg-white dark-surface border flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-bold">[G${escapeHtml(s.grade)}] ${escapeHtml(s.title)}</p><p class="text-[10px] text-purple-700 truncate">${escapeHtml(s.url)}</p></div><button onclick="deleteSim('${escapeHtml(s.id)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button></div>`).join('');
     };
     window.deleteSim = async (id) => { await deleteDoc(doc(db, "simulations", id)); showToast("Simulation ඉවත් කළා.", "info"); loadAdminSims(); };
 
@@ -1578,7 +1490,7 @@ let sessionWatchUnsub = null;
       try {
         const snap = await getDocs(query(collection(db, "simulations"), where("grade", "==", String(currentStudentData.grade || 10))));
         const items = snap.docs.map(d => d.data()).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
-        list.innerHTML = !items.length ? `<p class="text-xs text-center text-slate-400 py-6">ඔබේ ශ්‍රේණිය සඳහා ප්‍රායෝගික පරීක්ෂණ තවම එකතු කර නොමැත.</p>` : items.map(s => `<div class="rounded-2xl overflow-hidden border border-purple-200 bg-white dark-surface shadow-sm"><div class="px-4 py-2.5 bg-purple-900 text-white flex justify-between items-center text-xs font-bold"><span>${s.title}</span><a href="${s.url}" target="_blank" class="text-[10px] bg-white/20 px-2.5 py-1 rounded-lg">Full Screen</a></div><iframe src="${s.url}" class="w-full h-[420px] border-0" loading="lazy" allowfullscreen></iframe></div>`).join('');
+        list.innerHTML = !items.length ? `<p class="text-xs text-center text-slate-400 py-6">ඔබේ ශ්‍රේණිය සඳහා ප්‍රායෝගික පරීක්ෂණ තවම එකතු කර නොමැත.</p>` : items.map(s => `<div class="rounded-2xl overflow-hidden border border-purple-200 bg-white dark-surface shadow-sm"><div class="px-4 py-2.5 bg-purple-900 text-white flex justify-between items-center text-xs font-bold"><span>${escapeHtml(s.title)}</span><a href="${safeHttpUrl(s.url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] bg-white/20 px-2.5 py-1 rounded-lg">Full Screen</a></div><iframe src="${safeHttpUrl(s.url)}" class="w-full h-[420px] border-0" loading="lazy" allowfullscreen></iframe></div>`).join('');
       } catch (e) { list.innerHTML = `<p class="text-xs text-center text-rose-500">Simulations ලබාගැනීම අසාර්ථකයි.</p>`; }
     }
 
@@ -1592,28 +1504,22 @@ let sessionWatchUnsub = null;
       const cards = fSnap.exists() ? (fSnap.data().cards || []) : [];
       bankEditState = { grade: g, unused: un, used: us, selectedUnits: selUnits, listType: "unused", index: 0 };
 
-      const allQs = [...un, ...us];
-      const unitCounts = {};
+      const allQs = [...un, ...us], unitCounts = {};
       allQs.forEach(q => { const u = q.unit || "General"; unitCounts[u] = (unitCounts[u] || 0) + 1; });
       const unitList = Object.keys(unitCounts);
 
       sum.innerHTML = `<div class="chart-3d-card rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">මුළු ප්‍රශ්න</p><p class="text-lg font-extrabold text-indigo-700">${allQs.length}</p></div><div class="chart-3d-card rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">Units ගණන</p><p class="text-lg font-extrabold text-teal-700">${unitList.length}</p></div><div class="chart-3d-card rounded-2xl p-3"><p class="text-[10px] text-slate-500 font-bold">කෙටි සටහන්</p><p class="text-lg font-extrabold text-amber-700">${cards.length}</p></div>`;
 
-      // Render Unit Checkboxes
       const cbWrap = document.getElementById('unitCheckboxesWrap');
       cbWrap.innerHTML = !unitList.length ? `<p class="text-slate-400">තවම Units එකතු කර නැත.</p>` : unitList.map(u => {
         const checked = selUnits.length ? selUnits.includes(u) : true;
-        return `<label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark-surface border border-indigo-200 cursor-pointer font-bold">
-          <input type="checkbox" class="unit-sel-cb accent-indigo-700" value="${u.replace(/"/g,'&quot;')}" ${checked ? 'checked' : ''} />
-          <span>${u} <span class="text-indigo-600">(${unitCounts[u]})</span></span>
-        </label>`;
+        return `<label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark-surface border border-indigo-200 cursor-pointer font-bold"><input type="checkbox" class="unit-sel-cb accent-indigo-700" value="${escapeHtml(u)}" ${checked ? 'checked' : ''} /><span>${escapeHtml(u)} <span class="text-indigo-600">(${unitCounts[u]})</span></span></label>`;
       }).join('');
 
-      // Populate Unit Filter dropdown
       const uFilter = document.getElementById('bankUnitFilter');
-      uFilter.innerHTML = `<option value="all">සියලුම Units (${allQs.length})</option>` + unitList.map(u => `<option value="${u.replace(/"/g,'&quot;')}">${u} (${unitCounts[u]})</option>`).join('');
+      uFilter.innerHTML = `<option value="all">සියලුම Units (${allQs.length})</option>` + unitList.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)} (${unitCounts[u]})</option>`).join('');
 
-      fBox.innerHTML = !cards.length ? `<p class="text-slate-400">කෙටි සටහන් නැත.</p>` : cards.map((c, i) => `<div class="p-2.5 rounded-xl bg-indigo-50/70 dark-surface border border-indigo-200"><p class="font-bold text-indigo-900">${i+1}. ${c.front}</p><p class="text-slate-600 mt-0.5">${c.back}</p></div>`).join('');
+      fBox.innerHTML = !cards.length ? `<p class="text-slate-400">කෙටි සටහන් නැත.</p>` : cards.map((c, i) => `<div class="p-2.5 rounded-xl bg-indigo-50/70 dark-surface border border-indigo-200"><p class="font-bold text-indigo-900">${i+1}. ${escapeHtml(c.front)}</p><p class="text-slate-600 mt-0.5">${escapeHtml(c.back)}</p></div>`).join('');
       renderBankQuestionsList();
     };
 
@@ -1624,16 +1530,10 @@ let sessionWatchUnsub = null;
       qBox.innerHTML = !filtered.length ? `<p class="text-slate-400">ප්‍රශ්න නැත.</p>` : filtered.map((item, i) => `
         <div class="p-3 rounded-xl bg-white dark-surface border border-slate-200 space-y-1.5">
           <div class="flex justify-between items-start gap-2">
-            <div class="flex-1">
-              <span class="inline-block text-[10px] font-extrabold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md mb-1">${item.q.unit || 'General'}</span>
-              <p class="font-bold">${i+1}. ${item.q.question}</p>
-            </div>
-            <div class="flex gap-1 shrink-0">
-              <button onclick="openEditQuestionModal('${item.t}', ${item.idx})" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-[10px]">Edit</button>
-              <button onclick="deleteBankQuestion('${item.t}', ${item.idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button>
-            </div>
+            <div class="flex-1"><span class="inline-block text-[10px] font-extrabold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md mb-1">${escapeHtml(item.q.unit || 'General')}</span><p class="font-bold">${i+1}. ${escapeHtml(item.q.question)}</p></div>
+            <div class="flex gap-1 shrink-0"><button onclick="openEditQuestionModal('${item.t}', ${item.idx})" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-[10px]">Edit</button><button onclick="deleteBankQuestion('${item.t}', ${item.idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button></div>
           </div>
-          <p class="text-teal-700 font-semibold">නිවැරදි පිළිතුර: ${item.q.options?.[item.q.answerIndex] || '-'}</p>
+          <p class="text-teal-700 font-semibold">නිවැරදි පිළිතුර: ${escapeHtml(item.q.options?.[item.q.answerIndex] || '-')}</p>
         </div>`).join('');
     };
 
@@ -1652,9 +1552,7 @@ let sessionWatchUnsub = null;
           const picked = pool.sort(() => Math.random() - 0.5).slice(0, 10);
           await setDoc(doc(db, "daily_quizzes", `${todayStr}_grade_${g}`), { date: todayStr, grade: g, units: cbs, questions: picked, createdAt: new Date().toISOString() });
           showToast(`Grade ${g} අද Quiz එක තෝරපු Units වලින් සාදා Publish කළා!`, "success");
-        } else {
-          showToast(`Grade ${g} Active Units (${cbs.length}) Save කළා!`, "success");
-        }
+        } else showToast(`Grade ${g} Active Units (${cbs.length}) Save කළා!`, "success");
       } catch (e) { showToast("දෝෂයකි: " + e.message, "error"); } finally { showLoading(false); }
     };
 
@@ -1689,17 +1587,30 @@ let sessionWatchUnsub = null;
       showToast("ප්‍රශ්නය ඉවත් කළා.", "info"); loadAdminContentBank();
     };
 
-    window.editStudentName = async (uid, currentName) => {
+    window.editStudentName = async (uid) => {
+      const currentName = adminStudentsCache[uid]?.name || "";
       const newName = prompt("ශිෂ්‍යයාගේ අලුත් නම ඇතුළත් කරන්න:", currentName);
       if (!newName || !newName.trim() || newName.trim() === currentName) return;
       await setDoc(doc(db, "students", uid), { name: newName.trim() }, { merge: true });
       showToast("ශිෂ්‍යයාගේ නම වෙනස් කළා!", "success"); loadManageStudents();
     };
 
-    window.openDeleteModal = (uid, name) => { pendingDeleteStudent = { uid, name }; document.getElementById('deleteModalText').innerText = `"${name}" ගේ දත්ත පද්ධතියෙන් ස්ථිරවම ඉවත් කිරීමට අවශ්‍ය බව තහවුරු කරන්න.`; document.getElementById('deleteConfirmModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); };
+    window.openDeleteModal = (uid) => {
+      const name = adminStudentsCache[uid]?.name || "ශිෂ්‍යයා";
+      pendingDeleteStudent = { uid, name };
+      document.getElementById('deleteModalText').innerText = `"${name}" ගේ දත්ත පද්ධතියෙන් ස්ථිරවම ඉවත් කිරීමට අවශ්‍ය බව තහවුරු කරන්න.`;
+      document.getElementById('deleteConfirmModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
     window.closeDeleteModal = () => { pendingDeleteStudent = null; document.getElementById('deleteConfirmModal').classList.add('hidden'); };
     window.confirmStudentDelete = async () => { if (!pendingDeleteStudent) return; const { uid, name } = pendingDeleteStudent; closeDeleteModal(); await deleteDoc(doc(db, "students", uid)); showToast(`${name} ඉවත් කළා.`, "info"); loadManageStudents(); };
-    window.sendResetEmail = async (email) => { if (!email) return showToast("Email ලිපිනයක් නොමැත.", "warning"); try { await sendPasswordResetEmail(auth, email); showToast(`Password Reset Email එක ${email} වෙත යැව්වා.`, "success"); } catch (e) { showToast("Reset Email යැවීම අසාර්ථකයි.", "error"); } };
+
+    window.sendResetEmail = async (emailOrUid) => {
+      const email = adminStudentsCache[emailOrUid]?.email || emailOrUid;
+      if (!email) return showToast("Email ලිපිනයක් නොමැත.", "warning");
+      try { await sendPasswordResetEmail(auth, email); showToast(`Password Reset Email එක ${email} වෙත යැව්වා.`, "success"); }
+      catch (e) { showToast("Reset Email යැවීම අසාර්ථකයි.", "error"); }
+    };
 
     function renderProfileMedal() {
       const m = currentStudentData.claimedMedal, wrap = document.getElementById('profileMedalWrap'), pill = document.getElementById('profileMedalPill');
@@ -1735,8 +1646,7 @@ let sessionWatchUnsub = null;
     async function loadStreakRankAndMonthly(uid) {
       try {
         const snap = await getDocs(query(collection(db, "results"), where("uid", "==", uid)));
-        const docs = snap.docs.map(d => d.data());
-        const doneSet = new Set(docs.map(d => d.date));
+        const docs = snap.docs.map(d => d.data()), doneSet = new Set(docs.map(d => d.date));
         render7DayStreakCalendar(doneSet);
         const dates = [...doneSet].sort().reverse();
         let streak = 0, cd = getSLDateObj();
@@ -1745,7 +1655,7 @@ let sessionWatchUnsub = null;
         document.getElementById('streakBadge').innerHTML = `<i data-lucide="flame" class="w-3.5 h-3.5"></i>දින ${streak} ක්`;
 
         const totalPts = docs.reduce((a, b) => a + (b.score || 0), 0), rk = getScienceRank(totalPts);
-        document.getElementById('rankMiniBadge').innerHTML = `<i data-lucide="shield" class="w-3.5 h-3.5"></i>${rk.title}`;
+        document.getElementById('rankMiniBadge').innerHTML = `<i data-lucide="shield" class="w-3.5 h-3.5"></i>${escapeHtml(rk.title)}`;
         document.getElementById('rankTitle').innerText = rk.title; document.getElementById('rankPoints').innerText = `${totalPts} pts`;
         document.getElementById('ringRank').style.strokeDashoffset = 251.32 * (1 - rk.pct / 100);
         document.getElementById('ringRankPct').innerText = `${rk.pct}%`;
@@ -1804,14 +1714,11 @@ let sessionWatchUnsub = null;
         }
         currentStudentData = sSnap.data();
         const deviceAllowed = await verifyAndLockDevice(user.uid, currentStudentData);
-     if (!deviceAllowed) {
-       document.getElementById('appHeader').classList.add('hidden');
-       document.getElementById('studentSection').classList.add('hidden');
-       document.getElementById('mobileBottomNav').classList.add('hidden');
-       document.getElementById('accountLockedSection').classList.remove('hidden');
-       if (window.lucide) lucide.createIcons();
-       return;
-     }
+        if (!deviceAllowed) {
+          document.getElementById('appHeader').classList.add('hidden'); document.getElementById('studentSection').classList.add('hidden');
+          document.getElementById('mobileBottomNav').classList.add('hidden'); document.getElementById('accountLockedSection').classList.remove('hidden');
+          if (window.lucide) lucide.createIcons(); return;
+        }
         startSessionWatcher(user.uid);
         document.getElementById('appHeader').classList.remove('hidden'); document.getElementById('notifBellBtn').classList.remove('hidden'); document.getElementById('mobileBottomNav').classList.remove('hidden');
         const displayName = currentStudentData.name || "ශිෂ්‍යයා";
@@ -1825,7 +1732,7 @@ let sessionWatchUnsub = null;
         try {
           const nSnap = await getDocs(query(collection(db, "notifications"), where("grade", "==", String(currentStudentData.grade))));
           const notifs = nSnap.docs.map(d => d.data()).sort((a,b) => b.timestamp - a.timestamp).slice(0,5);
-          if (notifs.length) { document.getElementById('notifDot').classList.remove('hidden'); document.getElementById('notifList').innerHTML = notifs.map(n => `<div class="p-2.5 rounded-xl bg-slate-50 dark-surface border"><p class="font-bold text-indigo-800">${n.title}</p><p class="text-[11px] opacity-80">${n.message}</p></div>`).join(''); }
+          if (notifs.length) { document.getElementById('notifDot').classList.remove('hidden'); document.getElementById('notifList').innerHTML = notifs.map(n => `<div class="p-2.5 rounded-xl bg-slate-50 dark-surface border"><p class="font-bold text-indigo-800">${escapeHtml(n.title)}</p><p class="text-[11px] opacity-80">${escapeHtml(n.message)}</p></div>`).join(''); }
           else document.getElementById('notifList').innerHTML = `<p class="text-center text-slate-400">අලුත් පණිවිඩ නොමැත.</p>`;
         } catch (e) {}
       }
@@ -1886,7 +1793,7 @@ let sessionWatchUnsub = null;
       const stage = document.getElementById('flashDeckStage'), ctr = document.getElementById('flashCounter'), ctrl = document.getElementById('flashDeckControls');
       if (!flashDeck.length) { ctr.innerText = "0 / 0"; ctrl.classList.add('hidden'); stage.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">තවම කෙටි සටහන් කාඩ්පත් එකතු කර නොමැත.</p>`; return; }
       ctr.innerText = `${flashIdx + 1} / ${flashDeck.length}`; ctrl.classList.remove('hidden'); const card = flashDeck[flashIdx];
-      stage.innerHTML = `<div id="activeFlashCard" class="flip-card" onclick="triggerHaptic(12); this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-front bg-gradient-to-br from-blue-900 via-indigo-800 to-indigo-900 text-white shadow-xl border border-indigo-400/40"><span class="text-[10px] uppercase tracking-widest text-cyan-300 font-bold mb-2">ප්‍රශ්නය / පදය</span><p class="text-sm sm:text-base font-extrabold leading-relaxed">${card.front}</p><span class="text-[10px] opacity-70 mt-4">පිළිතුර බැලීමට Tap කරන්න</span></div><div class="flip-back bg-white dark-surface border-2 border-indigo-500 shadow-xl"><span class="text-[10px] uppercase tracking-widest text-teal-600 font-bold mb-2">පිළිතුර / නිර්වචනය</span><p class="text-sm font-bold leading-relaxed">${card.back}</p></div></div></div>`;
+      stage.innerHTML = `<div id="activeFlashCard" class="flip-card" onclick="triggerHaptic(12); this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-front bg-gradient-to-br from-blue-900 via-indigo-800 to-indigo-900 text-white shadow-xl border border-indigo-400/40"><span class="text-[10px] uppercase tracking-widest text-cyan-300 font-bold mb-2">ප්‍රශ්නය / පදය</span><p class="text-sm sm:text-base font-extrabold leading-relaxed">${escapeHtml(card.front)}</p><span class="text-[10px] opacity-70 mt-4">පිළිතුර බැලීමට Tap කරන්න</span></div><div class="flip-back bg-white dark-surface border-2 border-indigo-500 shadow-xl"><span class="text-[10px] uppercase tracking-widest text-teal-600 font-bold mb-2">පිළිතුර / නිර්වචනය</span><p class="text-sm font-bold leading-relaxed">${escapeHtml(card.back)}</p></div></div></div>`;
       const el = document.getElementById('activeFlashCard');
       el.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
       el.addEventListener('touchend', e => { const diff = e.changedTouches[0].screenX - touchStartX; if (diff < -45) nextFlashcard(); else if (diff > 45) prevFlashcard(); }, { passive: true });
@@ -1931,9 +1838,10 @@ let sessionWatchUnsub = null;
             const rank = myRankIdx + 1, alreadyClaimed = currentStudentData.claimedMedal && currentStudentData.claimedMedal.month === currentMonthPrefix && currentStudentData.claimedMedal.rank === rank;
             if (!alreadyClaimed) { pendingClaimRank = rank; const mName = rank === 1 ? 'රන් පදක්කම' : (rank === 2 ? 'රිදී පදක්කම' : 'ලෝකඩ පදක්කම'); document.getElementById('monthlyClaimMsg').innerText = `සුබ පැතුම්! ඔබ ${rank} වන ස්ථානය දිනාගත්තා. ඔබේ ${mName} දැන් ලබාගන්න!`; claimBanner.classList.remove('hidden'); }
           }
-         const pOrder = [{ idx: 1, h: 'h-20', bg: 'from-slate-300 to-slate-400 text-slate-900', label: '2nd (රිදී)' }, { idx: 0, h: 'h-28', bg: 'from-amber-400 to-amber-500 text-slate-950', label: '1st (රන්)' }, { idx: 2, h: 'h-16', bg: 'from-orange-300 to-amber-600 text-white', label: '3rd (ලෝකඩ)' }];
+          const pOrder = [{ idx: 1, h: 'h-20', bg: 'from-slate-300 to-slate-400 text-slate-900', label: '2nd (රිදී)' }, { idx: 0, h: 'h-28', bg: 'from-amber-400 to-amber-500 text-slate-950', label: '1st (රන්)' }, { idx: 2, h: 'h-16', bg: 'from-orange-300 to-amber-600 text-white', label: '3rd (ලෝකඩ)' }];
           podium.innerHTML = pOrder.map(slot => { const x = top5[slot.idx]; if (!x) return `<div class="flex-1 max-w-[110px]"></div>`; const av = safeImageUrl(x.photoURL, x.studentName); return `<div class="flex flex-col items-center flex-1 max-w-[120px]"><div class="relative mb-1.5"><img src="${av}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 ${slot.idx===0?'border-amber-400 shadow-lg':'border-white shadow'}" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><p class="text-[11px] font-extrabold text-center truncate w-full px-1">${escapeHtml(x.studentName)}</p><p class="text-[10px] font-bold text-amber-700 tabular-nums mb-1.5">${Number(x.score)||0}/${Number(x.total)||0}</p><div class="w-full ${slot.h} rounded-t-2xl bg-gradient-to-b ${slot.bg} shadow-lg flex items-center justify-center font-extrabold text-xs text-center px-1">${slot.label}</div></div>`; }).join('');
-          list.innerHTML = top5.slice(3).map((x, i) => `<div class="flex items-center justify-between bg-white dark-surface p-3 rounded-2xl border border-slate-200 text-xs"><div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full flex items-center justify-center font-extrabold bg-slate-100 text-slate-700">#${i+4}</span><div class="relative"><img src="${safeImageUrl(x.photoURL, x.studentName)}" class="w-9 h-9 rounded-full object-cover" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><p class="font-extrabold">${escapeHtml(x.studentName)}</p></div><span class="font-extrabold bg-amber-600 text-white px-3 py-1 rounded-lg tabular-nums">${Number(x.score)||0}/${Number(x.total)||0}</span></div>`).join('');}
+          list.innerHTML = top5.slice(3).map((x, i) => `<div class="flex items-center justify-between bg-white dark-surface p-3 rounded-2xl border border-slate-200 text-xs"><div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full flex items-center justify-center font-extrabold bg-slate-100 text-slate-700">#${i+4}</span><div class="relative"><img src="${safeImageUrl(x.photoURL, x.studentName)}" class="w-9 h-9 rounded-full object-cover" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><p class="font-extrabold">${escapeHtml(x.studentName)}</p></div><span class="font-extrabold bg-amber-600 text-white px-3 py-1 rounded-lg tabular-nums">${Number(x.score)||0}/${Number(x.total)||0}</span></div>`).join('');
+        }
         const tSnap = await getDoc(doc(db, "monthly_tests", `${currentMonthPrefix}_grade_${grade}`));
         if (!tSnap.exists()) { qContainer.innerHTML = `<p class="text-xs text-center text-slate-500 py-6">මේ මාසයේ මාසික පරීක්ෂණය තවම ප්‍රකාශයට පත් කර නොමැත.</p>`; document.getElementById('submitMonthlyBtn').classList.add('hidden'); return; }
         const tData = tSnap.data(); monthlyQuestions = tData.questions || []; document.getElementById('monthlyTestTitle').innerText = tData.title || "මාසික පරීක්ෂණය";
@@ -1941,13 +1849,13 @@ let sessionWatchUnsub = null;
         if (mySub) {
           monthlyAlreadySubmitted = true; const r = mySub.data(); document.getElementById('monthlyResultTitle').innerText = `මාසික පරීක්ෂණ ලකුණු: ${r.score} / ${r.total}`;
           document.getElementById('monthlyResultBanner').classList.remove('hidden'); document.getElementById('submitMonthlyBtn').classList.add('hidden');
-          qContainer.innerHTML = monthlyQuestions.map((q, i) => `<div class="bg-white dark-surface border-2 ${r.selectedAnswers[i]===q.answerIndex?'border-emerald-500':'border-rose-400'} rounded-2xl p-4 text-xs"><p class="font-bold mb-2">${i+1}. ${q.question}</p><div class="space-y-1.5">${q.options.map((o, oi) => `<div class="p-2 rounded-xl border ${oi===q.answerIndex?'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold':(oi===r.selectedAnswers[i]?'bg-rose-50 border-rose-500 text-rose-900 font-bold':'opacity-70')}">${o}${oi===q.answerIndex?' (නිවැරදියි)':(oi===r.selectedAnswers[i]?' (ඔබේ පිළිතුර)':'')}</div>`).join('')}</div>${q.explanation?`<p class="mt-2 bg-slate-50 dark-surface text-indigo-900 p-2.5 rounded-xl border"><b>විවරණය:</b> ${q.explanation}</p>`:''}</div>`).join('');
+          qContainer.innerHTML = monthlyQuestions.map((q, i) => `<div class="bg-white dark-surface border-2 ${r.selectedAnswers[i]===q.answerIndex?'border-emerald-500':'border-rose-400'} rounded-2xl p-4 text-xs"><p class="font-bold mb-2">${i+1}. ${escapeHtml(q.question)}</p><div class="space-y-1.5">${q.options.map((o, oi) => `<div class="p-2 rounded-xl border ${oi===q.answerIndex?'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold':(oi===r.selectedAnswers[i]?'bg-rose-50 border-rose-500 text-rose-900 font-bold':'opacity-70')}">${escapeHtml(o)}${oi===q.answerIndex?' (නිවැරදියි)':(oi===r.selectedAnswers[i]?' (ඔබේ පිළිතුර)':'')}</div>`).join('')}</div>${q.explanation?`<p class="mt-2 bg-slate-50 dark-surface text-indigo-900 p-2.5 rounded-xl border"><b>විවරණය:</b> ${escapeHtml(q.explanation)}</p>`:''}</div>`).join('');
           return;
         }
         monthlyAlreadySubmitted = false; document.getElementById('monthlyResultBanner').classList.add('hidden');
         mNav.classList.remove('hidden');
         mNav.innerHTML = monthlyQuestions.map((_, i) => `<button id="mqNav_${i}" onclick="scrollToQuestion('mqCard_${i}')" class="w-8 h-8 rounded-lg text-xs font-extrabold tabular-nums bg-slate-100 dark-surface text-slate-600 border border-slate-200">${i+1}</button>`).join('');
-        qContainer.innerHTML = monthlyQuestions.map((q, i) => `<div id="mqCard_${i}" class="bg-white dark-surface border border-slate-200 rounded-2xl p-4 shadow-sm"><p class="font-bold text-xs sm:text-sm mb-3"><span class="bg-amber-600 text-white text-[11px] px-2 py-0.5 rounded mr-1.5 tabular-nums">${i+1}</span>${q.question}</p><div class="space-y-2">${q.options.map((o, oi) => `<label class="quiz-opt flex items-center gap-2.5 p-2.5 rounded-xl cursor-pointer text-xs font-medium"><input type="radio" name="mq_${i}" value="${oi}" onchange="updateMonthlyNav()" class="accent-amber-600" /><span>${o}</span></label>`).join('')}</div></div>`).join('');
+        qContainer.innerHTML = monthlyQuestions.map((q, i) => `<div id="mqCard_${i}" class="bg-white dark-surface border border-slate-200 rounded-2xl p-4 shadow-sm"><p class="font-bold text-xs sm:text-sm mb-3"><span class="bg-amber-600 text-white text-[11px] px-2 py-0.5 rounded mr-1.5 tabular-nums">${i+1}</span>${escapeHtml(q.question)}</p><div class="space-y-2">${q.options.map((o, oi) => `<label class="quiz-opt flex items-center gap-2.5 p-2.5 rounded-xl cursor-pointer text-xs font-medium"><input type="radio" name="mq_${i}" value="${oi}" onchange="updateMonthlyNav()" class="accent-amber-600" /><span>${escapeHtml(o)}</span></label>`).join('')}</div></div>`).join('');
         document.getElementById('submitMonthlyBtn').classList.toggle('hidden', !!window.viewingStudentUid);
       } catch (e) { qContainer.innerHTML = `<p class="text-xs text-center text-rose-600 py-4">දත්ත ලබාගැනීමේ දෝෂයකි.</p>`; }
     }
@@ -1977,25 +1885,26 @@ let sessionWatchUnsub = null;
       const g = document.getElementById('adminHubGradeFilter').value, list = document.getElementById('adminHubList'); list.innerHTML = skeletonCards(1);
       const snap = await getDocs(collection(db, "class_hub")); let items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
       if (g !== 'all') items = items.filter(it => String(it.grade) === String(g));
-      list.innerHTML = !items.length ? `<p class="text-center text-slate-400 py-3">තවම වීඩියෝ හෝ නිවේදන නැත.</p>` : items.map(it => `<div class="p-3 rounded-xl bg-white dark-surface border flex justify-between items-start gap-2"><div class="min-w-0"><p class="font-extrabold">[G${it.grade} • ${it.type==='video'?'Video':'Notice'}] ${it.title}</p><p class="text-[11px] text-indigo-700 break-all mt-0.5">${it.content}</p></div><button onclick="deleteHubItem('${it.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button></div>`).join('');
+      list.innerHTML = !items.length ? `<p class="text-center text-slate-400 py-3">තවම වීඩියෝ හෝ නිවේදන නැත.</p>` : items.map(it => `<div class="p-3 rounded-xl bg-white dark-surface border flex justify-between items-start gap-2"><div class="min-w-0"><p class="font-extrabold">[G${escapeHtml(it.grade)} • ${it.type==='video'?'Video':'Notice'}] ${escapeHtml(it.title)}</p><p class="text-[11px] text-indigo-700 break-all mt-0.5">${escapeHtml(it.content)}</p></div><button onclick="deleteHubItem('${escapeHtml(it.id)}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button></div>`).join('');
     };
     window.deleteHubItem = async (id) => { await deleteDoc(doc(db, "class_hub", id)); showToast("ඉවත් කළා.", "info"); loadAdminHubList(); };
 
     window.loadPendingRequests = async () => {
       const list = document.getElementById('pendingRequestsList'); list.innerHTML = skeletonCards(1);
       const snap = await getDocs(collection(db, "registration_requests")), reqs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
-      list.innerHTML = !reqs.length ? `<p class="text-slate-400 text-center py-2">No pending requests.</p>` : reqs.map(r => `<div class="p-3 rounded-xl bg-amber-50 dark-surface border border-amber-200 flex flex-wrap justify-between items-center gap-2"><div><p class="font-extrabold">${r.name} (G${r.grade}) ${r.isGoogle ? '<span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded ml-1">Google</span>' : ''}</p><p class="text-[11px] text-slate-600">${r.email} ${r.isGoogle ? '' : '• Pass: ' + r.password}</p></div><div class="flex gap-1.5"><button onclick="approveRequest('${r.id}')" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white font-bold text-[11px]">Approve</button><button onclick="rejectRequest('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">Reject</button></div></div>`).join('');
+      list.innerHTML = !reqs.length ? `<p class="text-slate-400 text-center py-2">No pending requests.</p>` : reqs.map(r => `<div class="p-3 rounded-xl bg-amber-50 dark-surface border border-amber-200 flex flex-wrap justify-between items-center gap-2"><div><p class="font-extrabold">${escapeHtml(r.name)} (G${escapeHtml(r.grade)}) ${r.isGoogle ? '<span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded ml-1">Google</span>' : ''}</p><p class="text-[11px] text-slate-600">${escapeHtml(r.email)}</p></div><div class="flex gap-1.5"><button onclick="approveRequest('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white font-bold text-[11px]">Approve</button><button onclick="rejectRequest('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">Reject</button></div></div>`).join('');
     };
+
     window.approveRequest = async (reqId) => {
       showLoading(true, "Approving...");
       try {
         const rSnap = await getDoc(doc(db, "registration_requests", reqId)); if (!rSnap.exists()) return;
         const r = rSnap.data();
         if (r.isGoogle && r.uid) {
-          await setDoc(doc(db, "students", r.uid), { name: r.name, grade: r.grade, email: r.email, password: "Google Sign-In", phone: r.phone || "", photoURL: r.photoURL || "", feeStatus: {}, attendance: {}, createdAt: new Date().toISOString() });
+          await setDoc(doc(db, "students", r.uid), { name: r.name, grade: r.grade, email: r.email, phone: r.phone || "", photoURL: r.photoURL || "", feeStatus: {}, attendance: {}, createdAt: new Date().toISOString() });
         } else {
           const cred = await createUserWithEmailAndPassword(secondaryAuth, r.email, r.password); await signOut(secondaryAuth);
-          await setDoc(doc(db, "students", cred.user.uid), { name: r.name, grade: r.grade, email: r.email, password: r.password, phone: r.phone || "", photoURL: "", feeStatus: {}, attendance: {}, createdAt: new Date().toISOString() });
+          await setDoc(doc(db, "students", cred.user.uid), { name: r.name, grade: r.grade, email: r.email, phone: r.phone || "", photoURL: "", feeStatus: {}, attendance: {}, createdAt: new Date().toISOString() });
         }
         await deleteDoc(doc(db, "registration_requests", reqId)); showToast(`Approved: ${r.name}`, "success"); loadPendingRequests(); loadManageStudents();
       } catch (e) { showToast("Error: " + e.message, "error"); } finally { showLoading(false); }
@@ -2008,7 +1917,7 @@ let sessionWatchUnsub = null;
       showLoading(true, "Creating...");
       try {
         const cred = await createUserWithEmailAndPassword(secondaryAuth, email, pass); await signOut(secondaryAuth);
-        await setDoc(doc(db, "students", cred.user.uid), { name, grade, email, password: pass, phone, photoURL: "", feeStatus: {}, attendance: {}, createdAt: new Date().toISOString() });
+        await setDoc(doc(db, "students", cred.user.uid), { name, grade, email, phone, photoURL: "", feeStatus: {}, attendance: {}, createdAt: new Date().toISOString() });
         showToast(`Created account for ${name}.`, "success"); ['newStudentName','newStudentEmail','newStudentPass','newStudentPhone'].forEach(id => document.getElementById(id).value = ""); loadManageStudents();
       } catch (e) { showToast("Error: " + e.message, "error"); } finally { showLoading(false); }
     };
@@ -2025,10 +1934,41 @@ let sessionWatchUnsub = null;
       waQueue = students.filter(s => (s.phone || '').replace(/[^0-9]/g, '').length >= 9).map(s => { const sRes = results.filter(r => r.uid === s.id); const avg = sRes.length ? (sRes.reduce((a,b) => a+b.score, 0) / sRes.length).toFixed(1) : "0"; return { name: s.name, grade: s.grade, phone: s.phone.replace(/[^0-9]/g, ''), count: sRes.length, avg, fee: (s.feeStatus && s.feeStatus[curMonth]) ? 'ගෙවා ඇත' : 'ගෙවා නැත' }; });
       list.innerHTML = !students.length ? `<p class="text-xs text-center text-slate-400">No students found.</p>` : students.map(s => {
         const sRes = results.filter(r => r.uid === s.id), avg = sRes.length ? (sRes.reduce((a,b) => a+b.score, 0) / sRes.length).toFixed(1) : "0";
-        const isPaid = s.feeStatus && s.feeStatus[curMonth], att = (s.attendance && s.attendance[curMonth]) || 0, avatar = s.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=1e3a8a&color=fff`;
-        const safeName = (s.name || '').replace(/'/g, "\\'");
-        return `<div class="p-3 rounded-2xl bg-white dark-surface border border-slate-200 hover:border-indigo-400 transition space-y-2 text-xs"><div class="flex justify-between items-center gap-2"><div onclick="previewStudentPortal('${s.id}')" class="flex items-center gap-2.5 cursor-pointer group flex-1"><div class="relative"><img src="${avatar}" class="w-10 h-10 rounded-full object-cover border" /><span data-presence-dot="${s.id}" class="${isUserOnline(s.id)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><div>${s.isLocked ? `<button onclick="unlockStudentAccount('${s.id}', '${safeName}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[10px] shadow">Unlock</button>` : ''}<p class="text-[10px] font-mono text-indigo-700">${s.email || '-'} | ${s.password || 'N/A'}</p><p class="text-[10px] opacity-75">Avg: ${avg}/10 • ${curMonth}: ${isPaid ? 'Paid' : 'Unpaid'} (Att: ${att})</p></div></div><select onchange="updateStudentGrade('${s.id}', this.value)" class="px-2 py-1 rounded-lg border text-[11px] font-bold">${[6,7,8,9,10,11].map(g => `<option value="${g}" ${String(s.grade)===String(g)?'selected':''}>G${g}</option>`).join('')}</select></div><div class="flex flex-wrap gap-1.5"><button onclick="previewStudentPortal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-700 text-white font-bold text-[10px]">View Portal${s.isLocked ? `<button onclick="unlockStudentAccount('${s.id}', '${safeName}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[10px] shadow">Unlock</button>` : ''}</button><button onclick="editStudentName('${s.id}', '${safeName}')" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 font-bold text-[10px]">Edit Name</button><button onclick="sendResetEmail('${s.email || ''}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-[10px]">Reset Pass</button><button onclick="toggleStudentFee('${s.id}', '${curMonth}', ${!isPaid})" class="px-2.5 py-1 rounded-lg font-bold text-[10px] ${isPaid ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'}">${curMonth} Fee</button><button onclick="addStudentAttendance('${s.id}', '${curMonth}', ${att})" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold text-[10px]">Att +1</button><button onclick="sendWhatsAppReport('${safeName}', '${s.grade}', '${avg}', '${sRes.length}', '${isPaid ? 'ගෙවා ඇත' : 'ගෙවා නැත'}', '${s.phone || ''}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-[10px]">WhatsApp</button><button onclick="openDeleteModal('${s.id}', '${safeName}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px] ml-auto">Remove</button></div></div>`;
+        const isPaid = s.feeStatus && s.feeStatus[curMonth], att = (s.attendance && s.attendance[curMonth]) || 0;
+        const avatar = safeImageUrl(s.photoURL, s.name);
+        const safeId = escapeHtml(s.id);
+        adminStudentsCache[s.id]._stats = { avg, count: sRes.length, fee: isPaid ? 'ගෙවා ඇත' : 'ගෙවා නැත' };
+        return `<div class="p-3 rounded-2xl bg-white dark-surface border border-slate-200 hover:border-indigo-400 transition space-y-2 text-xs">
+          <div class="flex justify-between items-center gap-2">
+            <div onclick="previewStudentPortal('${safeId}')" class="flex items-center gap-2.5 cursor-pointer group flex-1 min-w-0">
+              <div class="relative shrink-0"><img src="${avatar}" class="w-10 h-10 rounded-full object-cover border" /><span data-presence-dot="${safeId}" class="${isUserOnline(s.id)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div>
+              <div class="min-w-0">
+                <p class="font-extrabold text-slate-900 group-hover:text-indigo-700 underline decoration-dotted truncate">${escapeHtml(s.name)} ${s.isLocked ? '<span class="ml-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[9px] no-underline">LOCKED</span>' : ''}</p>
+                <p class="text-[10px] font-mono text-indigo-700 truncate">${escapeHtml(s.email || '-')}</p>
+                <p class="text-[10px] opacity-75">Avg: ${avg}/10 • ${curMonth}: ${isPaid ? 'Paid' : 'Unpaid'} (Att: ${att})</p>
+              </div>
+            </div>
+            <select onchange="updateStudentGrade('${safeId}', this.value)" class="px-2 py-1 rounded-lg border text-[11px] font-bold shrink-0">${[6,7,8,9,10,11].map(g => `<option value="${g}" ${String(s.grade)===String(g)?'selected':''}>G${g}</option>`).join('')}</select>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="previewStudentPortal('${safeId}')" class="px-2.5 py-1 rounded-lg bg-indigo-700 text-white font-bold text-[10px]">View Portal</button>
+            ${s.isLocked ? `<button onclick="unlockStudentAccount('${safeId}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[10px] shadow">Unlock</button>` : ''}
+            <button onclick="editStudentName('${safeId}')" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 font-bold text-[10px]">Edit Name</button>
+            <button onclick="sendResetEmail('${safeId}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-[10px]">Reset Pass</button>
+            <button onclick="toggleStudentFee('${safeId}', '${curMonth}', ${!isPaid})" class="px-2.5 py-1 rounded-lg font-bold text-[10px] ${isPaid ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'}">${curMonth} Fee</button>
+            <button onclick="addStudentAttendance('${safeId}', '${curMonth}', ${att})" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold text-[10px]">Att +1</button>
+            <button onclick="sendWhatsAppReportById('${safeId}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-[10px]">WhatsApp</button>
+            <button onclick="openDeleteModal('${safeId}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px] ml-auto">Remove</button>
+          </div>
+        </div>`;
       }).join('');
+    };
+
+    window.sendWhatsAppReportById = (uid) => {
+      const s = adminStudentsCache[uid]; if (!s) return;
+      const st = s._stats || { avg: "0", count: 0, fee: "ගෙවා නැත" };
+      const phone = String(s.phone || '').replace(/[^0-9]/g, '');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildWhatsAppMsg({ name: s.name, grade: s.grade, avg: st.avg, count: st.count, fee: st.fee }))}`, '_blank', 'noopener,noreferrer');
     };
 
     window.syncQRAttendanceFees = async () => {
@@ -2049,14 +1989,13 @@ let sessionWatchUnsub = null;
       if (waQueueIndex >= waQueue.length) { showToast("WhatsApp Queue Completed.", "success"); closeWhatsAppQueue(); return; }
       const s = waQueue[waQueueIndex]; document.getElementById('waQueueCounter').innerText = `${waQueueIndex + 1} / ${waQueue.length}`; document.getElementById('waQueueStudentInfo').innerText = `${s.name} (G${s.grade}) • +${s.phone}`; document.getElementById('waQueuePreview').innerText = buildWhatsAppMsg(s);
     }
-    window.sendQueueCurrentAndNext = () => { const s = waQueue[waQueueIndex]; window.open(`https://wa.me/${s.phone}?text=${encodeURIComponent(buildWhatsAppMsg(s))}`, '_blank'); waQueueIndex++; renderQueueStep(); };
+    window.sendQueueCurrentAndNext = () => { const s = waQueue[waQueueIndex]; window.open(`https://wa.me/${s.phone}?text=${encodeURIComponent(buildWhatsAppMsg(s))}`, '_blank', 'noopener,noreferrer'); waQueueIndex++; renderQueueStep(); };
     window.skipQueueCurrent = () => { waQueueIndex++; renderQueueStep(); };
     window.closeWhatsAppQueue = () => { document.getElementById('waQueueBox').classList.add('hidden'); };
 
     window.updateStudentGrade = async (uid, grade) => { await setDoc(doc(db, "students", uid), { grade }, { merge: true }); showToast("Grade updated.", "success"); };
     window.toggleStudentFee = async (uid, month, status) => { await setDoc(doc(db, "students", uid), { feeStatus: { [month]: status } }, { merge: true }); showToast("Fee updated.", "success"); loadManageStudents(); };
     window.addStudentAttendance = async (uid, month, cur) => { await setDoc(doc(db, "students", uid), { attendance: { [month]: cur + 1 } }, { merge: true }); showToast("Attendance +1.", "success"); loadManageStudents(); };
-    window.sendWhatsAppReport = (name, grade, avg, count, fee, phone) => { window.open(`https://wa.me/${phone.replace(/[^0-9]/g,'')}?text=${encodeURIComponent(buildWhatsAppMsg({ name, grade, avg, count, fee }))}`, '_blank'); };
 
     window.addVideoOrNotice = async () => {
       const grade = document.getElementById('hubGrade').value, type = document.getElementById('hubType').value, title = document.getElementById('hubTitle').value.trim(), content = document.getElementById('hubUrlOrText').value.trim();
@@ -2105,7 +2044,7 @@ let sessionWatchUnsub = null;
       } catch (e) { showToast("Error: " + e.message, "error"); } finally { showLoading(false); }
     };
 
-    // DAILY QUIZ LOADER (Respects Admin's Selected Units)
+    // DAILY QUIZ LOADER
     async function loadTodayQuiz() {
       const uid = getActiveUid(), container = document.getElementById('quizContainer'), submitBtn = document.getElementById('submitQuizBtn'), navRow = document.getElementById('quizNavRow');
       container.innerHTML = skeletonCards(3); document.getElementById('quizResultBanner').classList.add('hidden'); document.getElementById('quizProgressWrap').classList.add('hidden'); navRow.classList.add('hidden'); submitBtn.classList.add('hidden');
@@ -2119,12 +2058,8 @@ let sessionWatchUnsub = null;
             let un = [...(bData.unusedQuestions || [])], us = [...(bData.usedQuestions || [])];
             const selUnits = Array.isArray(bData.selectedUnits) && bData.selectedUnits.length ? bData.selectedUnits : null;
             const matchUnit = (q) => !selUnits || selUnits.includes(q.unit || "General");
-
             let eligibleUn = un.filter(matchUnit);
-            if (eligibleUn.length < 10) {
-              const eligibleUs = us.filter(matchUnit).sort(() => Math.random() - 0.5);
-              eligibleUn = [...eligibleUn, ...eligibleUs];
-            }
+            if (eligibleUn.length < 10) eligibleUn = [...eligibleUn, ...us.filter(matchUnit).sort(() => Math.random() - 0.5)];
             if (eligibleUn.length >= 10) {
               const fresh = eligibleUn.sort(() => Math.random() - 0.5).slice(0, 10);
               const pickedSet = new Set(fresh.map(q => q.question));
@@ -2132,8 +2067,8 @@ let sessionWatchUnsub = null;
               us = [...fresh, ...us.filter(q => !pickedSet.has(q.question))].slice(0, 200);
               currentQuestions = fresh;
               try { await setDoc(bRef, { grade, unusedQuestions: un, usedQuestions: us, updatedAt: todayStr }, { merge: true }); await setDoc(qRef, { date: todayStr, grade, questions: fresh, autoGenerated: true }); } catch (writeErr) {}
-            } else { container.innerHTML = `<p class="text-xs text-center py-6 text-slate-500">Grade ${grade} සඳහා අද දවසේ ප්‍රශ්න තවම එකතු කර නොමැත.</p>`; return; }
-          } else { container.innerHTML = `<p class="text-xs text-center py-6 text-slate-500">Grade ${grade} සඳහා අද දවසේ ප්‍රශ්න තවම එකතු කර නොමැත.</p>`; return; }
+            } else { container.innerHTML = `<p class="text-xs text-center py-6 text-slate-500">Grade ${escapeHtml(grade)} සඳහා අද දවසේ ප්‍රශ්න තවම එකතු කර නොමැත.</p>`; return; }
+          } else { container.innerHTML = `<p class="text-xs text-center py-6 text-slate-500">Grade ${escapeHtml(grade)} සඳහා අද දවසේ ප්‍රශ්න තවම එකතු කර නොමැත.</p>`; return; }
         } else currentQuestions = snap.data().questions || [];
 
         const cSnap = await getDocs(query(collection(db, "results"), where("uid", "==", uid), where("date", "==", todayStr)));
@@ -2143,7 +2078,7 @@ let sessionWatchUnsub = null;
         navRow.classList.remove('hidden');
         navRow.innerHTML = currentQuestions.map((_, i) => `<button id="qNav_${i}" onclick="scrollToQuestion('qCard_${i}')" class="w-8 h-8 rounded-lg text-xs font-extrabold tabular-nums bg-slate-100 dark-surface text-slate-600 border border-slate-200">${i+1}</button>`).join('');
         document.getElementById('quizProgressWrap').classList.remove('hidden'); document.getElementById('quizProgressText').innerText = `0 / ${currentQuestions.length} සම්පූර්ණයි`; document.getElementById('quizProgressBar').style.width = '0%';
-        container.innerHTML = currentQuestions.map((q, i) => `<div id="qCard_${i}" class="bg-white dark-surface border border-slate-200 rounded-2xl p-4 shadow-sm">${q.unit ? `<span class="inline-block text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded mb-1.5">${q.unit}</span>` : ''}<p class="font-bold text-xs sm:text-sm mb-3"><span class="bg-indigo-700 text-white text-[11px] px-2 py-0.5 rounded mr-1.5 tabular-nums">${i+1}</span>${q.question}</p><div class="space-y-2">${(q.options || []).map((o, oi) => `<label class="quiz-opt flex items-center gap-2.5 p-2.5 rounded-xl cursor-pointer text-xs font-medium"><input type="radio" name="q_${i}" value="${oi}" onchange="updateQuizProgress()" class="accent-indigo-700" /><span>${o}</span></label>`).join('')}</div></div>`).join('');
+        container.innerHTML = currentQuestions.map((q, i) => `<div id="qCard_${i}" class="bg-white dark-surface border border-slate-200 rounded-2xl p-4 shadow-sm">${q.unit ? `<span class="inline-block text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded mb-1.5">${escapeHtml(q.unit)}</span>` : ''}<p class="font-bold text-xs sm:text-sm mb-3"><span class="bg-indigo-700 text-white text-[11px] px-2 py-0.5 rounded mr-1.5 tabular-nums">${i+1}</span>${escapeHtml(q.question)}</p><div class="space-y-2">${(q.options || []).map((o, oi) => `<label class="quiz-opt flex items-center gap-2.5 p-2.5 rounded-xl cursor-pointer text-xs font-medium"><input type="radio" name="q_${i}" value="${oi}" onchange="updateQuizProgress()" class="accent-indigo-700" /><span>${escapeHtml(o)}</span></label>`).join('')}</div></div>`).join('');
         submitBtn.classList.toggle('hidden', !!window.viewingStudentUid);
         clearInterval(quizTimerInterval);
         if (!window.viewingStudentUid) {
@@ -2158,7 +2093,7 @@ let sessionWatchUnsub = null;
       document.getElementById('timerBox').classList.add('hidden'); document.getElementById('quizProgressWrap').classList.add('hidden'); document.getElementById('quizNavRow').classList.add('hidden'); document.getElementById('submitQuizBtn').classList.add('hidden');
       document.getElementById('quizResultTitle').innerText = `අද ලකුණු: ${score} / ${total}`; document.getElementById('quizResultBanner').classList.remove('hidden');
       document.getElementById('shareQuizStatusBtn').classList.toggle('hidden', score < 9);
-      document.getElementById('quizContainer').innerHTML = currentQuestions.map((q, i) => `<div class="bg-white dark-surface border-2 ${sel[i]===q.answerIndex?'border-emerald-500':'border-rose-400'} rounded-2xl p-4 text-xs"><p class="font-bold mb-2">${i+1}. ${q.question}</p><div class="space-y-1.5">${(q.options || []).map((o, oi) => `<div class="p-2 rounded-xl border ${oi===q.answerIndex?'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold':(oi===sel[i]?'bg-rose-50 border-rose-500 text-rose-900 font-bold':'opacity-70')}">${o}${oi===q.answerIndex?' (නිවැරදියි)':(oi===sel[i]?' (ඔබේ පිළිතුර)':'')}</div>`).join('')}</div>${q.explanation?`<p class="mt-2 bg-slate-50 dark-surface text-indigo-900 p-2.5 rounded-xl border"><b>විවරණය:</b> ${q.explanation}</p>`:''}</div>`).join('');
+      document.getElementById('quizContainer').innerHTML = currentQuestions.map((q, i) => `<div class="bg-white dark-surface border-2 ${sel[i]===q.answerIndex?'border-emerald-500':'border-rose-400'} rounded-2xl p-4 text-xs"><p class="font-bold mb-2">${i+1}. ${escapeHtml(q.question)}</p><div class="space-y-1.5">${(q.options || []).map((o, oi) => `<div class="p-2 rounded-xl border ${oi===q.answerIndex?'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold':(oi===sel[i]?'bg-rose-50 border-rose-500 text-rose-900 font-bold':'opacity-70')}">${escapeHtml(o)}${oi===q.answerIndex?' (නිවැරදියි)':(oi===sel[i]?' (ඔබේ පිළිතුර)':'')}</div>`).join('')}</div>${q.explanation?`<p class="mt-2 bg-slate-50 dark-surface text-indigo-900 p-2.5 rounded-xl border"><b>විවරණය:</b> ${escapeHtml(q.explanation)}</p>`:''}</div>`).join('');
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2206,7 +2141,7 @@ let sessionWatchUnsub = null;
       const uid = getActiveUid(), list = document.getElementById('mistakeBankList'); list.innerHTML = skeletonCards(2);
       try {
         const snap = await getDoc(doc(db, "student_mistakes", uid)), items = snap.exists() ? (snap.data().items || []) : [];
-        list.innerHTML = !items.length ? `<p class="text-xs text-center text-teal-700 font-bold py-6">නියමයි! වැරදුණු ප්‍රශ්න නැත.</p>` : items.map((q, idx) => `<div class="p-3.5 rounded-2xl bg-white dark-surface border border-rose-200 text-xs space-y-2"><p class="font-bold">${idx+1}. ${q.question}</p><div class="grid grid-cols-1 gap-1.5">${q.options.map((o, oi) => `<button onclick="practiceMistake(${idx}, ${oi}, ${q.answerIndex})" class="text-left p-2.5 rounded-xl border hover:border-indigo-500 hover:bg-indigo-50 transition">${o}</button>`).join('')}</div></div>`).join('');
+        list.innerHTML = !items.length ? `<p class="text-xs text-center text-teal-700 font-bold py-6">නියමයි! වැරදුණු ප්‍රශ්න නැත.</p>` : items.map((q, idx) => `<div class="p-3.5 rounded-2xl bg-white dark-surface border border-rose-200 text-xs space-y-2"><p class="font-bold">${idx+1}. ${escapeHtml(q.question)}</p><div class="grid grid-cols-1 gap-1.5">${q.options.map((o, oi) => `<button onclick="practiceMistake(${idx}, ${oi}, ${Number(q.answerIndex)||0})" class="text-left p-2.5 rounded-xl border hover:border-indigo-500 hover:bg-indigo-50 transition">${escapeHtml(o)}</button>`).join('')}</div></div>`).join('');
       } catch (e) { list.innerHTML = `<p class="text-xs text-center text-slate-400 py-6">දත්ත ලබාගත නොහැක.</p>`; }
     }
     window.practiceMistake = async (idx, chosen, correct) => {
@@ -2222,7 +2157,7 @@ let sessionWatchUnsub = null;
       try {
         const snap = await getDocs(query(collection(db, "class_hub"), where("grade", "==", String(currentStudentData.grade || 10))));
         const items = snap.docs.map(d => d.data()).sort((a,b) => b.timestamp - a.timestamp);
-        list.innerHTML = !items.length ? `<p class="text-xs text-center text-slate-400 py-6">වීඩියෝ හෝ නිවේදන නොමැත.</p>` : items.map(it => it.type === 'video' ? `<div class="p-3.5 rounded-2xl bg-white dark-surface border flex justify-between items-center text-xs"><div><p class="font-extrabold">${it.title}</p><p class="text-[10px] opacity-60">${it.date}</p></div><a href="${it.content}" target="_blank" class="bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-bold">නරඹන්න</a></div>` : `<div class="p-3.5 rounded-2xl bg-slate-50 dark-surface border text-xs"><p class="font-extrabold text-indigo-800">${it.title}</p><p class="mt-1">${it.content}</p></div>`).join('');
+        list.innerHTML = !items.length ? `<p class="text-xs text-center text-slate-400 py-6">වීඩියෝ හෝ නිවේදන නොමැත.</p>` : items.map(it => it.type === 'video' ? `<div class="p-3.5 rounded-2xl bg-white dark-surface border flex justify-between items-center text-xs"><div><p class="font-extrabold">${escapeHtml(it.title)}</p><p class="text-[10px] opacity-60">${escapeHtml(it.date)}</p></div><a href="${safeHttpUrl(it.content)}" target="_blank" rel="noopener noreferrer" class="bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-bold">නරඹන්න</a></div>` : `<div class="p-3.5 rounded-2xl bg-slate-50 dark-surface border text-xs"><p class="font-extrabold text-indigo-800">${escapeHtml(it.title)}</p><p class="mt-1">${escapeHtml(it.content)}</p></div>`).join('');
       } catch (e) {}
     }
 
@@ -2235,8 +2170,8 @@ let sessionWatchUnsub = null;
         const top5 = Object.values(tot).sort((a,b) => b.s - a.s).slice(0,5);
         if (!top5.length) { list.innerHTML = `<p class="text-xs text-center text-slate-400">දත්ත නොමැත.</p>`; return; }
         const pOrder = [{ idx: 1, h: 'h-20', bg: 'from-slate-300 to-slate-400 text-slate-900', label: '2nd' }, { idx: 0, h: 'h-28', bg: 'from-amber-400 to-amber-500 text-slate-950', label: '1st' }, { idx: 2, h: 'h-16', bg: 'from-orange-300 to-amber-600 text-white', label: '3rd' }];
-        podium.innerHTML = pOrder.map(slot => { const x = top5[slot.idx]; if (!x) return `<div class="flex-1 max-w-[110px]"></div>`; const av = x.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(x.name)}&background=1e3a8a&color=fff`; return `<div class="flex flex-col items-center flex-1 max-w-[120px]"><div class="relative mb-1.5"><img src="${av}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 ${slot.idx===0?'border-amber-400 shadow-lg':'border-white shadow'}" /><span data-presence-dot="${x.uid}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><p class="text-[11px] font-extrabold text-center truncate w-full px-1">${x.name}</p><p class="text-[10px] font-bold text-indigo-700 tabular-nums mb-1.5">${x.s} pts</p><div class="w-full ${slot.h} rounded-t-2xl bg-gradient-to-b ${slot.bg} shadow-lg flex items-center justify-center font-extrabold text-sm">${slot.label}</div></div>`; }).join('');
-        list.innerHTML = top5.slice(3).map((x, i) => `<div class="flex items-center justify-between bg-white dark-surface p-3 rounded-2xl border text-xs"><div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full flex items-center justify-center font-extrabold bg-slate-100 text-slate-700">#${i+4}</span><div class="relative"><img src="${x.photoURL||`https://ui-avatars.com/api/?name=${encodeURIComponent(x.name)}`}" class="w-9 h-9 rounded-full object-cover" /><span data-presence-dot="${x.uid}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><div><p class="font-extrabold">${x.name}</p><p class="text-[10px] opacity-60">Quiz ${x.c}</p></div></div><span class="font-extrabold bg-indigo-700 text-white px-3 py-1 rounded-lg tabular-nums">${x.s} pts</span></div>`).join('');
+        podium.innerHTML = pOrder.map(slot => { const x = top5[slot.idx]; if (!x) return `<div class="flex-1 max-w-[110px]"></div>`; const av = safeImageUrl(x.photoURL, x.name); return `<div class="flex flex-col items-center flex-1 max-w-[120px]"><div class="relative mb-1.5"><img src="${av}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 ${slot.idx===0?'border-amber-400 shadow-lg':'border-white shadow'}" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><p class="text-[11px] font-extrabold text-center truncate w-full px-1">${escapeHtml(x.name)}</p><p class="text-[10px] font-bold text-indigo-700 tabular-nums mb-1.5">${Number(x.s)||0} pts</p><div class="w-full ${slot.h} rounded-t-2xl bg-gradient-to-b ${slot.bg} shadow-lg flex items-center justify-center font-extrabold text-sm">${slot.label}</div></div>`; }).join('');
+        list.innerHTML = top5.slice(3).map((x, i) => `<div class="flex items-center justify-between bg-white dark-surface p-3 rounded-2xl border text-xs"><div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full flex items-center justify-center font-extrabold bg-slate-100 text-slate-700">#${i+4}</span><div class="relative"><img src="${safeImageUrl(x.photoURL, x.name)}" class="w-9 h-9 rounded-full object-cover" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><div><p class="font-extrabold">${escapeHtml(x.name)}</p><p class="text-[10px] opacity-60">Quiz ${Number(x.c)||0}</p></div></div><span class="font-extrabold bg-indigo-700 text-white px-3 py-1 rounded-lg tabular-nums">${Number(x.s)||0} pts</span></div>`).join('');
       } catch (e) {}
     }
 
@@ -2251,7 +2186,7 @@ let sessionWatchUnsub = null;
       const pCtx = document.getElementById('studentPieChart').getContext('2d'); if (stuPieChartInstance) stuPieChartInstance.destroy();
       stuPieChartInstance = new Chart(pCtx, { type: 'doughnut', data: { labels:['නිවැරදි','වැරදි'], datasets:[{ data: tq?[tc, Math.max(0,tq-tc)]:[1,0], backgroundColor:['#0d9488','#e11d48'] }] }, options: { responsive:true, cutout:'64%' } });
       const feeMap = currentStudentData.feeStatus || {}, attMap = currentStudentData.attendance || {};
-      document.getElementById('studentFeeGrid').innerHTML = MONTHS.map(m => `<div class="p-2 rounded-xl border text-center ${feeMap[m] ? 'bg-teal-50 border-teal-300 text-teal-900' : 'bg-slate-50 dark-surface border-slate-200'}"><p class="font-extrabold">${m}</p><p class="font-bold">${feeMap[m] ? 'ගෙවා ඇත' : 'ගෙවා නැත'}</p><p class="text-[10px] opacity-75">දින: ${attMap[m] || 0}</p></div>`).join('');
+      document.getElementById('studentFeeGrid').innerHTML = MONTHS.map(m => `<div class="p-2 rounded-xl border text-center ${feeMap[m] ? 'bg-teal-50 border-teal-300 text-teal-900' : 'bg-slate-50 dark-surface border-slate-200'}"><p class="font-extrabold">${m}</p><p class="font-bold">${feeMap[m] ? 'ගෙවා ඇත' : 'ගෙවා නැත'}</p><p class="text-[10px] opacity-75">දින: ${Number(attMap[m]) || 0}</p></div>`).join('');
     }
 
     window.loadAllStudentsProgress = async () => {
@@ -2263,8 +2198,8 @@ let sessionWatchUnsub = null;
       cachedAdminResults = res;
       const wrongCount = {}; res.forEach(r => (r.wrongQuestions || []).forEach(q => { wrongCount[q] = (wrongCount[q] || 0) + 1; }));
       const topWeak = Object.entries(wrongCount).sort((a,b) => b[1]-a[1]).slice(0, 4);
-      document.getElementById('weakTopicsList').innerHTML = !topWeak.length ? `<p class="opacity-60">දත්ත නැත.</p>` : topWeak.map(([q, c]) => `<p class="p-2 rounded-lg bg-white dark-surface border"><b>(${c} දෙනෙක් වරද්දා ඇත)</b> ${q}</p>`).join('');
-      document.getElementById('adminProgressList').innerHTML = !res.length ? `<p class="text-xs text-center text-slate-400">දත්ත නැත.</p>` : res.map(r => `<div class="flex justify-between items-center bg-white dark-surface p-2.5 rounded-xl border text-xs"><div class="flex items-center gap-2.5"><img src="${pMap[r.uid]||`https://ui-avatars.com/api/?name=${encodeURIComponent(r.studentName||'S')}`}" class="w-9 h-9 rounded-full object-cover" /><div><p class="font-bold">${r.studentName} (G${r.grade})</p><p class="text-[10px] opacity-60">${r.date}</p></div></div><span class="font-extrabold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 tabular-nums">${r.score}/${r.total||10}</span></div>`).join('');
+      document.getElementById('weakTopicsList').innerHTML = !topWeak.length ? `<p class="opacity-60">දත්ත නැත.</p>` : topWeak.map(([q, c]) => `<p class="p-2 rounded-lg bg-white dark-surface border"><b>(${c} දෙනෙක් වරද්දා ඇත)</b> ${escapeHtml(q)}</p>`).join('');
+      document.getElementById('adminProgressList').innerHTML = !res.length ? `<p class="text-xs text-center text-slate-400">දත්ත නැත.</p>` : res.map(r => `<div class="flex justify-between items-center bg-white dark-surface p-2.5 rounded-xl border text-xs"><div class="flex items-center gap-2.5"><img src="${safeImageUrl(pMap[r.uid], r.studentName)}" class="w-9 h-9 rounded-full object-cover" /><div><p class="font-bold">${escapeHtml(r.studentName)} (G${escapeHtml(r.grade)})</p><p class="text-[10px] opacity-60">${escapeHtml(r.date)}</p></div></div><span class="font-extrabold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 tabular-nums">${Number(r.score)||0}/${Number(r.total)||10}</span></div>`).join('');
       const sc = {}; res.forEach(r => { if (!sc[r.studentName]) sc[r.studentName]=[]; sc[r.studentName].push(r.score); });
       const lbs = Object.keys(sc), avs = lbs.map(n => (sc[n].reduce((a,b)=>a+b,0)/sc[n].length).toFixed(1));
       const ctx = document.getElementById('adminBarChart').getContext('2d'); if (adminBarChartInstance) adminBarChartInstance.destroy();
@@ -2274,7 +2209,7 @@ let sessionWatchUnsub = null;
     window.exportCSVReport = () => {
       if (!cachedAdminResults.length) return showToast("දත්ත නැත.", "warning");
       let csv = "\uFEFFStudent Name,Grade,Date,Score,Total\n";
-      cachedAdminResults.forEach(r => { csv += `"${r.studentName}","Grade ${r.grade}","${r.date}",${r.score},${r.total||10}\n`; });
+      cachedAdminResults.forEach(r => { csv += `${safeCsvCell(r.studentName)},${safeCsvCell('Grade ' + r.grade)},${safeCsvCell(r.date)},${Number(r.score)||0},${Number(r.total)||10}\n`; });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `SmartScience_Report_${todayStr}.csv`; a.click();
     };
   </script>
