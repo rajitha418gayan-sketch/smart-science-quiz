@@ -857,7 +857,7 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
       isTokenAutoRefreshEnabled: true
     });
     const auth = getAuth(app);
-    const auth = getAuth(app);
+    
     const secondaryApp = initializeApp(firebaseConfig, "Secondary");
     const secondaryAuth = getAuth(secondaryApp);
     const db = getFirestore(app);
