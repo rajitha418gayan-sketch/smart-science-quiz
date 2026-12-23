@@ -1044,13 +1044,26 @@
       document.getElementById('authTabRegister').className = !isLog ? "py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white transition" : "py-2 rounded-lg text-xs font-bold text-slate-600 transition";
     };
 
+    // Continue with Google (Mobile / Popup Block Fallback සහිතව)
     window.loginWithGoogle = async () => {
+      const ua = navigator.userAgent || "";
+      if (/FBAN|FBAV|Instagram|WhatsApp/i.test(ua)) {
+        return showToast("Google Sign-In සඳහා කරුණාකර මෙම Link එක Google Chrome හරහා විවෘත කරන්න.", "warning");
+      }
       showLoading(true, "Google ගිණුම සම්බන්ධ වෙමින්...");
-      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-      catch (e) { showToast("Google Sign-In අසාර්ථකයි: " + (e.message || ""), "error"); }
-      finally { showLoading(false); }
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/internal-error'].includes(e.code)) {
+          showToast("Google පිටුව වෙත යොමු වෙමින්...", "info");
+          await signInWithRedirect(auth, provider);
+        } else if (e.code !== 'auth/popup-closed-by-user') {
+          showToast("Google Sign-In දෝෂය: " + (e.code || e.message), "error");
+        }
+      } finally { showLoading(false); }
     };
-
     window.submitGoogleRegistration = async () => {
       if (!currentUser) return;
       const name = document.getElementById('gReqName').value.trim(), grade = document.getElementById('gReqGrade').value, phone = document.getElementById('gReqPhone').value.trim();
@@ -1310,11 +1323,23 @@
       if (window.lucide) lucide.createIcons();
     };
 
+   // Email & Password Login (පැහැදිලි දෝෂ පණිවිඩ සහිතව)
     window.loginUser = async () => {
-      const e = document.getElementById('loginEmail').value.trim(), p = document.getElementById('loginPassword').value.trim();
+      const e = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const p = document.getElementById('loginPassword').value.trim();
       if (!e || !p) return showToast("Email සහ Password ඇතුළත් කරන්න.", "warning");
       showLoading(true, "පිවිසෙමින්...");
-      try { await signInWithEmailAndPassword(auth, e, p); } catch (err) { showToast("Email හෝ Password වැරදියි.", "error"); } finally { showLoading(false); }
+      try {
+        await signInWithEmailAndPassword(auth, e, p);
+      } catch (err) {
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+          showToast("Email ලිපිනය හෝ Password වැරදියි.", "error");
+        } else if (err.code === 'auth/too-many-requests') {
+          showToast("කිහිප වරක් වැරදියට උත්සාහ කළ නිසා මොහොතකින් නැවත උත්සාහ කරන්න.", "warning");
+        } else {
+          showToast("පිවිසීමේ දෝෂය: " + (err.code || err.message), "error");
+        }
+      } finally { showLoading(false); }
     };
     window.logoutUser = async () => {
       if (currentUser) await setDoc(doc(db, "presence", currentUser.uid), { lastActive: 0 }, { merge: true }).catch(() => {});
