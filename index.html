@@ -1583,6 +1583,7 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       document.getElementById('googleSetupSection').classList.add('hidden');
+      document.getElementById('accountLockedSection').classList.add('hidden');
       if (!user) {
         document.getElementById('loginSection').classList.remove('hidden'); document.getElementById('loginBgContainer').classList.remove('hidden');
         document.getElementById('appHeader').classList.add('hidden'); document.getElementById('adminSection').classList.add('hidden');
