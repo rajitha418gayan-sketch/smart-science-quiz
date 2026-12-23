@@ -1612,6 +1612,15 @@
           if (window.lucide) lucide.createIcons(); return;
         }
         currentStudentData = sSnap.data();
+        const deviceAllowed = await verifyAndLockDevice(user.uid, currentStudentData);
+     if (!deviceAllowed) {
+       document.getElementById('appHeader').classList.add('hidden');
+       document.getElementById('studentSection').classList.add('hidden');
+       document.getElementById('mobileBottomNav').classList.add('hidden');
+       document.getElementById('accountLockedSection').classList.remove('hidden');
+       if (window.lucide) lucide.createIcons();
+       return;
+     }
         document.getElementById('appHeader').classList.remove('hidden'); document.getElementById('notifBellBtn').classList.remove('hidden'); document.getElementById('mobileBottomNav').classList.remove('hidden');
         const displayName = currentStudentData.name || "ශිෂ්‍යයා";
         document.getElementById('userBadge').innerText = `${displayName} • ${currentStudentData.grade} ශ්‍රේණිය`;
