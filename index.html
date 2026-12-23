@@ -1492,25 +1492,98 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
     };
     window.deleteBanner = async (id) => { await deleteDoc(doc(db, "class_banners", id)); showToast("Banner ඉවත් කළා.", "info"); loadAdminBanners(); };
 
-    window.addSimulation = async () => {
-      const grade = document.getElementById('simGrade').value, title = document.getElementById('simTitle').value.trim(), url = document.getElementById('simUrl').value.trim();
-      if (!title || !/^https?:\/\//i.test(url)) return showToast("Simulation නම සහ නිවැරදි https:// Embed URL ඇතුළත් කරන්න.", "warning");
-      await addDoc(collection(db, "simulations"), { grade: String(grade), title, url, timestamp: Date.now() }); showToast("Simulation එකතු කළා.", "success"); document.getElementById('simTitle').value = ""; document.getElementById('simUrl').value = ""; loadAdminSims();
+    let activeSimBlobUrls = [];
+
+    window.toggleSimInputMode = () => {
+      const type = document.getElementById('simType').value;
+      document.getElementById('simUrlWrap').classList.toggle('hidden', type !== 'url');
+      document.getElementById('simHtmlWrap').classList.toggle('hidden', type !== 'html');
     };
+
+    window.handleSimHtmlFile = (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('simHtmlCode').value = e.target.result;
+        const titleInput = document.getElementById('simTitle');
+        if (!titleInput.value.trim()) titleInput.value = file.name.replace(/\.html?$/i, '');
+        showToast("HTML ගොනුව කියවා ගත්තා! දැන් 'එකතු කරන්න' ඔබන්න.", "success");
+      };
+      reader.readAsText(file);
+    };
+
+    window.addSimulation = async () => {
+      const grade = document.getElementById('simGrade').value;
+      const type = document.getElementById('simType').value;
+      const title = document.getElementById('simTitle').value.trim();
+
+      if (!title) return showToast("ප්‍රායෝගික පරීක්ෂණයේ නම ඇතුළත් කරන්න.", "warning");
+
+      if (type === 'html') {
+        const htmlCode = document.getElementById('simHtmlCode').value.trim();
+        if (!htmlCode) return showToast("HTML ගොනුවක් තෝරන්න හෝ HTML Code එක paste කරන්න.", "warning");
+        if (new Blob([htmlCode]).size > 900000) return showToast("HTML ගොනුව 900KB වලට වඩා විශාලයි. කරුණාකර කුඩා ගොනුවක් භාවිතා කරන්න.", "error");
+
+        showLoading(true, "HTML Practical එක Save වෙමින්...");
+        try {
+          await addDoc(collection(db, "simulations"), { grade: String(grade), type: "html", title, htmlCode, timestamp: Date.now() });
+          showToast("HTML Practical එක සාර්ථකව එකතු කළා!", "success");
+          document.getElementById('simTitle').value = "";
+          document.getElementById('simHtmlCode').value = "";
+          document.getElementById('simHtmlFile').value = "";
+          loadAdminSims();
+        } catch (e) { showToast("Save කිරීම අසාර්ථකයි: " + e.message, "error"); }
+        finally { showLoading(false); }
+      } else {
+        const url = document.getElementById('simUrl').value.trim();
+        if (!/^https?:\/\//i.test(url)) return showToast("නිවැරදි https:// Embed URL එකක් ඇතුළත් කරන්න.", "warning");
+        await addDoc(collection(db, "simulations"), { grade: String(grade), type: "url", title, url, timestamp: Date.now() });
+        showToast("Simulation එකතු කළා.", "success");
+        document.getElementById('simTitle').value = "";
+        document.getElementById('simUrl').value = "";
+        loadAdminSims();
+      }
+    };
+
     window.loadAdminSims = async () => {
       const box = document.getElementById('adminSimsList'), snap = await getDocs(collection(db, "simulations"));
       const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
-      box.innerHTML = !items.length ? `<p class="text-slate-400">තවම Simulations නැත.</p>` : items.map(s => `<div class="p-2.5 rounded-xl bg-white dark-surface border flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-bold">[G${escapeHtml(s.grade)}] ${escapeHtml(s.title)}</p><p class="text-[10px] text-purple-700 truncate">${escapeHtml(s.url)}</p></div><button onclick="deleteSim('${escapeHtml(s.id)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button></div>`).join('');
+      box.innerHTML = !items.length ? `<p class="text-slate-400">තවම Simulations නැත.</p>` : items.map(s => {
+        const isHtml = s.type === 'html';
+        return `<div class="p-2.5 rounded-xl bg-white dark-surface border flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-bold">[G${escapeHtml(s.grade)}] <span class="px-1.5 py-0.5 rounded text-[9px] ${isHtml ? 'bg-teal-100 text-teal-800' : 'bg-purple-100 text-purple-800'}">${isHtml ? 'HTML' : 'URL'}</span> ${escapeHtml(s.title)}</p><p class="text-[10px] text-purple-700 truncate">${isHtml ? 'Direct 3D / Interactive HTML' : escapeHtml(s.url)}</p></div><button onclick="deleteSim('${escapeHtml(s.id)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px]">Delete</button></div>`;
+      }).join('');
     };
+
     window.deleteSim = async (id) => { await deleteDoc(doc(db, "simulations", id)); showToast("Simulation ඉවත් කළා.", "info"); loadAdminSims(); };
 
     async function loadStudentSims() {
-      const list = document.getElementById('studentSimsList'); list.innerHTML = skeletonCards(2);
+      const list = document.getElementById('studentSimsList');
+      list.innerHTML = skeletonCards(2);
+      activeSimBlobUrls.forEach(u => URL.revokeObjectURL(u));
+      activeSimBlobUrls = [];
+
       try {
         const snap = await getDocs(query(collection(db, "simulations"), where("grade", "==", String(currentStudentData.grade || 10))));
         const items = snap.docs.map(d => d.data()).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
-        list.innerHTML = !items.length ? `<p class="text-xs text-center text-slate-400 py-6">ඔබේ ශ්‍රේණිය සඳහා ප්‍රායෝගික පරීක්ෂණ තවම එකතු කර නොමැත.</p>` : items.map(s => `<div class="rounded-2xl overflow-hidden border border-purple-200 bg-white dark-surface shadow-sm"><div class="px-4 py-2.5 bg-purple-900 text-white flex justify-between items-center text-xs font-bold"><span>${escapeHtml(s.title)}</span><a href="${safeHttpUrl(s.url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] bg-white/20 px-2.5 py-1 rounded-lg">Full Screen</a></div><iframe src="${safeHttpUrl(s.url)}" class="w-full h-[420px] border-0" loading="lazy" allowfullscreen></iframe></div>`).join('');
-      } catch (e) { list.innerHTML = `<p class="text-xs text-center text-rose-500">Simulations ලබාගැනීම අසාර්ථකයි.</p>`; }
+        if (!items.length) {
+          list.innerHTML = `<p class="text-xs text-center text-slate-400 py-6">ඔබේ ශ්‍රේණිය සඳහා ප්‍රායෝගික පරීක්ෂණ තවම එකතු කර නොමැත.</p>`;
+          return;
+        }
+        list.innerHTML = items.map(s => {
+          let frameSrc = "";
+          if (s.type === 'html' && s.htmlCode) {
+            const blob = new Blob([s.htmlCode], { type: 'text/html;charset=utf-8' });
+            frameSrc = URL.createObjectURL(blob);
+            activeSimBlobUrls.push(frameSrc);
+          } else {
+            frameSrc = safeHttpUrl(s.url);
+          }
+          return `<div class="rounded-2xl overflow-hidden border border-purple-200 bg-white dark-surface shadow-sm"><div class="px-4 py-2.5 bg-purple-900 text-white flex justify-between items-center text-xs font-bold"><span>${escapeHtml(s.title)}</span><a href="${frameSrc}" target="_blank" rel="noopener noreferrer" class="text-[10px] bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg">Full Screen</a></div><iframe src="${frameSrc}" class="w-full h-[520px] border-0" loading="lazy" allowfullscreen></iframe></div>`;
+        }).join('');
+      } catch (e) {
+        list.innerHTML = `<p class="text-xs text-center text-rose-500">Simulations ලබාගැනීම අසාර්ථකයි.</p>`;
+      }
     }
 
     // UNIT-WISE ADMIN CONTENT BANK
