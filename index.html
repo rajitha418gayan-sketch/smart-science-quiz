@@ -906,7 +906,18 @@
         return true;
       }
     }
+return true;
+      }
+    } // <-- verifyAndLockDevice ඉවර වෙන තැන
 
+    // මෙතනට Paste කරන්න:
+    let sessionWatchUnsub = null;
+    function startSessionWatcher(uid) {
+      ...
+    }
+
+    // Admin ට ශිෂ්‍ය ගිණුම Unlock කිරීමට
+    window.unlockStudentAccount = async (uid, name) => {
     // Admin ට ශිෂ්‍ය ගිණුම Unlock කිරීමට
     window.unlockStudentAccount = async (uid, name) => {
       showLoading(true, "ගිණුම Unlock වෙමින්...");
@@ -1622,6 +1633,7 @@
        if (window.lucide) lucide.createIcons();
        return;
      }
+        startSessionWatcher(user.uid);
         document.getElementById('appHeader').classList.remove('hidden'); document.getElementById('notifBellBtn').classList.remove('hidden'); document.getElementById('mobileBottomNav').classList.remove('hidden');
         const displayName = currentStudentData.name || "ශිෂ්‍යයා";
         document.getElementById('userBadge').innerText = `${displayName} • ${currentStudentData.grade} ශ්‍රේණිය`;
