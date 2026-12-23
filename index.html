@@ -852,7 +852,6 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
     let GEMINI_API_KEY = localStorage.getItem('smart_science_gemini_key') || "";
 
     const app = initializeApp(firebaseConfig);
-  const app = initializeApp(firebaseConfig);
     initializeAppCheck(app, {
       provider: new ReCaptchaEnterpriseProvider('6LcBjk4uAAAAAJjyfkAip2Z8gHa-uAg0YaqzXl20'),
       isTokenAutoRefreshEnabled: true
