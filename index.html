@@ -906,14 +906,21 @@
         return true;
       }
     }
-return true;
-      }
-    } // <-- verifyAndLockDevice ඉවර වෙන තැන
-
-    // මෙතනට Paste කරන්න:
-    let sessionWatchUnsub = null;
+let sessionWatchUnsub = null;
     function startSessionWatcher(uid) {
-      ...
+      if (sessionWatchUnsub) sessionWatchUnsub();
+      sessionWatchUnsub = onSnapshot(doc(db, "students", uid), (snap) => {
+        if (!snap.exists() || isAdmin || window.viewingStudentUid) return;
+        const d = snap.data();
+        const localSes = sessionStorage.getItem('smart_science_session_id');
+        if (d.isLocked) {
+          showToast("ඔබේ ගිණුම Lock වී ඇත!", "error");
+          setTimeout(() => logoutUser(), 1500);
+        } else if (localSes && d.activeSessionId && d.activeSessionId !== localSes) {
+          showToast("වෙනත් උපාංගයකින් ලොග් වූ නිසා ඔබ මෙම උපාංගයෙන් Logout වේ.", "warning");
+          setTimeout(() => logoutUser(), 1800);
+        }
+      });
     }
 
     // Admin ට ශිෂ්‍ය ගිණුම Unlock කිරීමට
