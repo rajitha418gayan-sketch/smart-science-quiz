@@ -2345,5 +2345,40 @@ window.submitQuiz = async (auto = false) => {
       });
     })();
   </script>
+  <!-- Christmas Greeting Popup (නත්තල් සුබ පැතුම) -->
+  <div id="christmasWishModal" class="hidden fixed inset-0 z-[115] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative w-full max-w-sm rounded-3xl p-6 text-center text-white shadow-2xl border-2 border-amber-400/80 overflow-hidden"
+         style="background: linear-gradient(145deg, #7f1d1d, #991b1b 45%, #064e3b 100%);">
+      <div class="text-4xl mb-2">🎄✨🎅</div>
+      <span class="inline-block text-[10px] uppercase tracking-widest font-extrabold bg-amber-400 text-slate-950 px-3 py-0.5 rounded-full">
+        Smart Science • 2026
+      </span>
+      <h2 class="text-xl font-extrabold text-amber-300 mt-3">සුබ නත්තලක් වේවා!</h2>
+      <p class="text-xs text-slate-100 mt-2 leading-relaxed">
+        සියලුම Smart Science දූ දරුවන්ට සාමය, සතුට සහ විද්‍යාවෙන් ජයග්‍රහණය පිරුණු සුබම සුබ නත්තලක් ප්‍රාර්ථනා කරමි!
+      </p>
+      <p class="text-[11px] font-bold text-amber-200 mt-2">— Rajitha Gayan —</p>
+      <button onclick="closeChristmasWish()" class="mt-4 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-lg transition">
+        ස්තූතියි! ඇප් එකට යන්න 🎁
+      </button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // එක ළමයෙක්ට දවසකට එක පාරක් විතරක් පෙන්වීමට
+      const key = 'smart_science_xmas_' + new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Colombo' });
+      if (!localStorage.getItem(key)) {
+        setTimeout(() => {
+          const m = document.getElementById('christmasWishModal');
+          if (m) m.classList.remove('hidden');
+        }, 1600);
+      }
+      window.closeChristmasWish = () => {
+        localStorage.setItem(key, '1');
+        const m = document.getElementById('christmasWishModal');
+        if (m) m.classList.add('hidden');
+      };
+    })();
+  </script>
 </body>
 </html>
