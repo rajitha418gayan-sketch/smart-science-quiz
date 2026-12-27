@@ -2443,5 +2443,66 @@ window.submitQuiz = async (auto = false) => {
       drawSnow();
     })();
   </script>
+  <!-- Smart Install Guide Modal (Android / iPhone / WhatsApp Browser) -->
+  <div id="installGuideModal" class="hidden fixed inset-0 z-[135] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-5 max-w-sm w-full text-left space-y-3 border-2 border-teal-500">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-extrabold text-teal-800">📱 App එක Install කරගන්නා ආකාරය</h3>
+        <button onclick="document.getElementById('installGuideModal').classList.add('hidden')" class="text-xs font-extrabold text-slate-500 px-2 py-1">✕</button>
+      </div>
+      <div id="installGuideBody" class="text-xs text-slate-700 space-y-2 leading-relaxed"></div>
+      <button onclick="document.getElementById('installGuideModal').classList.add('hidden')" class="w-full py-2.5 rounded-xl bg-teal-700 text-white font-bold text-xs shadow">හරි, තේරුණා</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      let savedInstallPrompt = null;
+
+      // දැනටමත් App එක Install කරලා ඇතුළෙන් ආවොත් button එක සඟවන්න
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+        const w = document.getElementById('loginInstallWrap');
+        if (w) w.style.display = 'none';
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        savedInstallPrompt = e;
+      });
+
+      window.openSmartInstall = async () => {
+        // 1. Chrome (Android/PC) වල කෙලින්ම Install Popup එක පෙන්වීම
+        if (savedInstallPrompt) {
+          savedInstallPrompt.prompt();
+          const { outcome } = await savedInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            const w = document.getElementById('loginInstallWrap');
+            if (w) w.style.display = 'none';
+          }
+          savedInstallPrompt = null;
+          return;
+        }
+
+        // 2. Popup එක නැත්නම් උපාංගයට ගැළපෙන සිංහල උපදෙස් පෙන්වීම
+        const ua = navigator.userAgent || '';
+        const body = document.getElementById('installGuideBody');
+        if (/FBAN|FBAV|Instagram|WhatsApp/i.test(ua)) {
+          body.innerHTML = `<p class="font-bold text-rose-700">ඔබ දැනට සිටින්නේ WhatsApp / Facebook Browser එක තුළයි.</p>
+            <p>1. ඉහළ දකුණු කෙළවරේ ඇති <b>තිත් 3 (⋮)</b> ඔබන්න.</p>
+            <p>2. <b>"Open in Chrome"</b> තෝරන්න.</p>
+            <p>3. ඉන්පසු නැවත මෙම <b>Install</b> බොත්තම ඔබන්න.</p>`;
+        } else if (/iPhone|iPad|iPod/i.test(ua)) {
+          body.innerHTML = `<p class="font-bold text-indigo-800">iPhone (Safari) සඳහා:</p>
+            <p>1. තිරයේ පහළ මැද ඇති <b>Share (⬆️)</b> අයිකනය ඔබන්න.</p>
+            <p>2. පහළට scroll කර <b>"Add to Home Screen"</b> තෝරන්න.</p>
+            <p>3. ඉහළ දකුණේ ඇති <b>Add</b> ඔබන්න.</p>`;
+        } else {
+          body.innerHTML = `<p class="font-bold text-teal-800">Android (Google Chrome) සඳහා:</p>
+            <p>1. Chrome ඉහළ දකුණු කෙළවරේ ඇති <b>තිත් 3 (⋮)</b> ඔබන්න.</p>
+            <p>2. <b>"Install app"</b> හෝ <b>"Add to Home screen"</b> තෝරන්න.</p>`;
+        }
+        document.getElementById('installGuideModal').classList.remove('hidden');
+      };
+    })();
+  </script>
 </body>
 </html>
