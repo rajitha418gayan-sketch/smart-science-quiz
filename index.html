@@ -2311,6 +2311,29 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
         showToast(`Created account for ${name}.`, "success"); ['newStudentName','newStudentEmail','newStudentPass','newStudentPhone'].forEach(id => document.getElementById(id).value = ""); loadManageStudents();
       } catch (e) { showToast("Error: " + e.message, "error"); } finally { showLoading(false); }
     };
+  function formatWhatsAppNumber(raw) {
+  let digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('0094')) {
+    digits = digits.slice(2); // 009477... -> 9477...
+  } else if (digits.startsWith('0') && digits.length === 10) {
+    digits = '94' + digits.slice(1); // 0771234567 -> 94771234567
+  } else if (digits.length === 9 && digits.startsWith('7')) {
+    digits = '94' + digits; // 771234567 -> 94771234567
+  }
+  // +94 077 123 4567 වගේ 0 එක්ක ගැහුවත් හරියට හදන්න
+  if (digits.startsWith('940') && digits.length === 12) {
+    digits = '94' + digits.slice(3);
+  }
+  return (digits.startsWith('94') && digits.length === 11) ? digits : '';
+}
+
+function buildRequestWhatsAppUrl(rawPhone, name, grade) {
+  const num = formatWhatsAppNumber(rawPhone);
+  if (!num) return '';
+  const msg = `ආයුබෝවන් ${name || 'පුතේ/දුවේ'}! මම රජිත ගයාන් සර් (Smart Science).\nඔයා ${grade ? grade + ' ශ්‍රේණියේ ' : ''}Smart Science app එකට registration request එකක් එවලා තියෙනවා. ඔයා මගේ විද්‍යාව පන්තියට (Physical / Online) සම්බන්ධ වෙන්නද බලාපොරොත්තු වෙන්නේ?`;
+  return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+}
 
     function buildWhatsAppMsg(s) { return `*Smart Science - ශිෂ්‍ය ප්‍රගති වාර්තාව*\n\nනම: ${s.name}\nශ්‍රේණිය: Grade ${s.grade}\nQuiz: ${s.count}\nසාමාන්‍යය: ${s.avg}/10\nමාසික ගාස්තු: ${s.fee}\n\n- Rajitha Gayan`; }
 
