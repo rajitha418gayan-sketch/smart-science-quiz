@@ -1455,7 +1455,61 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
       else if (tab==='bank') { document.getElementById('adminTabBank').classList.remove('hidden'); document.getElementById('tabBtnBank').className = act; loadAdminContentBank(); }
       else { document.getElementById('adminTabProg').classList.remove('hidden'); document.getElementById('tabBtnProg').className = act; loadAllStudentsProgress(); }
     };
+let chatUnsub = null;
+    function startClassChat() {
+      const grade = String(currentStudentData.grade || "10");
+      const sub = document.getElementById('chatGradeSubtitle');
+      if (sub) sub.innerText = `${grade} ශ්‍රේණියේ පන්ති Chat`;
+      const box = document.getElementById('chatMessagesBox');
+      if (!box) return;
+      if (chatUnsub) chatUnsub();
 
+      const qChat = query(collection(db, "chat_messages"), where("grade", "==", grade));
+      chatUnsub = onSnapshot(qChat, (snap) => {
+        const msgs = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))
+          .slice(-80);
+        if (!msgs.length) {
+          box.innerHTML = `<p class="text-center text-slate-400 py-8">තවම පණිවිඩ නැත. පළමු පණිවිඩය යවන්න!</p>`;
+          return;
+        }
+        const myUid = currentUser?.uid;
+        box.innerHTML = msgs.map(m => {
+          const mine = m.uid === myUid;
+          return `
+            <div class="flex flex-col ${mine ? 'items-end' : 'items-start'}">
+              <span class="text-[10px] font-bold opacity-65 mb-0.5">${escapeHtml(m.senderName || 'Student')}</span>
+              <div class="max-w-[80%] px-3 py-2 rounded-2xl ${mine ? 'bg-indigo-700 text-white rounded-br-sm' : 'bg-white dark-surface border rounded-bl-sm'}">
+                <p class="break-words">${escapeHtml(m.text || '')}</p>
+              </div>
+            </div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      }, () => {
+        box.innerHTML = `<p class="text-center text-rose-500 py-6">Chat load කිරීමට නොහැකි විය.</p>`;
+      });
+    }
+
+    window.sendChatMessage = async (e) => {
+      e.preventDefault();
+      if (window.viewingStudentUid || !currentUser) return;
+      const input = document.getElementById('chatInput');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+      input.value = "";
+      try {
+        await addDoc(collection(db, "chat_messages"), {
+          uid: currentUser.uid,
+          senderName: currentStudentData.name || 'Student',
+          grade: String(currentStudentData.grade || "10"),
+          text,
+          timestamp: Date.now()
+        });
+      } catch (err) {
+        showToast("පණිවිඩය යැවීමට නොහැකි විය.", "error");
+      }
+    };
     window.switchStudentTab = (tab) => {
       triggerHaptic(10);
       const map = {
@@ -1468,7 +1522,8 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
         videos:['studentVideosTab','stuTabVideos', null, null],
         leaderboard:['studentLeaderboardTab','stuTabLead', null, null],
         progress:['studentProgressTab','stuTabProg','bNavProg', 3],
-        teacher:['studentTeacherTab','stuTabTeacher','bNavTeacher', 4]
+        teacher:['studentTeacherTab','stuTabTeacher','bNavTeacher', 4],
+        chat:['studentChatTab','stuTabChat', null, null]
       };
       Object.values(map).forEach(([sec, btn, bNav]) => { document.getElementById(sec).classList.add('hidden'); document.getElementById(btn).classList.remove('nav-3d-active'); if (bNav) document.getElementById(bNav).classList.remove('bottom-nav-active'); });
       const [tSec, tBtn, tBNav, slideIdx] = map[tab]; document.getElementById(tSec).classList.remove('hidden'); document.getElementById(tBtn).classList.add('nav-3d-active');
@@ -1476,6 +1531,8 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
       if (tBNav) { document.getElementById(tBNav).classList.add('bottom-nav-active'); if (ind && slideIdx !== null) { ind.style.opacity = "1"; ind.style.transform = `translateX(${slideIdx * 100}%)`; } }
       else if (ind) { ind.style.opacity = "0"; }
       if (tab==='quiz') loadTodayQuiz(); if (tab==='monthly') loadMonthlyTestAndLeaderboard(); if (tab==='shorts') loadStudentShorts(); if (tab==='lab') loadStudentSims(); if (tab==='mistakes') loadMistakeBank(); if (tab==='flashcards') loadFlashcards(); if (tab==='videos') loadStudentHub(); if (tab==='leaderboard') loadLeaderboard(); if (tab==='progress') loadStudentProgress(); if (tab==='teacher') loadAboutTeacherSection();
+      if (tab==='teacher') loadAboutTeacherSection();
+if (tab==='chat') startClassChat();
       if (window.lucide) lucide.createIcons();
     };
 
@@ -1866,8 +1923,12 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
         startPresenceSystem({ name: displayName, grade: currentStudentData.grade, photoURL: currentStudentData.photoURL || "", isAdmin: false });
         renderProfileMedal(); loadStudentBanners(); loadExamCountdown(currentStudentData.grade); checkUrgentBroadcast(currentStudentData.grade); trigger3DAssistant(displayName); loadStreakRankAndMonthly(user.uid); loadTodayQuiz();
         try {
-          const nSnap = await getDocs(query(collection(db, "notifications"), where("grade", "==", String(currentStudentData.grade))));
-          const notifs = nSnap.docs.map(d => d.data()).sort((a,b) => b.timestamp - a.timestamp).slice(0,5);
+          const nSnap = await getDocs(collection(db, "notifications"));
+          const notifs = nSnap.docs
+            .map(d => d.data())
+            .filter(n => (!n.targetUids && String(n.grade) === String(currentStudentData.grade)) || (Array.isArray(n.targetUids) && n.targetUids.includes(user.uid)))
+            .sort((a, b) => b.timestamp - a.timestamp)
+            .slice(0, 10);
           if (notifs.length) { document.getElementById('notifDot').classList.remove('hidden'); document.getElementById('notifList').innerHTML = notifs.map(n => `<div class="p-2.5 rounded-xl bg-slate-50 dark-surface border"><p class="font-bold text-indigo-800">${escapeHtml(n.title)}</p><p class="text-[11px] opacity-80">${escapeHtml(n.message)}</p></div>`).join(''); }
           else document.getElementById('notifList').innerHTML = `<p class="text-center text-slate-400">අලුත් පණිවිඩ නොමැත.</p>`;
         } catch (e) {}
@@ -2360,7 +2421,54 @@ function buildRequestWhatsAppUrl(rawPhone, name, grade) {
   const msg = `ආයුබෝවන් ${name || 'පුතේ/දුවේ'}! මම රජිත ගයාන් සර් (Smart Science).\nඔයා ${grade ? grade + ' ශ්‍රේණියේ ' : ''}Smart Science app එකට registration request එකක් එවලා තියෙනවා. ඔයා මගේ විද්‍යාව පන්තියට (Physical / Online) සම්බන්ධ වෙන්නද බලාපොරොත්තු වෙන්නේ?`;
   return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
 }
+function renderTargetStudentCheckboxes(students) {
+      const box = document.getElementById('targetStudentCheckboxes');
+      if (!box) return;
+      if (!students.length) {
+        box.innerHTML = `<p class="text-slate-400 col-span-2">ශිෂ්‍යයන් නැත.</p>`;
+        return;
+      }
+      box.innerHTML = students.map(s => `
+        <label class="flex items-center gap-2 p-1.5 rounded-lg bg-white dark-surface border cursor-pointer truncate">
+          <input type="checkbox" class="target-stu-cb accent-indigo-700" value="${escapeHtml(s.id)}" />
+          <span class="font-bold truncate">${escapeHtml(s.name)}</span>
+          <span class="text-[10px] text-slate-500 shrink-0">G${escapeHtml(s.grade)}</span>
+        </label>
+      `).join('');
+    }
 
+    window.toggleSelectAllTargetStudents = (checked) => {
+      document.querySelectorAll('.target-stu-cb').forEach(cb => { cb.checked = checked; });
+    };
+
+    window.sendTargetedNotification = async () => {
+      const title = document.getElementById('targetNotifTitle').value.trim();
+      const message = document.getElementById('targetNotifMsg').value.trim();
+      const targetUids = Array.from(document.querySelectorAll('.target-stu-cb:checked')).map(cb => cb.value);
+      if (!title || !message) return showToast("මාතෘකාව සහ පණිවිඩය ඇතුළත් කරන්න.", "warning");
+      if (!targetUids.length) return showToast("අවම වශයෙන් එක් ශිෂ්‍යයෙක්වත් තෝරන්න.", "warning");
+
+      showLoading(true, `ළමයින් ${targetUids.length} දෙනාට යවමින්...`);
+      try {
+        await Promise.all(targetUids.map(uid => addDoc(collection(db, "notifications"), {
+          uid,
+          targetUids,
+          grade: String(adminStudentsCache[uid]?.grade || ""),
+          title,
+          message,
+          date: todayStr,
+          timestamp: Date.now()
+        })));
+        showToast(`තෝරාගත් ළමයින් ${targetUids.length} දෙනාට Notification එක යැව්වා!`, "success");
+        document.getElementById('targetNotifTitle').value = "";
+        document.getElementById('targetNotifMsg').value = "";
+        toggleSelectAllTargetStudents(false);
+      } catch (e) {
+        showToast("යැවීම අසාර්ථකයි: " + (e.code || e.message), "error");
+      } finally {
+        showLoading(false);
+      }
+    };
     function buildWhatsAppMsg(s) { return `*Smart Science - ශිෂ්‍ය ප්‍රගති වාර්තාව*\n\nනම: ${s.name}\nශ්‍රේණිය: Grade ${s.grade}\nQuiz: ${s.count}\nසාමාන්‍යය: ${s.avg}/10\nමාසික ගාස්තු: ${s.fee}\n\n- Rajitha Gayan`; }
 
     window.loadManageStudents = async () => {
@@ -2369,8 +2477,9 @@ function buildRequestWhatsAppUrl(rawPhone, name, grade) {
       const results = rSnap.docs.map(d => d.data()); let students = sSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       adminStudentsCache = {}; students.forEach(s => { adminStudentsCache[s.id] = s; });
       if (gFilter !== 'all') students = students.filter(s => String(s.grade) === String(gFilter));
+      renderTargetStudentCheckboxes(students);
       const curMonth = MONTHS[slNow.getMonth()];
-      waQueue = students.filter(s => (s.phone || '').replace(/[^0-9]/g, '').length >= 9).map(s => { const sRes = results.filter(r => r.uid === s.id); const avg = sRes.length ? (sRes.reduce((a,b) => a+b.score, 0) / sRes.length).toFixed(1) : "0"; return { name: s.name, grade: s.grade, phone: s.phone.replace(/[^0-9]/g, ''), count: sRes.length, avg, fee: (s.feeStatus && s.feeStatus[curMonth]) ? 'ගෙවා ඇත' : 'ගෙවා නැත' }; });
+      waQueue = students.filter(s => formatWhatsAppNumber(s.phone)).map(s => { const sRes = results.filter(r => r.uid === s.id); const avg = sRes.length ? (sRes.reduce((a,b) => a+b.score, 0) / sRes.length).toFixed(1) : "0"; return { name: s.name, grade: s.grade, phone: formatWhatsAppNumber(s.phone), count: sRes.length, avg, fee: (s.feeStatus && s.feeStatus[curMonth]) ? 'ගෙවා ඇත' : 'ගෙවා නැත' }; });
       list.innerHTML = !students.length ? `<p class="text-xs text-center text-slate-400">No students found.</p>` : students.map(s => {
         const sRes = results.filter(r => r.uid === s.id), avg = sRes.length ? (sRes.reduce((a,b) => a+b.score, 0) / sRes.length).toFixed(1) : "0";
         const isPaid = s.feeStatus && s.feeStatus[curMonth], att = (s.attendance && s.attendance[curMonth]) || 0;
@@ -2406,7 +2515,8 @@ function buildRequestWhatsAppUrl(rawPhone, name, grade) {
     window.sendWhatsAppReportById = (uid) => {
       const s = adminStudentsCache[uid]; if (!s) return;
       const st = s._stats || { avg: "0", count: 0, fee: "ගෙවා නැත" };
-      const phone = String(s.phone || '').replace(/[^0-9]/g, '');
+      const phone = formatWhatsAppNumber(s.phone);
+      if (!phone) return showToast("වලංගු WhatsApp අංකයක් නැත.", "warning");
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildWhatsAppMsg({ name: s.name, grade: s.grade, avg: st.avg, count: st.count, fee: st.fee }))}`, '_blank', 'noopener,noreferrer');
     };
 
