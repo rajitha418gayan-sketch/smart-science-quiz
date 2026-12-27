@@ -1859,34 +1859,278 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
       }
     };
 
-    window.downloadStatusCard = (type) => {
+   window.downloadStatusCard = (type) => {
       const c = document.getElementById('statusCanvas'), ctx = c.getContext('2d');
-      const bg = ctx.createLinearGradient(0, 0, 1080, 1920); bg.addColorStop(0, '#0b1120'); bg.addColorStop(0.5, '#1e3a8a'); bg.addColorStop(1, '#0f766e');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1920);
-      ctx.strokeStyle = 'rgba(251,191,36,0.65)'; ctx.lineWidth = 10; ctx.strokeRect(48, 48, 984, 1824);
-      ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a'; ctx.font = 'bold 42px sans-serif'; ctx.fillText('SMART SCIENCE ACADEMY', 540, 190);
-      ctx.fillStyle = '#99f6e4'; ctx.font = 'bold 28px sans-serif'; ctx.fillText('කටපාඩම ඉවතට  •  තර්කය මොළයට', 540, 250);
+      const W = 1080, H = 1920;
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Cinematic Deep Obsidian Background
+      const bg = ctx.createRadialGradient(W / 2, 460, 60, W / 2, H / 2, 1450);
+      bg.addColorStop(0, '#132448');
+      bg.addColorStop(0.45, '#070d1f');
+      bg.addColorStop(1, '#02040a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Volumetric Top Spotlight Beams
+      ctx.save();
+      const beam1 = ctx.createLinearGradient(W / 2, 0, W / 2, 1100);
+      beam1.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
+      beam1.addColorStop(0.55, 'rgba(56, 189, 248, 0.08)');
+      beam1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = beam1;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 120, 0);
+      ctx.lineTo(W / 2 + 120, 0);
+      ctx.lineTo(W + 160, 1150);
+      ctx.lineTo(-160, 1150);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 3. Ambient Cyan & Gold Rim Glows
+      const glowGold = ctx.createRadialGradient(W / 2, 540, 20, W / 2, 540, 420);
+      glowGold.addColorStop(0, 'rgba(251, 191, 36, 0.28)');
+      glowGold.addColorStop(0.6, 'rgba(245, 158, 11, 0.06)');
+      glowGold.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glowGold;
+      ctx.fillRect(0, 100, W, 880);
+
+      const glowCyan = ctx.createRadialGradient(W / 2, 1250, 30, W / 2, 1250, 520);
+      glowCyan.addColorStop(0, 'rgba(14, 165, 233, 0.18)');
+      glowCyan.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glowCyan;
+      ctx.fillRect(0, 750, W, 1000);
+
+      // 4. Subtle Science Atom Orbit Rings behind Portrait
+      ctx.save();
+      ctx.translate(W / 2, 540);
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.12)';
+      ctx.lineWidth = 2.5;
+      for (let a = 0; a < 3; a++) {
+        ctx.save();
+        ctx.rotate((Math.PI / 3) * a + 0.3);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 340, 125, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // 5. Cinematic Bokeh & Gold Sparkle Particles
+      for (let i = 0; i < 65; i++) {
+        const px = (Math.sin(i * 78.233) * 0.5 + 0.5) * W;
+        const py = (Math.sin(i * 45.164 + 1.7) * 0.5 + 0.5) * H;
+        const pr = (i % 7 === 0) ? (10 + (i % 14)) : (2 + (i % 4));
+        const alpha = (i % 7 === 0) ? 0.12 : (0.25 + (i % 5) * 0.1);
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fillStyle = i % 3 === 0 ? `rgba(253, 224, 71, ${alpha})` : `rgba(186, 230, 253, ${alpha})`;
+        ctx.fill();
+      }
+
+      // 6. Luxury Double Frame with Corner Accents
+      const frameGrad = ctx.createLinearGradient(0, 0, W, H);
+      frameGrad.addColorStop(0, 'rgba(253, 224, 71, 0.75)');
+      frameGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.35)');
+      frameGrad.addColorStop(1, 'rgba(245, 158, 11, 0.8)');
+      ctx.strokeStyle = frameGrad;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(42, 42, W - 84, H - 84, 48);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(58, 58, W - 116, H - 116, 38);
+      ctx.stroke();
+
+      // 7. Header Branding
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.16)';
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 230, 108, 460, 52, 26);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('★  OFFICIAL ACHIEVEMENT  ★', W / 2, 143);
+
+      const titleGrad = ctx.createLinearGradient(0, 190, 0, 255);
+      titleGrad.addColorStop(0, '#ffffff');
+      titleGrad.addColorStop(1, '#cbd5e1');
+      ctx.fillStyle = titleGrad;
+      ctx.font = '900 56px sans-serif';
+      ctx.fillText('SMART SCIENCE', W / 2, 238);
+
+      ctx.fillStyle = '#5eead4';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('කටපාඩම ඉවතට  •  තර්කය මොළයට', W / 2, 290);
+
       const finish = () => {
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText((currentStudentData.name || 'Student').toUpperCase(), 540, 820);
-        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 36px sans-serif'; ctx.fillText(`Grade ${currentStudentData.grade} Science`, 540, 885);
-        ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.roundRect(140, 980, 800, 440, 44); ctx.fill(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 5; ctx.stroke();
-        if (type === 'medal' && currentStudentData.claimedMedal) {
-          const r = currentStudentData.claimedMedal.rank, mTitle = r === 1 ? 'GOLD MEDALIST' : (r === 2 ? 'SILVER MEDALIST' : 'BRONZE MEDALIST');
-          ctx.fillStyle = '#fde047'; ctx.font = 'bold 64px sans-serif'; ctx.fillText(mTitle, 540, 1170);
-          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px sans-serif'; ctx.fillText(`Monthly Exam • ${MONTHS[slNow.getMonth()]} ${slNow.getFullYear()}`, 540, 1260);
-        } else {
-          ctx.fillStyle = '#fde047'; ctx.font = 'bold 130px sans-serif'; ctx.fillText(`${lastTodayScore} / 10`, 540, 1210);
-          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px sans-serif'; ctx.fillText('DAILY QUIZ TOP SCORER', 540, 1315);
+        // 8. Student Name (Auto-fit font size for long names)
+        const sName = (currentStudentData.name || 'STUDENT').toUpperCase();
+        let nameSize = 62;
+        ctx.font = `900 ${nameSize}px sans-serif`;
+        while (ctx.measureText(sName).width > 900 && nameSize > 34) {
+          nameSize -= 2;
+          ctx.font = `900 ${nameSize}px sans-serif`;
         }
-        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(`Date: ${todayStr}`, 540, 1600);
-        ctx.fillStyle = '#fde68a'; ctx.font = 'italic bold 42px Georgia, serif'; ctx.fillText('Rajitha Gayan', 540, 1720);
-        ctx.fillStyle = '#cbd5e1'; ctx.font = '24px sans-serif'; ctx.fillText('B.Sc. (Hons) MLS | USJP', 540, 1775);
-        const a = document.createElement('a'); a.download = `SmartScience_Status_${currentStudentData.name}_${todayStr}.png`; a.href = c.toDataURL('image/png'); a.click();
-        showToast("WhatsApp Status Card එක Download විය!", "success");
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(sName, W / 2, 835);
+        ctx.restore();
+
+        // Grade Pill
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.28)';
+        ctx.beginPath();
+        ctx.roundRect(W / 2 - 210, 868, 420, 56, 28);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(129, 140, 248, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#e0e7ff';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText(`GRADE ${currentStudentData.grade}  •  SCIENCE`, W / 2, 907);
+
+        // 9. Cinematic 3D Frosted Glass Score Card
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = 45;
+        ctx.shadowOffsetY = 24;
+        const cardGrad = ctx.createLinearGradient(110, 990, 970, 1470);
+        cardGrad.addColorStop(0, 'rgba(30, 41, 59, 0.82)');
+        cardGrad.addColorStop(0.5, 'rgba(15, 23, 42, 0.90)');
+        cardGrad.addColorStop(1, 'rgba(2, 6, 23, 0.94)');
+        ctx.fillStyle = cardGrad;
+        ctx.beginPath();
+        ctx.roundRect(110, 990, 860, 460, 48);
+        ctx.fill();
+        ctx.restore();
+
+        // Glass Card Specular Top Shine & Gold Border
+        const borderG = ctx.createLinearGradient(110, 990, 970, 1450);
+        borderG.addColorStop(0, '#fde047');
+        borderG.addColorStop(0.45, 'rgba(255, 255, 255, 0.25)');
+        borderG.addColorStop(1, '#d97706');
+        ctx.strokeStyle = borderG;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(110, 990, 860, 460, 48);
+        ctx.stroke();
+
+        // Metallic Gold Text Gradient
+        const goldText = ctx.createLinearGradient(0, 1080, 0, 1280);
+        goldText.addColorStop(0, '#fffbeb');
+        goldText.addColorStop(0.35, '#fde047');
+        goldText.addColorStop(0.7, '#f59e0b');
+        goldText.addColorStop(1, '#b45309');
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.45)';
+        ctx.shadowBlur = 32;
+        if (type === 'medal' && currentStudentData.claimedMedal) {
+          const r = currentStudentData.claimedMedal.rank;
+          const mTitle = r === 1 ? 'GOLD MEDALIST' : (r === 2 ? 'SILVER MEDALIST' : 'BRONZE MEDALIST');
+          ctx.fillStyle = goldText;
+          ctx.font = '900 74px sans-serif';
+          ctx.fillText(mTitle, W / 2, 1195);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.fillText(`MONTHLY EXAM  •  ${MONTHS[slNow.getMonth()].toUpperCase()} ${slNow.getFullYear()}`, W / 2, 1295);
+        } else {
+          ctx.fillStyle = goldText;
+          ctx.font = '900 165px sans-serif';
+          ctx.fillText(`${lastTodayScore} / 10`, W / 2, 1235);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#fde68a';
+          ctx.font = 'bold 36px sans-serif';
+          ctx.fillText('DAILY QUIZ TOP SCORER', W / 2, 1345);
+        }
+        ctx.restore();
+
+        // 5 Gold Stars inside Score Card
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '34px sans-serif';
+        ctx.fillText('★  ★  ★  ★  ★', W / 2, 1412);
+
+        // 10. Date & Cinematic Signature Footer
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText(`DATE: ${todayStr}`, W / 2, 1555);
+
+        const divGrad = ctx.createLinearGradient(220, 0, 860, 0);
+        divGrad.addColorStop(0, 'rgba(251, 191, 36, 0)');
+        divGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.75)');
+        divGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.strokeStyle = divGrad;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(220, 1615);
+        ctx.lineTo(860, 1615);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'italic bold 50px Georgia, serif';
+        ctx.fillText('Rajitha Gayan', W / 2, 1705);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('B.Sc. (Hons) in Medical Laboratory Sciences | USJP', W / 2, 1760);
+
+        const a = document.createElement('a');
+        a.download = `SmartScience_Status_${(currentStudentData.name || 'Student').replace(/\s+/g, '_')}_${todayStr}.png`;
+        a.href = c.toDataURL('image/png');
+        a.click();
+        showToast("Cinematic WhatsApp Status Card එක Download විය!", "success");
       };
-      const img = new Image(); img.crossOrigin = "anonymous";
-      img.onload = () => { ctx.save(); ctx.beginPath(); ctx.arc(540, 520, 178, 0, Math.PI*2); ctx.fillStyle = '#fbbf24'; ctx.fill(); ctx.beginPath(); ctx.arc(540, 520, 166, 0, Math.PI*2); ctx.clip(); ctx.drawImage(img, 374, 354, 332, 332); ctx.restore(); finish(); };
-      img.onerror = finish; img.src = currentStudentData.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentStudentData.name)}&background=1e3a8a&color=fff&size=512`;
+
+      // Draw Glowing 3D Portrait Ring
+      const drawPortraitFrame = (imgObj) => {
+        ctx.save();
+        ctx.shadowColor = 'rgba(251, 191, 36, 0.65)';
+        ctx.shadowBlur = 48;
+        const ringG = ctx.createLinearGradient(340, 340, 740, 740);
+        ringG.addColorStop(0, '#fef08a');
+        ringG.addColorStop(0.45, '#f59e0b');
+        ringG.addColorStop(0.75, '#b45309');
+        ringG.addColorStop(1, '#fde047');
+        ctx.beginPath();
+        ctx.arc(W / 2, 540, 196, 0, Math.PI * 2);
+        ctx.fillStyle = ringG;
+        ctx.fill();
+        ctx.restore();
+
+        // Dark Inner Rim
+        ctx.beginPath();
+        ctx.arc(W / 2, 540, 182, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+
+        if (imgObj) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(W / 2, 540, 174, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(imgObj, W / 2 - 174, 540 - 174, 348, 348);
+          ctx.restore();
+        }
+        finish();
+      };
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => drawPortraitFrame(img);
+      img.onerror = () => drawPortraitFrame(null);
+      img.src = currentStudentData.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentStudentData.name || 'S')}&background=1e3a8a&color=fff&size=512`;
     };
 
     function renderFlashcard() {
