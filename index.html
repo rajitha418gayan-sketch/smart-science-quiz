@@ -2282,7 +2282,33 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
     window.loadPendingRequests = async () => {
       const list = document.getElementById('pendingRequestsList'); list.innerHTML = skeletonCards(1);
       const snap = await getDocs(collection(db, "registration_requests")), reqs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
-      list.innerHTML = !reqs.length ? `<p class="text-slate-400 text-center py-2">No pending requests.</p>` : reqs.map(r => `<div class="p-3 rounded-xl bg-amber-50 dark-surface border border-amber-200 flex flex-wrap justify-between items-center gap-2"><div><p class="font-extrabold">${escapeHtml(r.name)} (G${escapeHtml(r.grade)}) ${r.isGoogle ? '<span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded ml-1">Google</span>' : ''}</p><p class="text-[11px] text-slate-600">${escapeHtml(r.email)}</p></div><div class="flex gap-1.5"><button onclick="approveRequest('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white font-bold text-[11px]">Approve</button><button onclick="rejectRequest('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">Reject</button></div></div>`).join('');
+      list.innerHTML = !reqs.length ? `<p class="text-slate-400 text-center py-2">No pending requests.</p>` : reqs.map(r => {
+    const rawPhone = r.phone || '';
+    const waUrl = buildRequestWhatsAppUrl(rawPhone, r.name, r.grade);
+    const telDigits = formatWhatsAppNumber(rawPhone);
+    return `
+      <div class="p-3 rounded-2xl bg-amber-50 dark-surface border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <p class="font-extrabold text-slate-800 truncate">${escapeHtml(r.name)} <span class="text-indigo-700">(G${escapeHtml(r.grade)})</span> ${r.isGoogle ? '<span class="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full">Google</span>' : ''}</p>
+          <p class="text-[11px] text-slate-500 truncate">${escapeHtml(r.email || '')}</p>
+          ${rawPhone
+            ? `<div class="flex flex-wrap items-center gap-1.5 mt-1">
+                 <span class="text-[11px] font-bold text-slate-700">${escapeHtml(rawPhone)}</span>
+                 ${waUrl
+                   ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">WhatsApp</a>
+                      <a href="tel:+${telDigits}" class="px-2 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold">Call</a>`
+                   : `<span class="text-[10px] text-rose-500 font-bold">(අංකය වැරදියි)</span>`
+                 }
+               </div>`
+            : `<p class="text-[11px] text-slate-400 mt-0.5">දුරකථන අංකය ඇතුළත් කර නැත</p>`
+          }
+        </div>
+        <div class="flex gap-1.5 shrink-0">
+          <button onclick="approveRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">Approve</button>
+          <button onclick="rejectRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px]">Reject</button>
+        </div>
+      </div>`;
+  }).join('');
     };
 
     window.approveRequest = async (reqId) => {
