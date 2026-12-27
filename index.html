@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Smart Science" />
   <link id="dynamicFavicon" rel="icon" href="icon.png" />
   <link id="dynamicAppleIcon" rel="apple-touch-icon" href="icon.png" />
-  <link id="pwaManifestLink" rel="manifest" href="manifest.json?v=2" />
+  <link id="pwaManifestLink" rel="manifest" href="manifest.json" />
   <title>Smart Science - Learning Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1140,7 +1140,7 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
     window.toggleSound = () => { soundEnabled = !soundEnabled; localStorage.setItem('smart_science_sound', soundEnabled); updateSoundIcon(); showToast(soundEnabled ? "Sound On" : "Sound Muted", "info"); };
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPWA = e; document.getElementById('pwaInstallBtn').classList.remove('hidden'); });
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPWA = e; window._pwaPrompt = e; document.getElementById('pwaInstallBtn').classList.remove('hidden'); });
     window.installPWAApp = async () => { if (!deferredPWA) return showToast("Browser menu එකෙන් 'Add to Home Screen' තෝරන්න.", "info"); deferredPWA.prompt(); const { outcome } = await deferredPWA.userChoice; if (outcome === 'accepted') document.getElementById('pwaInstallBtn').classList.add('hidden'); deferredPWA = null; };
 
     window.showToast = (message, type = "info") => {
@@ -2471,16 +2471,18 @@ window.submitQuiz = async (auto = false) => {
 
       window.openSmartInstall = async () => {
         // 1. Chrome (Android/PC) වල කෙලින්ම Install Popup එක පෙන්වීම
-        if (savedInstallPrompt) {
-          savedInstallPrompt.prompt();
-          const { outcome } = await savedInstallPrompt.userChoice;
-          if (outcome === 'accepted') {
-            const w = document.getElementById('loginInstallWrap');
-            if (w) w.style.display = 'none';
-          }
-          savedInstallPrompt = null;
-          return;
-        }
+        const promptEvent = savedInstallPrompt || window._pwaPrompt;
+     if (promptEvent) {
+       promptEvent.prompt();
+       const { outcome } = await promptEvent.userChoice;
+       if (outcome === 'accepted') {
+         const w = document.getElementById('loginInstallWrap');
+         if (w) w.style.display = 'none';
+       }
+       savedInstallPrompt = null;
+       window._pwaPrompt = null;
+       return;
+     }
 
         // 2. Popup එක නැත්නම් උපාංගයට ගැළපෙන සිංහල උපදෙස් පෙන්වීම
         const ua = navigator.userAgent || '';
