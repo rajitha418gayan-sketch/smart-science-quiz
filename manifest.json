@@ -11,7 +11,7 @@
   "icons": [
     {
       "src": "./icon.png",
-      "sizes": "2048x2048",
+      "sizes": "463x508",
       "type": "image/png",
       "purpose": "any"
     }
