@@ -764,6 +764,12 @@
         <div><h3 class="text-base font-extrabold text-slate-800">අද දවසේ පරීක්ෂණය (ප්‍රශ්න 10)</h3><span id="todayDateLabel" class="text-[11px] font-semibold text-slate-500"></span></div>
         <div id="timerBox" class="hidden flex items-center gap-1.5 bg-rose-600 text-white px-3 py-1 rounded-lg font-extrabold text-xs tabular-nums"><i data-lucide="clock" class="w-3.5 h-3.5"></i><span id="timerDisplay">05:00</span></div>
       </div>
+      <div class="mb-3 p-2.5 rounded-2xl bg-indigo-50/90 dark-surface border border-indigo-200 text-[11px] font-bold text-slate-700 space-y-1">
+        <p class="text-indigo-800 font-extrabold">⏱️ කාල සීමා සහ නීති:</p>
+        <p>• <b>විනාඩි 5 ඇතුළත (10/10):</b> 🎁 Gift + 🏆 Top 5 දෙකම ලැබේ.</p>
+        <p>• <b>විනාඩි 5–10 අතර:</b> 🏆 Top 5 පමණයි (Gift එක අහිමි වේ).</p>
+        <p>• <b>විනාඩි 10 ට පසු:</b> පිළිතුරු Submit කළ හැක (Gift හෝ Top 5 නැත).</p>
+      </div>
       <div id="quizNavRow" class="hidden flex flex-wrap gap-1.5 mb-3"></div>
       <div id="quizProgressWrap" class="hidden mb-4 p-3 rounded-2xl bg-slate-50 dark-surface border border-slate-200 space-y-1.5">
         <div class="flex justify-between text-[11px] font-bold text-slate-600 tabular-nums"><span>පිළිතුරු සැපයූ ප්‍රමාණය</span><span id="quizProgressText">0 / 10 සම්පූර්ණයි</span></div>
@@ -1001,6 +1007,7 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
     let monthlyCertStats = { totalQ: 0, correct: 0, pct: 0, eligible: false };
     let pendingClaimRank = null, bannerInterval = null, countdownInterval = null;
     let stuAreaChartInstance = null, stuPieChartInstance = null, adminBarChartInstance = null, quizTimerInterval = null;
+  let quizStartTime = 0, quizPassed5Min = false, quizPassed10Min = false;
     let cachedAdminResults = [], waQueue = [], waQueueIndex = 0;
     let soundEnabled = localStorage.getItem('smart_science_sound') !== 'false';
     let presenceHeartbeat = null, presenceUnsub = null, onlineUsersMap = {};
@@ -2611,6 +2618,7 @@ function renderTargetStudentCheckboxes(students) {
             <button onclick="sendResetEmail('${safeId}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-[10px]">Reset Pass</button>
             <button onclick="toggleStudentFee('${safeId}', '${curMonth}', ${!isPaid})" class="px-2.5 py-1 rounded-lg font-bold text-[10px] ${isPaid ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'}">${curMonth} Fee</button>
             <button onclick="addStudentAttendance('${safeId}', '${curMonth}', ${att})" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold text-[10px]">Att +1</button>
+            <button onclick="toggleStudentTop5('${safeId}', ${!s.hideFromTop5})" class="px-2.5 py-1 rounded-lg font-bold text-[10px] ${s.hideFromTop5 ? 'bg-rose-200 text-rose-800' : 'bg-purple-100 text-purple-800'}">${s.hideFromTop5 ? 'Top 5: OFF' : 'Top 5: ON'}</button>
             <button onclick="sendWhatsAppReportById('${safeId}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-[10px]">WhatsApp</button>
             <button onclick="openDeleteModal('${safeId}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[10px] ml-auto">Remove</button>
           </div>
@@ -2650,6 +2658,22 @@ function renderTargetStudentCheckboxes(students) {
 
     window.updateStudentGrade = async (uid, grade) => { await setDoc(doc(db, "students", uid), { grade }, { merge: true }); showToast("Grade updated.", "success"); };
     window.toggleStudentFee = async (uid, month, status) => { await setDoc(doc(db, "students", uid), { feeStatus: { [month]: status } }, { merge: true }); showToast("Fee updated.", "success"); loadManageStudents(); };
+  window.toggleStudentTop5 = async (uid, hide) => {
+      showLoading(true, "Top 5 සැකසුම යාවත්කාලීන වෙමින්...");
+      try {
+        await setDoc(doc(db, "students", uid), { hideFromTop5: hide }, { merge: true });
+        const ref = doc(db, "admin_profile", "top5_hidden");
+        const snap = await getDoc(ref);
+        let uids = snap.exists() && Array.isArray(snap.data().uids) ? snap.data().uids : [];
+        if (hide) { if (!uids.includes(uid)) uids.push(uid); }
+        else { uids = uids.filter(id => id !== uid); }
+        await setDoc(ref, { uids }, { merge: true });
+        showToast(hide ? "මෙම ශිෂ්‍යයා Top 5 ලැයිස්තුවෙන් ඉවත් කළා." : "මෙම ශිෂ්‍යයා නැවත Top 5 සඳහා සක්‍රිය කළා.", "success");
+        loadManageStudents();
+      } catch (e) {
+        showToast("වෙනස් කිරීම අසාර්ථකයි.", "error");
+      } finally { showLoading(false); }
+    };
     window.addStudentAttendance = async (uid, month, cur) => { await setDoc(doc(db, "students", uid), { attendance: { [month]: cur + 1 } }, { merge: true }); showToast("Attendance +1.", "success"); loadManageStudents(); };
 
     window.addVideoOrNotice = async () => {
@@ -2738,10 +2762,40 @@ function renderTargetStudentCheckboxes(students) {
         clearInterval(quizTimerInterval);
         if (!window.viewingStudentUid) {
           let secs = 300; document.getElementById('timerBox').classList.remove('hidden');
-          quizTimerInterval = setInterval(() => { secs--; document.getElementById('timerDisplay').innerText = `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`; if (secs <= 0) { clearInterval(quizTimerInterval); submitQuiz(true); } }, 1000);
+          if (!window.viewingStudentUid) {
+          let secs = 600;
+          quizStartTime = Date.now();
+          quizPassed5Min = false;
+          quizPassed10Min = false;
+          const tBox = document.getElementById('timerBox');
+          const tDisp = document.getElementById('timerDisplay');
+          tBox.classList.remove('hidden', 'bg-amber-600', 'bg-slate-700');
+          tBox.classList.add('bg-rose-600');
+          tDisp.innerText = '10:00';
+
+          quizTimerInterval = setInterval(() => {
+            if (secs > 0) {
+              secs--;
+              tDisp.innerText = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+            }
+            // විනාඩි 5 පසු වුණාම (secs === 300)
+            if (secs === 300 && !quizPassed5Min) {
+              quizPassed5Min = true;
+              tBox.classList.remove('bg-rose-600');
+              tBox.classList.add('bg-amber-600');
+              showToast("⚠️ විනාඩි 5 පසු වුණා! අද Gift එක ලබාගන්න බැහැ (Gift Lost).", "warning");
+            }
+            // විනාඩි 10 පසු වුණාම (secs === 0) - Auto-submit වෙන්නේ නැහැ
+            if (secs <= 0 && !quizPassed10Min) {
+              quizPassed10Min = true;
+              clearInterval(quizTimerInterval);
+              tBox.classList.remove('bg-amber-600');
+              tBox.classList.add('bg-slate-700');
+              tDisp.innerText = '00:00 (Top 5 නැත)';
+              showToast("⏰ විනාඩි 10 පසු වුණා! පිළිතුරු Submit කළ හැකි නමුත් Top 5 එකට නම වැටෙන්නේ නැත.", "error");
+            }
+          }, 1000);
         }
-      } catch (e) { console.error(e); container.innerHTML = `<p class="text-xs text-center text-rose-600 py-6">Quiz ලබාගැනීමේ දෝෂයකි. කරුණාකර නැවත උත්සාහ කරන්න.</p>`; }
-    }
 
     function renderQuizReview(sel, score, total) {
       clearInterval(quizTimerInterval); quizActive = false; lastTodayScore = score;
@@ -2890,7 +2944,7 @@ function renderTargetStudentCheckboxes(students) {
         : { month: currentMonthPrefix, tier: 'none', shields: 0, perfectStreak: 0, activeDays: 0, lastQuizDate: '' };
 
       const next = { ...prev, month: currentMonthPrefix, lastQuizDate: todayStr, activeDays: (prev.activeDays || 0) + 1 };
-      const isPerfect = (score === 10 && total === 10);
+      const isPerfect = (score === 10 && total === 10 && within5Min);
 
       if (isPerfect) {
         next.perfectStreak = (prev.perfectStreak || 0) + 1;
@@ -2933,11 +2987,15 @@ window.submitQuiz = async (auto = false) => {
       for (let i = 0; i < currentQuestions.length; i++) { const s = document.querySelector(`input[name="q_${i}"]:checked`); if (!s && !auto) { scrollToQuestion(`qCard_${i}`); return showToast(`ප්‍රශ්න අංක ${i+1} ට පිළිතුරක් තෝරන්න.`, "warning"); } const v = s ? parseInt(s.value, 10) : -1; sel.push(v); if (v === currentQuestions[i].answerIndex) score++; else wrongQs.push(currentQuestions[i]); }
       clearInterval(quizTimerInterval); todayAlreadySubmitted = true; quizActive = false; showLoading(true, "ලකුණු Save වෙමින්...");
       try {
-        await setDoc(doc(db, "results", `${todayStr}_${currentUser.uid}`), { uid: currentUser.uid, studentName: currentStudentData.name, photoURL: currentStudentData.photoURL || "", grade: String(currentStudentData.grade), date: todayStr, score, total: currentQuestions.length, selectedAnswers: sel, wrongQuestions: wrongQs.map(w => w.question), timestamp: Date.now() });
+        const elapsedSec = quizStartTime ? Math.floor((Date.now() - quizStartTime) / 1000) : 0;
+        const within5Min = elapsedSec <= 300;
+        const excludeFromTop5 = elapsedSec > 600;
+        await setDoc(doc(db, "results", `${todayStr}_${currentUser.uid}`), { uid: currentUser.uid, studentName: currentStudentData.name, photoURL: currentStudentData.photoURL || "", grade: String(currentStudentData.grade), date: todayStr, score, total: currentQuestions.length, selectedAnswers: sel, wrongQuestions: wrongQs.map(w => w.question), timestamp: Date.now(), elapsedSec, excludeFromTop5 });
         if (wrongQs.length) { const mRef = doc(db, "student_mistakes", currentUser.uid), mSnap = await getDoc(mRef), prev = mSnap.exists() ? (mSnap.data().items || []) : []; await setDoc(mRef, { items: [...wrongQs, ...prev.filter(p => !wrongQs.some(w => w.question === p.question))].slice(0, 50) }); }
         renderQuizReview(sel, score, currentQuestions.length); loadStreakRankAndMonthly(currentUser.uid);
         showToast(`සාර්ථකයි! ලකුණු: ${score}/${currentQuestions.length}`, "success"); playSoftChime();
         if (score >= 8) { playVictorySound(); confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 } }); }
+        await processDailyGiftVault(score, currentQuestions.length, within5Min);
       } catch (e) { todayAlreadySubmitted = false; quizActive = true; showToast("Save කිරීම අසාර්ථකයි.", "error"); } finally { showLoading(false); }
     };
 
@@ -2995,9 +3053,15 @@ window.submitQuiz = async (auto = false) => {
       const g = String(currentStudentData.grade || "10"); document.getElementById('leaderboardGradeLabel').innerText = `${g} ශ්‍රේණියේ මුළු ලකුණු අනුව`;
       const podium = document.getElementById('leaderboardPodium'), list = document.getElementById('leaderboardList'); podium.innerHTML = ''; list.innerHTML = skeletonCards(2);
       try {
-        const rS = await getDocs(query(collection(db, "results"), where("grade", "==", g))), tot = {};
+        const [rS, hSnap] = await Promise.all([
+          getDocs(query(collection(db, "results"), where("grade", "==", g))),
+          getDoc(doc(db, "admin_profile", "top5_hidden"))
+        ]);
+        const hiddenUids = new Set(hSnap.exists() && Array.isArray(hSnap.data().uids) ? hSnap.data().uids : []);
+        const tot = {};
         rS.docs.forEach(d => {
           const r = d.data();
+          if (r.excludeFromTop5 || hiddenUids.has(r.uid)) return;
           if (!tot[r.uid]) tot[r.uid] = { uid: r.uid, name: r.studentName || 'ශිෂ්‍යයා', photoURL: r.photoURL || '', s: 0, c: 0, ts: 0 };
           tot[r.uid].s += (r.score || 0);
           tot[r.uid].c++;
