@@ -3275,11 +3275,12 @@ window.submitQuiz = async (auto = false) => {
         const ua = navigator.userAgent || '';
         const body = document.getElementById('installGuideBody');
         if (/FBAN|FBAV|Instagram|WhatsApp/i.test(ua)) {
-          body.innerHTML = `<p class="font-bold text-rose-700">ඔබ දැනට සිටින්නේ WhatsApp / Facebook Browser එක තුළයි.</p>
-            <p>1. ඉහළ දකුණු කෙළවරේ ඇති <b>තිත් 3 (⋮)</b> ඔබන්න.</p>
-            <p>2. <b>"Open in Chrome"</b> තෝරන්න.</p>
-            <p>3. ඉන්පසු නැවත මෙම <b>Install</b> බොත්තම ඔබන්න.</p>`;
-        } else if (/iPhone|iPad|iPod/i.test(ua)) {
+       const cleanUrl = window.location.href.replace(/^https?:\/\//, '');
+       const chromeIntent = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+       body.innerHTML = `<p class="font-bold text-rose-700">ඔබ දැනට සිටින්නේ WhatsApp / Facebook Browser එක තුළයි.</p>
+         <a href="${chromeIntent}" class="block w-full text-center py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow my-2">🌐 කෙලින්ම Chrome එකෙන් විවෘත කරන්න</a>
+         <p class="text-[11px] text-slate-500">ඉහත බොත්තම වැඩ නොකළොත්: ඉහළ දකුණේ <b>තිත් 3 (⋮)</b> → <b>"Open in Chrome"</b> තෝරන්න.</p>`;
+     } else if (/iPhone|iPad|iPod/i.test(ua)) {
           body.innerHTML = `<p class="font-bold text-indigo-800">iPhone (Safari) සඳහා:</p>
             <p>1. තිරයේ පහළ මැද ඇති <b>Share (⬆️)</b> අයිකනය ඔබන්න.</p>
             <p>2. පහළට scroll කර <b>"Add to Home Screen"</b> තෝරන්න.</p>
