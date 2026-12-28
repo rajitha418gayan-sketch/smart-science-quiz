@@ -120,6 +120,21 @@
       opacity: 0;
     }
   }
+    /* 3D Animated Gift Box */
+    .gift-scene { perspective: 900px; width: 130px; height: 130px; margin: 0 auto; }
+    .gift-box-3d { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: giftShake 0.7s ease-in-out 2, giftFloat 2.6s ease-in-out 1.4s infinite; }
+    .gift-base { position: absolute; bottom: 0; left: 15px; width: 100px; height: 82px; background: linear-gradient(145deg, #dc2626, #991b1b); border-radius: 12px; box-shadow: 0 18px 32px rgba(0,0,0,0.45), inset 0 -6px 12px rgba(0,0,0,0.3); }
+    .gift-base.grand { background: linear-gradient(145deg, #f59e0b, #b45309); }
+    .gift-base::before { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 22px; height: 100%; background: linear-gradient(180deg, #fef08a, #f59e0b); }
+    .gift-lid { position: absolute; top: 22px; left: 9px; width: 112px; height: 28px; background: linear-gradient(145deg, #ef4444, #b91c1c); border-radius: 8px; box-shadow: 0 6px 14px rgba(0,0,0,0.35); transform-origin: left bottom; transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 5; }
+    .gift-lid.grand { background: linear-gradient(145deg, #fde047, #d97706); }
+    .gift-lid::before { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 22px; height: 100%; background: linear-gradient(180deg, #fef08a, #f59e0b); }
+    .gift-lid::after { content: '🎀'; position: absolute; left: 50%; top: -24px; transform: translateX(-50%); font-size: 32px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); }
+    .gift-box-3d.opened .gift-lid { transform: rotate(-38deg) translateY(-18px) translateX(-8px); }
+    .gift-glow { position: absolute; top: 36px; left: 50%; transform: translateX(-50%) scale(0.2); width: 110px; height: 110px; border-radius: 9999px; background: radial-gradient(circle, rgba(254,240,138,0.95), rgba(245,158,11,0.35) 55%, transparent 75%); opacity: 0; transition: all 0.7s ease; pointer-events: none; z-index: 2; }
+    .gift-box-3d.opened .gift-glow { opacity: 1; transform: translateX(-50%) scale(1.45); }
+    @keyframes giftShake { 0%,100%{transform:rotate(0deg)} 20%{transform:rotate(-8deg) scale(1.04)} 40%{transform:rotate(8deg) scale(1.06)} 60%{transform:rotate(-6deg) scale(1.04)} 80%{transform:rotate(5deg)} }
+    @keyframes giftFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
   </style>
 </head>
 <body class="min-h-screen animated-bg flex flex-col items-center p-3 sm:p-5 pb-24 sm:pb-8 relative">
@@ -201,6 +216,23 @@
     </div>
   </div>
 
+  <!-- 3D Surprise Gift / Shield Alert Modal -->
+  <div id="giftPopupModal" class="hidden fixed inset-0 z-[110] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="giftModalCard" class="relative w-full max-w-sm rounded-3xl p-6 text-center text-white shadow-2xl border-2 border-amber-400 overflow-hidden" style="background: linear-gradient(145deg, #1e1b4b, #312e81 55%, #0f172a);">
+      <div class="gift-scene my-3">
+        <div id="giftBox3D" class="gift-box-3d">
+          <div class="gift-glow"></div>
+          <div id="giftLidEl" class="gift-lid"></div>
+          <div id="giftBaseEl" class="gift-base"></div>
+        </div>
+      </div>
+      <span id="giftPopupBadge" class="inline-block text-[10px] uppercase tracking-widest font-extrabold bg-amber-400 text-slate-950 px-3 py-0.5 rounded-full">SURPRISE GIFT</span>
+      <h2 id="giftPopupTitle" class="text-xl font-extrabold text-amber-300 mt-2.5">Congratulations! 🎉</h2>
+      <p id="giftPopupMsg" class="text-xs text-slate-100 mt-2 leading-relaxed whitespace-pre-line"></p>
+      <div id="giftPopupShields" class="mt-3 text-lg tracking-widest"></div>
+      <button onclick="closeGiftPopup()" class="mt-4 w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-lg transition">සුපිරි! දිගටම කරමු 🚀</button>
+    </div>
+  </div>
   <div id="loginBgContainer" class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
     <div id="loginTeacherBg" class="w-full h-full opacity-40"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/55 to-indigo-950/40"></div>
@@ -686,7 +718,18 @@
 
         <div id="weekStreakCalendar" class="mt-4 w-full max-w-sm bg-slate-50 dark-surface border border-slate-200/80 rounded-2xl p-3 flex justify-between items-center gap-1"></div>
       </div>
-
+<!-- Smart Science Treasure Chest (Gift Vault) -->
+        <div id="studentGiftVaultCard" class="mt-3 w-full max-w-sm rounded-2xl p-3 bg-gradient-to-r from-amber-50 to-orange-50 dark-surface border border-amber-300/80 text-left space-y-1.5 shadow-sm">
+          <div class="flex justify-between items-center gap-2">
+            <span id="giftVaultTierText" class="text-xs font-extrabold text-amber-900">🔒 තෑගි පෙට්ටිය (Locked)</span>
+            <span id="giftVaultShieldsText" class="text-xs font-bold"></span>
+          </div>
+          <p id="giftVaultSubText" class="text-[10.5px] font-semibold text-slate-600 leading-snug">දිනපතා Quiz එකේ 10/10 ගෙන Surprise Gift එක Unlock කරගන්න!</p>
+          <div class="flex justify-between items-center text-[10px] font-bold text-indigo-800 pt-0.5 tabular-nums">
+            <span id="giftVaultStreakText">පිටපිට 10/10: දින 0</span>
+            <span id="giftVaultDaysText">මාසික දින: 0 / 25</span>
+          </div>
+        </div>
       <!-- Unified Premium Color Palette 3D Navigation (10 Tabs) -->
       <div class="nav-3d-grid grid grid-cols-2 sm:grid-cols-5 gap-2 mt-5">
         <button onclick="switchStudentTab('quiz')" id="stuTabQuiz" class="nav-3d-btn nav-3d-active flex items-center gap-2 py-2.5 px-2.5 rounded-2xl text-[11px] font-extrabold border border-slate-200 bg-white dark-surface text-slate-800"><span class="nav-icon-badge w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i></span><span>දිනපතා Quiz</span></button>
@@ -719,7 +762,7 @@
     <div id="studentQuizTab" class="glass-card tab-panel rounded-3xl p-5 no-select" oncontextmenu="return false;" oncopy="return false;">
       <div class="flex justify-between items-center mb-3">
         <div><h3 class="text-base font-extrabold text-slate-800">අද දවසේ පරීක්ෂණය (ප්‍රශ්න 10)</h3><span id="todayDateLabel" class="text-[11px] font-semibold text-slate-500"></span></div>
-        <div id="timerBox" class="hidden flex items-center gap-1.5 bg-rose-600 text-white px-3 py-1 rounded-lg font-extrabold text-xs tabular-nums"><i data-lucide="clock" class="w-3.5 h-3.5"></i><span id="timerDisplay">10:00</span></div>
+        <div id="timerBox" class="hidden flex items-center gap-1.5 bg-rose-600 text-white px-3 py-1 rounded-lg font-extrabold text-xs tabular-nums"><i data-lucide="clock" class="w-3.5 h-3.5"></i><span id="timerDisplay">05:00</span></div>
       </div>
       <div id="quizNavRow" class="hidden flex flex-wrap gap-1.5 mb-3"></div>
       <div id="quizProgressWrap" class="hidden mb-4 p-3 rounded-2xl bg-slate-50 dark-surface border border-slate-200 space-y-1.5">
@@ -2552,7 +2595,7 @@ function renderTargetStudentCheckboxes(students) {
             <div onclick="previewStudentPortal('${safeId}')" class="flex items-center gap-2.5 cursor-pointer group flex-1 min-w-0">
               <div class="relative shrink-0"><img src="${avatar}" class="w-10 h-10 rounded-full object-cover border" /><span data-presence-dot="${safeId}" class="${isUserOnline(s.id)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div>
               <div class="min-w-0">
-                <p class="font-extrabold text-slate-900 group-hover:text-indigo-700 underline decoration-dotted truncate">${escapeHtml(s.name)} ${s.isLocked ? '<span class="ml-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[9px] no-underline">LOCKED</span>' : ''}</p>
+                <p class="font-extrabold text-slate-900 group-hover:text-indigo-700 underline decoration-dotted truncate">${escapeHtml(s.name)} ${s.isLocked ? '<span class="ml-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[9px] no-underline">LOCKED</span>' : ''} ${s.giftVault && s.giftVault.month === currentMonthPrefix && s.giftVault.tier !== 'none' ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold no-underline">${s.giftVault.tier === 'grand' ? '👑 GRAND' : (s.giftVault.tier === 'protected' ? '🛡️ ' + (s.giftVault.shields||0) + '/3' : '🎁 GIFT')} (${s.giftVault.activeDays||0}/25)</span>` : ''}</p>
                 <p class="text-[10px] font-mono text-indigo-700 truncate">${escapeHtml(s.email || '-')}</p>
                 <p class="text-[10px] opacity-75">Avg: ${avg}/10 • ${curMonth}: ${isPaid ? 'Paid' : 'Unpaid'} (Att: ${att})</p>
                 ${s.lastLoginInfo ? `<p class="text-[10px] text-slate-500 truncate">📱 ${escapeHtml(s.lastLoginInfo.device)} • 📍 ${escapeHtml(s.lastLoginInfo.location)} (${escapeHtml(s.lastLoginInfo.time)})</p>` : ''}
@@ -2694,7 +2737,7 @@ function renderTargetStudentCheckboxes(students) {
         submitBtn.classList.toggle('hidden', !!window.viewingStudentUid);
         clearInterval(quizTimerInterval);
         if (!window.viewingStudentUid) {
-          let secs = 600; document.getElementById('timerBox').classList.remove('hidden');
+          let secs = 300; document.getElementById('timerBox').classList.remove('hidden');
           quizTimerInterval = setInterval(() => { secs--; document.getElementById('timerDisplay').innerText = `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`; if (secs <= 0) { clearInterval(quizTimerInterval); submitQuiz(true); } }, 1000);
         }
       } catch (e) { console.error(e); container.innerHTML = `<p class="text-xs text-center text-rose-600 py-6">Quiz ලබාගැනීමේ දෝෂයකි. කරුණාකර නැවත උත්සාහ කරන්න.</p>`; }
@@ -2708,7 +2751,182 @@ function renderTargetStudentCheckboxes(students) {
       document.getElementById('quizContainer').innerHTML = currentQuestions.map((q, i) => `<div class="bg-white dark-surface border-2 ${sel[i]===q.answerIndex?'border-emerald-500':'border-rose-400'} rounded-2xl p-4 text-xs"><p class="font-bold mb-2">${i+1}. ${escapeHtml(q.question)}</p><div class="space-y-1.5">${(q.options || []).map((o, oi) => `<div class="p-2 rounded-xl border ${oi===q.answerIndex?'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold':(oi===sel[i]?'bg-rose-50 border-rose-500 text-rose-900 font-bold':'opacity-70')}">${escapeHtml(o)}${oi===q.answerIndex?' (නිවැරදියි)':(oi===sel[i]?' (ඔබේ පිළිතුර)':'')}</div>`).join('')}</div>${q.explanation?`<p class="mt-2 bg-slate-50 dark-surface text-indigo-900 p-2.5 rounded-xl border"><b>විවරණය:</b> ${escapeHtml(q.explanation)}</p>`:''}</div>`).join('');
       if (window.lucide) lucide.createIcons();
     }
+// ================= SMART SCIENCE TREASURE CHEST (GIFT VAULT) =================
+    const GIFT_MIN_MONTH_DAYS = 25;
 
+    function getYesterdayStr() {
+      const d = getSLDateObj();
+      d.setDate(d.getDate() - 1);
+      return fmtDate(d);
+    }
+
+    function playGiftFanfare(isWin) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = isWin ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [330, 277, 220];
+        notes.forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = isWin ? 'triangle' : 'sawtooth';
+          o.frequency.setValueAtTime(f, ctx.currentTime + i * 0.11);
+          g.gain.setValueAtTime(isWin ? 0.2 : 0.1, ctx.currentTime + i * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.11 + 0.35);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(ctx.currentTime + i * 0.11); o.stop(ctx.currentTime + i * 0.11 + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    window.closeGiftPopup = () => {
+      document.getElementById('giftPopupModal').classList.add('hidden');
+      document.getElementById('giftBox3D').classList.remove('opened');
+    };
+
+    function showGiftPopup({ isWin, isGrand, badge, title, msg, shields }) {
+      const modal = document.getElementById('giftPopupModal');
+      const card = document.getElementById('giftModalCard');
+      const box = document.getElementById('giftBox3D');
+      const lid = document.getElementById('giftLidEl');
+      const base = document.getElementById('giftBaseEl');
+
+      card.style.background = isWin
+        ? (isGrand ? 'linear-gradient(145deg, #451a03, #92400e 50%, #1e1b4b)' : 'linear-gradient(145deg, #1e1b4b, #312e81 55%, #0f172a)')
+        : 'linear-gradient(145deg, #4c0519, #881337 55%, #0f172a)';
+      lid.classList.toggle('grand', !!isGrand);
+      base.classList.toggle('grand', !!isGrand);
+      document.getElementById('giftPopupBadge').innerText = badge;
+      document.getElementById('giftPopupTitle').innerText = title;
+      document.getElementById('giftPopupMsg').innerText = msg;
+      document.getElementById('giftPopupShields').innerText = shields > 0 ? '🛡️'.repeat(shields) : '';
+
+      box.classList.remove('opened');
+      modal.classList.remove('hidden');
+
+      if (navigator.vibrate) navigator.vibrate(isWin ? [80, 40, 80, 40, 200] : [140, 60, 140]);
+      playGiftFanfare(isWin);
+
+      if (isWin) {
+        setTimeout(() => {
+          box.classList.add('opened');
+          confetti({ particleCount: isGrand ? 220 : 140, spread: 95, origin: { y: 0.55 } });
+          setTimeout(() => confetti({ particleCount: 90, angle: 60, spread: 70, origin: { x: 0, y: 0.65 } }), 250);
+          setTimeout(() => confetti({ particleCount: 90, angle: 120, spread: 70, origin: { x: 1, y: 0.65 } }), 400);
+          triggerDailyFeedback(box, true);
+        }, 650);
+      }
+    }
+
+    function renderGiftVaultCard(vault, activeDaysCount = 0) {
+      const v = (vault && vault.month === currentMonthPrefix) ? vault : { month: currentMonthPrefix, tier: 'none', shields: 0, perfectStreak: 0, activeDays: activeDaysCount };
+      const days = Math.max(Number(v.activeDays || 0), activeDaysCount);
+      const tierEl = document.getElementById('giftVaultTierText');
+      const shieldEl = document.getElementById('giftVaultShieldsText');
+      const subEl = document.getElementById('giftVaultSubText');
+      const stEl = document.getElementById('giftVaultStreakText');
+      const dEl = document.getElementById('giftVaultDaysText');
+      if (!tierEl) return;
+
+      if (v.tier === 'grand') {
+        tierEl.innerText = '👑 GRAND GIFT UNLOCKED!';
+        shieldEl.innerText = '🛡️ Grand';
+        subEl.innerText = days >= GIFT_MIN_MONTH_DAYS
+          ? 'සුබ පැතුම්! මාසය අවසානයේ Grand Gift එකට සුදුසුකම් සපුරා ඇත!'
+          : `Grand Gift එක රැකගන්න දිගටම 10/10 ගන්න! (තව දින ${GIFT_MIN_MONTH_DAYS - days} ක් අවශ්‍යයි)`;
+      } else if (v.tier === 'protected') {
+        tierEl.innerText = '🛡️ Protected Gift (ආරක්ෂිතයි)';
+        shieldEl.innerText = '❤️'.repeat(v.shields || 0);
+        subEl.innerText = `තව 1 දවසක් 10/10 ගත්තොත් 👑 GRAND GIFT එකට යනවා! (Shields: ${v.shields}/3)`;
+      } else if (v.tier === 'normal') {
+        tierEl.innerText = '🎁 Normal Gift (අවදානම්!)';
+        shieldEl.innerText = '⚠️ 0 Shields';
+        subEl.innerText = `හෙටත් 10/10 ගන්න! 10ට අඩු වුණොත් Gift එක නැතිවෙනවා. (දවස් 3න් Shields 3ක්)`;
+      } else {
+        tierEl.innerText = '🔒 තෑගි පෙට්ටිය (Locked)';
+        shieldEl.innerText = '';
+        subEl.innerText = 'අද විනාඩි 5න් 10/10 ගෙන Surprise Gift එක Unlock කරගන්න!';
+      }
+      stEl.innerText = `පිටපිට 10/10: දින ${v.perfectStreak || 0}`;
+      dEl.innerText = `මාසික දින: ${days} / ${GIFT_MIN_MONTH_DAYS}`;
+    }
+
+    // Absent Penalty Check (දවසක් Quiz එක මගහැරියොත්)
+    async function checkAbsentGiftPenalty(uid) {
+      const v = currentStudentData.giftVault;
+      if (!v || v.month !== currentMonthPrefix || v.tier === 'none' || !v.lastQuizDate) {
+        renderGiftVaultCard(v);
+        return;
+      }
+      const yesterday = getYesterdayStr();
+      if (v.lastQuizDate === todayStr || v.lastQuizDate === yesterday || v.lastPenaltyDate === todayStr) {
+        renderGiftVaultCard(v);
+        return;
+      }
+      // ඊයේ Quiz එක කරලා නැහැ -> Penalty apply කරන්න
+      const next = { ...v, perfectStreak: 0, lastPenaltyDate: todayStr };
+      let msg = "";
+      if (next.tier === 'grand') {
+        next.tier = 'normal'; next.shields = 0;
+        msg = "ඊයේ Daily Quiz එක මගහැරුණු නිසා ඔබේ 👑 GRAND GIFT එක Normal Gift එකට Drop වුණා! අද 10/10 ගෙන නැවත ඉහළට යන්න.";
+      } else if (next.tier === 'protected') {
+        next.shields = Math.max(0, (next.shields || 1) - 1);
+        if (next.shields <= 0) { next.tier = 'none'; msg = "ඊයේ Quiz එක මගහැරුණු නිසා අවසාන Shield එකත් කැඩී Gift එක අහිමි වුණා!"; }
+        else msg = `ඊයේ Quiz එක මගහැරුණු නිසා Shield 1ක් අහිමි වුණා! (ඉතිරි Shields: ${next.shields}/3)`;
+      } else if (next.tier === 'normal') {
+        next.tier = 'none'; next.shields = 0;
+        msg = "ඊයේ Quiz එක මගහැරුණු නිසා ඔබේ Normal Gift එක අහිමි වුණා! අද නැවත 10/10 ගෙන දිනාගන්න.";
+      }
+      currentStudentData.giftVault = next;
+      renderGiftVaultCard(next);
+      if (!window.viewingStudentUid) {
+        await setDoc(doc(db, "students", uid), { giftVault: next }, { merge: true }).catch(() => {});
+        if (msg) showGiftPopup({ isWin: false, isGrand: false, badge: "ABSENT PENALTY", title: "අවවාදයයි! 💔", msg, shields: next.shields });
+      }
+    }
+
+    async function processDailyGiftVault(score, total) {
+      if (window.viewingStudentUid || !currentUser) return;
+      const prev = (currentStudentData.giftVault && currentStudentData.giftVault.month === currentMonthPrefix)
+        ? currentStudentData.giftVault
+        : { month: currentMonthPrefix, tier: 'none', shields: 0, perfectStreak: 0, activeDays: 0, lastQuizDate: '' };
+
+      const next = { ...prev, month: currentMonthPrefix, lastQuizDate: todayStr, activeDays: (prev.activeDays || 0) + 1 };
+      const isPerfect = (score === 10 && total === 10);
+
+      if (isPerfect) {
+        next.perfectStreak = (prev.perfectStreak || 0) + 1;
+        if (next.perfectStreak >= 4) {
+          next.tier = 'grand'; next.shields = 1;
+          showGiftPopup({ isWin: true, isGrand: true, badge: "👑 GRAND GIFT UNLOCKED", title: "සුපිරිම ජයග්‍රහණයක්! 👑", msg: `පිටපිට දවස් ${next.perfectStreak}ක් 10/10!\nඔබ 👑 GRAND GIFT මට්ටමට පිවිසුණා!\nමාසේ දින ${GIFT_MIN_MONTH_DAYS}ක් සම්පූර්ණ කර මාසය අවසානයේ Grand Gift එක දිනාගන්න!`, shields: 1 });
+        } else if (next.perfectStreak === 3) {
+          next.tier = 'protected'; next.shields = 3;
+          showGiftPopup({ isWin: true, isGrand: false, badge: "🛡️ 3 SHIELDS UNLOCKED", title: "නියමයි! Shields 3ක් ලැබුණා!", msg: "පිටපිට දවස් 3ක් 10/10!\nදැන් ඔබේ Gift එකට Shields 3ක් (❤️❤️❤️) තියෙනවා.\nහෙටත් 10/10 ගත්තොත් 👑 GRAND GIFT එකට යනවා!", shields: 3 });
+        } else {
+          if (next.tier === 'none') next.tier = 'normal';
+          showGiftPopup({ isWin: true, isGrand: false, badge: "🎁 SURPRISE GIFT", title: "Congratulations! You Won a Gift! 🎉", msg: `10/10 සුපිරි!\nGift එක රැකගන්න හෙටත් 10/10 ගන්න ඕනි.\n(තව දවස් ${3 - next.perfectStreak}කින් Shields 3ක් ලැබේ!)`, shields: next.shields });
+        }
+      } else {
+        next.perfectStreak = 0;
+        if (prev.tier === 'grand') {
+          next.tier = 'normal'; next.shields = 0;
+          showGiftPopup({ isWin: false, isGrand: false, badge: "GIFT DROPPED", title: "Grand Gift එක Drop වුණා! 😢", msg: `අද ලකුණු ${score}/10 නිසා ඔබේ Grand Gift එක Normal Gift එකට වැටුණා. හෙට 10/10 ගෙන නැවත උත්සාහ කරන්න!`, shields: 0 });
+        } else if (prev.tier === 'protected') {
+          next.shields = Math.max(0, (prev.shields || 1) - 1);
+          if (next.shields <= 0) {
+            next.tier = 'none';
+            showGiftPopup({ isWin: false, isGrand: false, badge: "GIFT LOST", title: "Gift එක අහිමි වුණා! 💔", msg: "Shields 3ම ඉවර වුණු නිසා Gift එක අහිමි වුණා. හෙට 10/10 ගෙන අලුතින් දිනාගන්න!", shields: 0 });
+          } else {
+            showGiftPopup({ isWin: false, isGrand: false, badge: "SHIELD BROKEN", title: "Shield 1ක් කැඩුණා! 💔", msg: `Gift එක තවම ආරක්ෂිතයි! තව අවස්ථා ${next.shields}ක් ඉතිරියි.`, shields: next.shields });
+          }
+        } else if (prev.tier === 'normal') {
+          next.tier = 'none'; next.shields = 0;
+          showGiftPopup({ isWin: false, isGrand: false, badge: "GIFT LOST", title: "Gift එක අහිමි වුණා! 💔", msg: `අද ලකුණු ${score}/10 නිසා ඔබේ Normal Gift එක නැතිවුණා. හෙට 10/10 ගෙන නැවත දිනාගන්න!`, shields: 0 });
+        }
+      }
+
+      currentStudentData.giftVault = next;
+      renderGiftVaultCard(next);
+      await setDoc(doc(db, "students", currentUser.uid), { giftVault: next }, { merge: true }).catch(() => {});
+    }
 window.submitQuiz = async (auto = false) => {
       if (window.viewingStudentUid || todayAlreadySubmitted) return;
       let score = 0, sel = [], wrongQs = [];
