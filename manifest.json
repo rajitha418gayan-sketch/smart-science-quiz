@@ -1,4 +1,5 @@
 {
+  "id": "/smart-science-quiz/",
   "name": "Smart Science - Learning Portal",
   "short_name": "Smart Science",
   "start_url": "./",
@@ -10,15 +11,9 @@
   "icons": [
     {
       "src": "./icon.png",
-      "sizes": "192x192",
+      "sizes": "2048x2048",
       "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
