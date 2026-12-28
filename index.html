@@ -1887,9 +1887,24 @@ if (tab==='chat') startClassChat();
     window.editStudentName = async (uid) => {
       const currentName = adminStudentsCache[uid]?.name || "";
       const newName = prompt("ශිෂ්‍යයාගේ අලුත් නම ඇතුළත් කරන්න:", currentName);
-      if (!newName || !newName.trim() || newName.trim() === currentName) return;
-      await setDoc(doc(db, "students", uid), { name: newName.trim() }, { merge: true });
-      showToast("ශිෂ්‍යයාගේ නම වෙනස් කළා!", "success"); loadManageStudents();
+      if (!newName || !newName.trim()) return;
+      const cleanName = newName.trim();
+      showLoading(true, "නම සහ Top 5 දත්ත යාවත්කාලීන වෙමින්...");
+      try {
+        await setDoc(doc(db, "students", uid), { name: cleanName }, { merge: true });
+        const [rSnap, mSnap] = await Promise.all([
+          getDocs(query(collection(db, "results"), where("uid", "==", uid))),
+          getDocs(query(collection(db, "monthly_results"), where("uid", "==", uid)))
+        ]);
+        await Promise.all([
+          ...rSnap.docs.map(d => setDoc(doc(db, "results", d.id), { studentName: cleanName }, { merge: true })),
+          ...mSnap.docs.map(d => setDoc(doc(db, "monthly_results", d.id), { studentName: cleanName }, { merge: true }))
+        ]);
+        showToast("නම සහ Top 5 ලැයිස්තුව සාර්ථකව යාවත්කාලීන කළා!", "success");
+        loadManageStudents();
+      } catch (e) {
+        showToast("නම වෙනස් කිරීම අසාර්ථකයි.", "error");
+      } finally { showLoading(false); }
     };
 
     window.openDeleteModal = (uid) => {
@@ -2399,7 +2414,7 @@ if (tab==='chat') startClassChat();
             if (!x) return `<div class="flex-1 max-w-[110px]"></div>`;
             const av = safeImageUrl(x.photoURL, x.studentName);
             const bgCls = x.rank === 1 ? 'from-amber-400 to-amber-500 text-slate-950' : (x.rank === 2 ? 'from-slate-300 to-slate-400 text-slate-900' : 'from-orange-300 to-amber-600 text-white');
-            return `<div class="flex flex-col items-center flex-1 max-w-[120px]"><div class="relative mb-1.5"><img src="${av}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 ${x.rank===1?'border-amber-400 shadow-lg':'border-white shadow'}" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><p class="text-[11px] font-extrabold text-center truncate w-full px-1">${escapeHtml(x.studentName)}</p><p class="text-[10px] font-bold text-amber-700 tabular-nums mb-1.5">${Number(x.score)||0}/${Number(x.total)||0}</p><div class="w-full ${slot.h} rounded-t-2xl bg-gradient-to-b ${bgCls} shadow-lg flex items-center justify-center font-extrabold text-xs text-center px-1">${mLabel(x.rank)}</div></div>`;
+            return `<div class="flex flex-col items-center flex-1 max-w-[120px]"><div class="relative mb-1.5"><img src="${av}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 ${x.rank===1?'border-amber-400 shadow-lg':'border-white shadow'}" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><p class="text-[11px] font-extrabold text-center truncate w-full px-1">${escapeHtml(x.studentName)}</p><p class="text-[10px] font-bold text-amber-700 tabular-nums mb-1.5">${Number(x.score)||0}/${Number(x.total)||0}</p><div class="w-full ${x.rank === 1 ? 'h-28' : (x.rank === 2 ? 'h-20' : 'h-16')} rounded-t-2xl bg-gradient-to-b ${bgCls} shadow-lg flex items-center justify-center font-extrabold text-xs text-center px-1">${mLabel(x.rank)}</div></div>`;
           }).join('');
           list.innerHTML = top5.slice(3).map(x => `<div class="flex items-center justify-between bg-white dark-surface p-3 rounded-2xl border border-slate-200 text-xs"><div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full flex items-center justify-center font-extrabold bg-slate-100 text-slate-700">#${x.rank}</span><div class="relative"><img src="${safeImageUrl(x.photoURL, x.studentName)}" class="w-9 h-9 rounded-full object-cover" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><p class="font-extrabold">${escapeHtml(x.studentName)}</p></div><span class="font-extrabold bg-amber-600 text-white px-3 py-1 rounded-lg tabular-nums">${Number(x.score)||0}/${Number(x.total)||0}</span></div>`).join('');
         }
@@ -3080,7 +3095,7 @@ window.submitQuiz = async (auto = false) => {
           if (!x) return `<div class="flex-1 max-w-[110px]"></div>`;
           const av = safeImageUrl(x.photoURL, x.name);
           const bgCls = x.rank === 1 ? 'from-amber-400 to-amber-500 text-slate-950' : (x.rank === 2 ? 'from-slate-300 to-slate-400 text-slate-900' : 'from-orange-300 to-amber-600 text-white');
-          return `<div class="flex flex-col items-center flex-1 max-w-[120px]"><div class="relative mb-1.5"><img src="${av}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 ${x.rank===1?'border-amber-400 shadow-lg':'border-white shadow'}" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><p class="text-[11px] font-extrabold text-center truncate w-full px-1">${escapeHtml(x.name)}</p><p class="text-[10px] font-bold text-indigo-700 tabular-nums mb-1.5">${Number(x.s)||0} pts</p><div class="w-full ${slot.h} rounded-t-2xl bg-gradient-to-b ${bgCls} shadow-lg flex items-center justify-center font-extrabold text-sm">${ord(x.rank)}</div></div>`;
+          return `<div class="flex flex-col items-center flex-1 max-w-[120px]"><div class="relative mb-1.5"><img src="${av}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 ${x.rank===1?'border-amber-400 shadow-lg':'border-white shadow'}" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><p class="text-[11px] font-extrabold text-center truncate w-full px-1">${escapeHtml(x.name)}</p><p class="text-[10px] font-bold text-indigo-700 tabular-nums mb-1.5">${Number(x.s)||0} pts</p><div class="w-full ${x.rank === 1 ? 'h-28' : (x.rank === 2 ? 'h-20' : 'h-16')} rounded-t-2xl bg-gradient-to-b ${bgCls} shadow-lg flex items-center justify-center font-extrabold text-sm">${ord(x.rank)}</div></div>`;
         }).join('');
         list.innerHTML = topList.slice(3).map(x => `<div class="flex items-center justify-between bg-white dark-surface p-3 rounded-2xl border text-xs"><div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full flex items-center justify-center font-extrabold bg-slate-100 text-slate-700">#${x.rank}</span><div class="relative"><img src="${safeImageUrl(x.photoURL, x.name)}" class="w-9 h-9 rounded-full object-cover" /><span data-presence-dot="${escapeHtml(x.uid)}" class="${isUserOnline(x.uid)?'':'hidden'} online-dot absolute -bottom-0.5 right-0"></span></div><div><p class="font-extrabold">${escapeHtml(x.name)}</p><p class="text-[10px] opacity-60">Quiz ${Number(x.c)||0}</p></div></div><span class="font-extrabold bg-indigo-700 text-white px-3 py-1 rounded-lg tabular-nums">${Number(x.s)||0} pts</span></div>`).join('');
       } catch (e) {}
