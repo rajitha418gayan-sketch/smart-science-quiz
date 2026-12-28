@@ -2494,6 +2494,8 @@ function renderTargetStudentCheckboxes(students) {
                 <p class="font-extrabold text-slate-900 group-hover:text-indigo-700 underline decoration-dotted truncate">${escapeHtml(s.name)} ${s.isLocked ? '<span class="ml-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[9px] no-underline">LOCKED</span>' : ''}</p>
                 <p class="text-[10px] font-mono text-indigo-700 truncate">${escapeHtml(s.email || '-')}</p>
                 <p class="text-[10px] opacity-75">Avg: ${avg}/10 • ${curMonth}: ${isPaid ? 'Paid' : 'Unpaid'} (Att: ${att})</p>
+                ${s.lastLoginInfo ? `<p class="text-[10px] text-slate-500 truncate">📱 ${escapeHtml(s.lastLoginInfo.device)} • 📍 ${escapeHtml(s.lastLoginInfo.location)} (${escapeHtml(s.lastLoginInfo.time)})</p>` : ''}
+                ${s.isLocked && s.lockedByInfo ? `<p class="text-[10px] font-bold text-rose-600 truncate">🔒 Lock වුණේ: ${escapeHtml(s.lockedByInfo.device)} • ${escapeHtml(s.lockedByInfo.location)} (${escapeHtml(s.lockedByInfo.time)})</p>` : ''}
               </div>
             </div>
             <select onchange="updateStudentGrade('${safeId}', this.value)" class="px-2 py-1 rounded-lg border text-[11px] font-bold shrink-0">${[6,7,8,9,10,11].map(g => `<option value="${g}" ${String(s.grade)===String(g)?'selected':''}>G${g}</option>`).join('')}</select>
