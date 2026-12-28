@@ -2026,7 +2026,7 @@ if (tab==='chat') startClassChat();
           document.getElementById('studentSection').classList.remove('hidden');
 
           startPresenceSystem({ name: displayName, grade: currentStudentData.grade, photoURL: currentStudentData.photoURL || "", isAdmin: false });
-          renderProfileMedal(); loadStudentBanners(); loadExamCountdown(currentStudentData.grade); checkUrgentBroadcast(currentStudentData.grade); trigger3DAssistant(displayName); loadStreakRankAndMonthly(user.uid); loadTodayQuiz();
+          renderProfileMedal(); checkAbsentGiftPenalty(user.uid); loadStudentBanners(); loadExamCountdown(currentStudentData.grade); checkUrgentBroadcast(currentStudentData.grade); trigger3DAssistant(displayName); loadStreakRankAndMonthly(user.uid); loadTodayQuiz();
           try {
             const nSnap = await getDocs(collection(db, "notifications"));
             const notifs = nSnap.docs
@@ -2761,8 +2761,6 @@ function renderTargetStudentCheckboxes(students) {
         submitBtn.classList.toggle('hidden', !!window.viewingStudentUid);
         clearInterval(quizTimerInterval);
         if (!window.viewingStudentUid) {
-          let secs = 300; document.getElementById('timerBox').classList.remove('hidden');
-          if (!window.viewingStudentUid) {
           let secs = 600;
           quizStartTime = Date.now();
           quizPassed5Min = false;
@@ -2796,6 +2794,9 @@ function renderTargetStudentCheckboxes(students) {
             }
           }, 1000);
         }
+      } catch (e) { console.error(e); container.innerHTML = `<p class="text-xs text-center text-rose-600 py-6">Quiz ලබාගැනීමේ දෝෂයකි. කරුණාකර නැවත උත්සාහ කරන්න.</p>`; }
+    }
+          
 
     function renderQuizReview(sel, score, total) {
       clearInterval(quizTimerInterval); quizActive = false; lastTodayScore = score;
@@ -2937,7 +2938,7 @@ function renderTargetStudentCheckboxes(students) {
       }
     }
 
-    async function processDailyGiftVault(score, total) {
+    async function processDailyGiftVault(score, total, within5Min = true) {
       if (window.viewingStudentUid || !currentUser) return;
       const prev = (currentStudentData.giftVault && currentStudentData.giftVault.month === currentMonthPrefix)
         ? currentStudentData.giftVault
