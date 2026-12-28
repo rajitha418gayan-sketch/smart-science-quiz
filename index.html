@@ -977,6 +977,48 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
       return id;
     }
 
+    // Device, Browser & Approximate IP Location Helper
+    async function getLoginMeta() {
+      const ua = navigator.userAgent || '';
+      let os = 'Unknown OS';
+      if (/Android/i.test(ua)) os = 'Android';
+      else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iPhone/iPad';
+      else if (/Windows/i.test(ua)) os = 'Windows PC';
+      else if (/Mac OS/i.test(ua)) os = 'Mac';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+
+      let browser = 'Browser';
+      if (/Edg\//i.test(ua)) browser = 'Edge';
+      else if (/SamsungBrowser/i.test(ua)) browser = 'Samsung Browser';
+      else if (/Chrome\//i.test(ua)) browser = 'Chrome';
+      else if (/Safari\//i.test(ua)) browser = 'Safari';
+      else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+
+      const device = `${os} • ${browser}`;
+      const time = new Date().toLocaleString('en-GB', {
+        timeZone: 'Asia/Colombo',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit'
+      });
+
+      let location = 'Location unavailable';
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 2500);
+        const res = await fetch('https://ipwho.is/', { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const d = await res.json();
+          if (d && d.success !== false) {
+            const parts = [d.city, d.connection?.isp || d.region].filter(Boolean);
+            if (parts.length) location = parts.join(' • ');
+          }
+        }
+      } catch (e) {}
+
+      return { device, location, time };
+    }
+
     // Device Switch Check & Auto-Lock Logic
     async function verifyAndLockDevice(uid, sData) {
       if (sData.isLocked) return false;
@@ -985,21 +1027,33 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
       let switchCount = Number(sData.deviceSwitchCount || 0);
       const mySessionId = 'ses_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
       sessionStorage.setItem('smart_science_session_id', mySessionId);
+      const loginInfo = await getLoginMeta();
 
       if (!lastDeviceId) {
-        await setDoc(doc(db, "students", uid), { lastDeviceId: myDeviceId, deviceSwitchCount: 0, isLocked: false, activeSessionId: mySessionId }, { merge: true });
+        await setDoc(doc(db, "students", uid), {
+          lastDeviceId: myDeviceId, deviceSwitchCount: 0, isLocked: false,
+          activeSessionId: mySessionId, lastLoginInfo: loginInfo
+        }, { merge: true });
         return true;
       }
       if (lastDeviceId === myDeviceId) {
-        await setDoc(doc(db, "students", uid), { activeSessionId: mySessionId }, { merge: true });
+        await setDoc(doc(db, "students", uid), {
+          activeSessionId: mySessionId, lastLoginInfo: loginInfo
+        }, { merge: true });
         return true;
       }
       switchCount += 1;
       if (switchCount >= 2) {
-        await setDoc(doc(db, "students", uid), { deviceSwitchCount: switchCount, isLocked: true }, { merge: true });
+        await setDoc(doc(db, "students", uid), {
+          deviceSwitchCount: switchCount, isLocked: true,
+          lastLoginInfo: loginInfo, lockedByInfo: loginInfo
+        }, { merge: true });
         return false;
       } else {
-        await setDoc(doc(db, "students", uid), { lastDeviceId: myDeviceId, deviceSwitchCount: switchCount, isLocked: false, activeSessionId: mySessionId }, { merge: true });
+        await setDoc(doc(db, "students", uid), {
+          lastDeviceId: myDeviceId, deviceSwitchCount: switchCount, isLocked: false,
+          activeSessionId: mySessionId, lastLoginInfo: loginInfo
+        }, { merge: true });
         showToast("අවවාදයයි: ඔබ අලුත් උපාංගයකින් ලොග් වී ඇත (1/1). නැවත වෙනත් උපාංගයකින් ලොග් වුවහොත් ගිණුම Lock වේ!", "warning");
         return true;
       }
